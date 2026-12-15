@@ -114,7 +114,7 @@ _FALLBACKS: dict[str, list[str]] = {}
 
 
 def _remote_candidates(r: pd.Series, size: int) -> list[str]:
-    out: list[str] = []
+    out: list[str | None] = []
     svc = r.get("iiif_service")
     if not is_missing(svc):
         out += [iiif_image_url(svc, size=f"!{size},{size}"), iiif_image_url(svc, size=f"{size},")]
@@ -123,7 +123,7 @@ def _remote_candidates(r: pd.Series, size: int) -> list[str]:
             out.append(str(r[col]))
     if not is_missing(svc) and "artic.edu/iiif" in str(svc):
         out.append(iiif_image_url(svc, size="843,"))  # the size the Art Institute serves to everyone
-    return [u for u in dict.fromkeys(out) if u]
+    return [u for u in dict.fromkeys(out) if u is not None]
 
 
 def image_inputs(x: ImagesLike, *, legal_basis: str | None = None, size: int = 512) -> list[tuple[str, str]]:
