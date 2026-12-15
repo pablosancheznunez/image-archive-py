@@ -198,7 +198,9 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             "code",
             'order = pairs.sort_values("distance")\n'
             'by_id = photos.set_index("photo_id")\n'
-            'side_by_side = by_id.loc[[i for a, b in zip(order["photo_id_a"], order["photo_id_b"], strict=True) for i in (a, b)]]\n'
+            "side_by_side = by_id.loc[\n"
+            '    [i for a, b in zip(order["photo_id_a"], order["photo_id_b"], strict=True) for i in (a, b)]\n'
+            "]\n"
             'aimg.montage(side_by_side.reset_index(), columns=2, thumb=150) if len(order) else "No copies found"',
         ),
         ("code", 'close = pairs[pairs["distance"] <= 4]\nclose'),
