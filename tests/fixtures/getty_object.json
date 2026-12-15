@@ -1,0 +1,1973 @@
+{
+ "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1",
+ "type": "HumanMadeObject",
+ "_label": "Street in the Karabelnaia (84.XB.216.10)",
+ "classified_as": [
+  {
+   "id": "http://vocab.getty.edu/aat/300133025",
+   "type": "Type",
+   "_label": "Artwork"
+  },
+  {
+   "id": "http://vocab.getty.edu/aat/300046300",
+   "type": "Type",
+   "_label": "Photographs",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300435444",
+     "type": "Type",
+     "_label": "Classification (Category)"
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/local/thesaurus/object-record-structure-whole",
+   "type": "Type",
+   "_label": "Object Record Structure: Whole",
+   "classified_as": [
+    {
+     "id": "https://data.getty.edu/local/thesaurus/object-record-structure-type",
+     "type": "Type",
+     "_label": "Object Record Structure Type"
+    }
+   ]
+  }
+ ],
+ "identified_by": [
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/identifier/9ba6832f-0bab-58ea-a6f7-a6a2337ca410",
+   "type": "Identifier",
+   "_label": "Accession Number",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300404626",
+     "type": "Type",
+     "_label": "Identification Number"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300312355",
+     "type": "Type",
+     "_label": "Accession Number"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300404670",
+     "type": "Type",
+     "_label": "Preferred Term"
+    }
+   ],
+   "content": "84.XB.216.10"
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/name/fe40f8f0-4895-5f00-ae61-cf48a61fb2fa",
+   "type": "Name",
+   "_label": "Alternate Title",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300417193",
+     "type": "Type",
+     "_label": "Titles (General, Names)"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300417227",
+     "type": "Type",
+     "_label": "Alternate Title"
+    },
+    {
+     "id": "https://data.getty.edu/museum/ontology/linked-data/tms/object/titles/primary",
+     "type": "Type",
+     "_label": "Primary Title",
+     "deprecated": {
+      "reason": "Migration to unified `data.getty.edu/local/thesaurus` URLs for custom terms.",
+      "replacement": "Filter on the `https://data.getty.edu/local/thesaurus/object-title-*` terms instead.",
+      "since": "2020-11-11"
+     }
+    },
+    {
+     "id": "https://data.getty.edu/local/thesaurus/object-title-primary",
+     "type": "Type",
+     "_label": "Primary Title"
+    }
+   ],
+   "content": "Street in the Karabelnaia",
+   "language": [
+    {
+     "id": "http://vocab.getty.edu/aat/300388277",
+     "type": "Language",
+     "_label": "English (language)"
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/name/3bedccfe-480e-59d6-aa8d-df9b0e378a2b",
+   "type": "Name",
+   "_label": "Alternate Title",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300417193",
+     "type": "Type",
+     "_label": "Titles (General, Names)"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300417227",
+     "type": "Type",
+     "_label": "Alternate Title"
+    },
+    {
+     "id": "https://data.getty.edu/museum/ontology/linked-data/tms/object/titles/group",
+     "type": "Type",
+     "_label": "Group Title",
+     "deprecated": {
+      "reason": "Migration to unified `data.getty.edu/local/thesaurus` URLs for custom terms.",
+      "replacement": "Filter on the `https://data.getty.edu/local/thesaurus/object-title-*` terms instead.",
+      "since": "2020-11-11"
+     }
+    },
+    {
+     "id": "https://data.getty.edu/local/thesaurus/object-title-group",
+     "type": "Type",
+     "_label": "Group Title"
+    }
+   ],
+   "content": "Photographic Views of Sebastopol, Taken Immediately after The Retreat of the Russians, September 8, 1855.",
+   "language": [
+    {
+     "id": "http://vocab.getty.edu/aat/300388277",
+     "type": "Language",
+     "_label": "English (language)"
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/identifier/dor-id",
+   "type": "Identifier",
+   "_label": "Getty DOR ID",
+   "classified_as": [
+    {
+     "id": "https://data.getty.edu/museum/ontology/linked-data/dor-id",
+     "type": "Type",
+     "_label": "Getty DOR ID",
+     "deprecated": {
+      "reason": "Migration to unified `data.getty.edu/local/thesaurus` URLs for custom terms.",
+      "replacement": "Filter on `Getty DOR ID` (https://data.getty.edu/local/thesaurus/dor-id) instead.",
+      "since": "2021-01-05"
+     }
+    },
+    {
+     "id": "https://data.getty.edu/local/thesaurus/dor-id",
+     "type": "Type",
+     "_label": "Getty DOR ID"
+    }
+   ],
+   "content": "131434"
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/identifier/slug-id",
+   "type": "Identifier",
+   "_label": "Slug Identifier",
+   "classified_as": [
+    {
+     "id": "https://data.getty.edu/local/thesaurus/slug-identifier",
+     "type": "Type",
+     "_label": "Slug Identifier"
+    }
+   ],
+   "content": "urn:getty-local:idm:object:slug/108HG7"
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/name/fe40f8f0-4895-5f00-ae61-cf48a61fb2fa",
+   "type": "Name",
+   "_label": "Preferred Title",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300417193",
+     "type": "Type",
+     "_label": "Titles (General, Names)"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300404670",
+     "type": "Type",
+     "_label": "Preferred Term"
+    }
+   ],
+   "content": "Street in the Karabelnaia",
+   "language": [
+    {
+     "id": "http://vocab.getty.edu/aat/300388277",
+     "type": "Language",
+     "_label": "English (language)"
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/identifier/tms-id",
+   "type": "Identifier",
+   "_label": "Gallery Systems' TMS ID",
+   "classified_as": [
+    {
+     "id": "https://data.getty.edu/museum/ontology/linked-data/tms-id",
+     "type": "Type",
+     "_label": "Gallery Systems' TMS ID",
+     "deprecated": {
+      "reason": "Migration to unified `data.getty.edu/local/thesaurus` URLs for custom terms.",
+      "replacement": "Filter on `Gallery Systems' TMS ID` (https://data.getty.edu/local/thesaurus/tms-id) instead.",
+      "since": "2021-01-05"
+     }
+    },
+    {
+     "id": "https://data.getty.edu/local/thesaurus/tms-id",
+     "type": "Type",
+     "_label": "Gallery Systems' TMS ID"
+    }
+   ],
+   "content": "141999"
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/identifier/dor-uuid",
+   "type": "Identifier",
+   "_label": "Getty DOR UUID",
+   "classified_as": [
+    {
+     "id": "https://data.getty.edu/museum/ontology/linked-data/dor-uuid",
+     "type": "Type",
+     "_label": "Getty DOR UUID",
+     "deprecated": {
+      "reason": "Migration to unified `data.getty.edu/local/thesaurus` URLs for custom terms.",
+      "replacement": "Filter on `Getty DOR UUID` (https://data.getty.edu/local/thesaurus/dor-uuid) instead.",
+      "since": "2021-01-05"
+     }
+    },
+    {
+     "id": "https://data.getty.edu/local/thesaurus/dor-uuid",
+     "type": "Type",
+     "_label": "Getty DOR UUID"
+    }
+   ],
+   "content": "824e3b27-232b-4444-a470-bd2eebe370a1"
+  }
+ ],
+ "referred_to_by": [
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/rights/308b8691-c136-599e-950d-73ab675f1ac9",
+   "type": "LinguisticObject",
+   "_label": "Source Credit Line",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300435418",
+     "type": "Type",
+     "_label": "Credit Line"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300404764",
+     "type": "Type",
+     "_label": "Sources (General Concept)"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300418049",
+     "type": "Type",
+     "_label": "Brief Text"
+    }
+   ],
+   "content": "The J. Paul Getty Museum, Los Angeles"
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/culture/06717679-1d41-5155-9b93-8d283052824b",
+   "type": "LinguisticObject",
+   "_label": "Culture Statement",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300055768",
+     "type": "Type",
+     "_label": "Culture"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300418049",
+     "type": "Type",
+     "_label": "Brief Text"
+    }
+   ],
+   "content": "British"
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/description/1bd78bdc-342f-5b10-aec3-c303518a8a52",
+   "type": "LinguisticObject",
+   "_label": "Object Description",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300080091",
+     "type": "Type",
+     "_label": "Description"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300418049",
+     "type": "Type",
+     "_label": "Brief Text"
+    }
+   ],
+   "content": "View of damaged houses along a street in the Korabelnaya Storona district of Sevastopol after the siege of Sevastopol.",
+   "format": "text/markdown",
+   "subject_to": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/description/1bd78bdc-342f-5b10-aec3-c303518a8a52/licensing",
+     "type": "Right",
+     "_label": "License for Object Description",
+     "classified_as": [
+      {
+       "id": "http://creativecommons.org/licenses/by/4.0/",
+       "type": "Type",
+       "_label": "Attribution 4.0 International (CC BY 4.0)"
+      }
+     ],
+     "possessed_by": [
+      {
+       "id": "https://data.getty.edu/museum/collection/group/c496a7b4-6087-4deb-a1ac-0f21bd3fd87b",
+       "type": "Group",
+       "_label": "J. Paul Getty Museum, Los Angeles, California",
+       "member_of": [
+        {
+         "id": "http://vocab.getty.edu/ulan/500115987",
+         "type": "Group",
+         "_label": "The J. Paul Getty Trust, Los Angeles, California",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/ulan/500000003",
+           "type": "Type",
+           "_label": "Corporate Bodies"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "subject_of": [
+      {
+       "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/description/1bd78bdc-342f-5b10-aec3-c303518a8a52/licensing/acknowledgements",
+       "type": "LinguisticObject",
+       "_label": "Acknowledgements for Object Description",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300026687",
+         "type": "Type",
+         "_label": "Acknowledgements"
+        }
+       ],
+       "content": "Text provided by the J. Paul Getty Museum. Licensed under CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/description/7ee325e3-cf36-5a23-ba0d-2a1a11c071ad",
+   "type": "LinguisticObject",
+   "_label": "Object Description",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300080091",
+     "type": "Type",
+     "_label": "Description"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300418049",
+     "type": "Type",
+     "_label": "Brief Text"
+    }
+   ],
+   "content": "View of damaged houses along a street in the Korabelnaya Storona district of Sevastopol after the siege of Sevastopol.",
+   "deprecated": {
+    "reason": "Migration from HTML to Markdown for Object Descriptions.",
+    "replacement": "Additionally filter Object Descriptions via the `format` property to select between the 'text/html' or 'text/markdown' variants during the deprecation period.",
+    "since": "2021-06-28"
+   },
+   "format": "text/html",
+   "subject_to": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/description/7ee325e3-cf36-5a23-ba0d-2a1a11c071ad/licensing",
+     "type": "Right",
+     "_label": "License for Object Description",
+     "classified_as": [
+      {
+       "id": "http://creativecommons.org/licenses/by/4.0/",
+       "type": "Type",
+       "_label": "Attribution 4.0 International (CC BY 4.0)"
+      }
+     ],
+     "possessed_by": [
+      {
+       "id": "https://data.getty.edu/museum/collection/group/c496a7b4-6087-4deb-a1ac-0f21bd3fd87b",
+       "type": "Group",
+       "_label": "J. Paul Getty Museum, Los Angeles, California",
+       "member_of": [
+        {
+         "id": "http://vocab.getty.edu/ulan/500115987",
+         "type": "Group",
+         "_label": "The J. Paul Getty Trust, Los Angeles, California",
+         "classified_as": [
+          {
+           "id": "http://vocab.getty.edu/ulan/500000003",
+           "type": "Type",
+           "_label": "Corporate Bodies"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "subject_of": [
+      {
+       "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/description/7ee325e3-cf36-5a23-ba0d-2a1a11c071ad/licensing/acknowledgements",
+       "type": "LinguisticObject",
+       "_label": "Acknowledgements for Object Description",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300026687",
+         "type": "Type",
+         "_label": "Acknowledgements"
+        }
+       ],
+       "content": "Text provided by the J. Paul Getty Museum. Licensed under CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/element",
+   "type": "LinguisticObject",
+   "_label": "Dimensions Measurement (Element)",
+   "classified_as": [
+    {
+     "id": "https://data.getty.edu/local/thesaurus/dimensions-measurement-element",
+     "type": "Type",
+     "_label": "Dimensions Measurement (Element)"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300418049",
+     "type": "Type",
+     "_label": "Brief Text"
+    }
+   ],
+   "content": "Image",
+   "assigned_by": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/element/attribute/technique",
+     "type": "AttributeAssignment",
+     "technique": [
+      {
+       "id": "https://data.getty.edu/local/thesaurus/dimensions-measured-image",
+       "type": "Type",
+       "_label": "Dimensions Measured: Image"
+      }
+     ]
+    },
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/element/attribute/sequence",
+     "type": "AttributeAssignment",
+     "assigned_property": "dimension",
+     "assigned": [
+      {
+       "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/element/attribute/sequence/position",
+       "type": "Dimension",
+       "_label": "Dimensions Sequence",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300010269",
+         "type": "Type",
+         "_label": "Positional Attributes"
+        },
+        {
+         "id": "http://vocab.getty.edu/aat/300192339",
+         "type": "Type",
+         "_label": "Sequences"
+        }
+       ],
+       "value": 1,
+       "unit": {
+        "id": "http://vocab.getty.edu/aat/300055665",
+        "type": "MeasurementUnit",
+        "_label": "Numbers"
+       }
+      }
+     ]
+    }
+   ],
+   "member_of": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/set",
+     "type": "Set",
+     "_label": "Dimensions Set: Image"
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/statement",
+   "type": "LinguisticObject",
+   "_label": "Dimensions Statement",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300435430",
+     "type": "Type",
+     "_label": "Dimensions Description"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300418049",
+     "type": "Type",
+     "_label": "Brief Text"
+    }
+   ],
+   "content": "Image: 13.3 × 17.2 cm (5 1/4 × 6 3/4 in.)",
+   "assigned_by": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/statement/attribute/technique",
+     "type": "AttributeAssignment",
+     "technique": [
+      {
+       "id": "https://data.getty.edu/local/thesaurus/dimensions-measured-image",
+       "type": "Type",
+       "_label": "Dimensions Measured: Image"
+      }
+     ]
+    },
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/statement/attribute/sequence",
+     "type": "AttributeAssignment",
+     "assigned_property": "dimension",
+     "assigned": [
+      {
+       "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/statement/attribute/sequence/position",
+       "type": "Dimension",
+       "_label": "Dimensions Sequence",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300010269",
+         "type": "Type",
+         "_label": "Positional Attributes"
+        },
+        {
+         "id": "http://vocab.getty.edu/aat/300192339",
+         "type": "Type",
+         "_label": "Sequences"
+        }
+       ],
+       "value": 1,
+       "unit": {
+        "id": "http://vocab.getty.edu/aat/300055665",
+        "type": "MeasurementUnit",
+        "_label": "Numbers"
+       }
+      }
+     ]
+    }
+   ],
+   "member_of": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/set",
+     "type": "Set",
+     "_label": "Dimensions Set: Image"
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/formatted",
+   "type": "LinguisticObject",
+   "_label": "Dimensions Measurement (Formatted)",
+   "classified_as": [
+    {
+     "id": "https://data.getty.edu/local/thesaurus/dimensions-measurement-formatted",
+     "type": "Type",
+     "_label": "Dimensions Measurement (Formatted)"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300418049",
+     "type": "Type",
+     "_label": "Brief Text"
+    }
+   ],
+   "content": "13.3 × 17.2 cm (5 1/4 × 6 3/4 in.)",
+   "assigned_by": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/formatted/attribute/technique",
+     "type": "AttributeAssignment",
+     "technique": [
+      {
+       "id": "https://data.getty.edu/local/thesaurus/dimensions-measured-image",
+       "type": "Type",
+       "_label": "Dimensions Measured: Image"
+      }
+     ]
+    },
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/formatted/attribute/sequence",
+     "type": "AttributeAssignment",
+     "assigned_property": "dimension",
+     "assigned": [
+      {
+       "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/formatted/attribute/sequence/position",
+       "type": "Dimension",
+       "_label": "Dimensions Sequence",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300010269",
+         "type": "Type",
+         "_label": "Positional Attributes"
+        },
+        {
+         "id": "http://vocab.getty.edu/aat/300192339",
+         "type": "Type",
+         "_label": "Sequences"
+        }
+       ],
+       "value": 1,
+       "unit": {
+        "id": "http://vocab.getty.edu/aat/300055665",
+        "type": "MeasurementUnit",
+        "_label": "Numbers"
+       }
+      }
+     ]
+    }
+   ],
+   "member_of": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/set",
+     "type": "Set",
+     "_label": "Dimensions Set: Image"
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/element",
+   "type": "LinguisticObject",
+   "_label": "Dimensions Measurement (Element)",
+   "classified_as": [
+    {
+     "id": "https://data.getty.edu/local/thesaurus/dimensions-measurement-element",
+     "type": "Type",
+     "_label": "Dimensions Measurement (Element)"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300418049",
+     "type": "Type",
+     "_label": "Brief Text"
+    }
+   ],
+   "content": "Mount",
+   "assigned_by": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/element/attribute/technique",
+     "type": "AttributeAssignment",
+     "technique": [
+      {
+       "id": "https://data.getty.edu/local/thesaurus/dimensions-measured-mount",
+       "type": "Type",
+       "_label": "Dimensions Measured: Mount"
+      }
+     ]
+    },
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/element/attribute/sequence",
+     "type": "AttributeAssignment",
+     "assigned_property": "dimension",
+     "assigned": [
+      {
+       "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/element/attribute/sequence/position",
+       "type": "Dimension",
+       "_label": "Dimensions Sequence",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300010269",
+         "type": "Type",
+         "_label": "Positional Attributes"
+        },
+        {
+         "id": "http://vocab.getty.edu/aat/300192339",
+         "type": "Type",
+         "_label": "Sequences"
+        }
+       ],
+       "value": 2,
+       "unit": {
+        "id": "http://vocab.getty.edu/aat/300055665",
+        "type": "MeasurementUnit",
+        "_label": "Numbers"
+       }
+      }
+     ]
+    }
+   ],
+   "member_of": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/set",
+     "type": "Set",
+     "_label": "Dimensions Set: Mount"
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/statement",
+   "type": "LinguisticObject",
+   "_label": "Dimensions Statement",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300435430",
+     "type": "Type",
+     "_label": "Dimensions Description"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300418049",
+     "type": "Type",
+     "_label": "Brief Text"
+    }
+   ],
+   "content": "Mount: 36.1 × 51.6 cm (14 3/16 × 20 5/16 in.)",
+   "assigned_by": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/statement/attribute/technique",
+     "type": "AttributeAssignment",
+     "technique": [
+      {
+       "id": "https://data.getty.edu/local/thesaurus/dimensions-measured-mount",
+       "type": "Type",
+       "_label": "Dimensions Measured: Mount"
+      }
+     ]
+    },
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/statement/attribute/sequence",
+     "type": "AttributeAssignment",
+     "assigned_property": "dimension",
+     "assigned": [
+      {
+       "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/statement/attribute/sequence/position",
+       "type": "Dimension",
+       "_label": "Dimensions Sequence",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300010269",
+         "type": "Type",
+         "_label": "Positional Attributes"
+        },
+        {
+         "id": "http://vocab.getty.edu/aat/300192339",
+         "type": "Type",
+         "_label": "Sequences"
+        }
+       ],
+       "value": 2,
+       "unit": {
+        "id": "http://vocab.getty.edu/aat/300055665",
+        "type": "MeasurementUnit",
+        "_label": "Numbers"
+       }
+      }
+     ]
+    }
+   ],
+   "member_of": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/set",
+     "type": "Set",
+     "_label": "Dimensions Set: Mount"
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/formatted",
+   "type": "LinguisticObject",
+   "_label": "Dimensions Measurement (Formatted)",
+   "classified_as": [
+    {
+     "id": "https://data.getty.edu/local/thesaurus/dimensions-measurement-formatted",
+     "type": "Type",
+     "_label": "Dimensions Measurement (Formatted)"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300418049",
+     "type": "Type",
+     "_label": "Brief Text"
+    }
+   ],
+   "content": "36.1 × 51.6 cm (14 3/16 × 20 5/16 in.)",
+   "assigned_by": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/formatted/attribute/technique",
+     "type": "AttributeAssignment",
+     "technique": [
+      {
+       "id": "https://data.getty.edu/local/thesaurus/dimensions-measured-mount",
+       "type": "Type",
+       "_label": "Dimensions Measured: Mount"
+      }
+     ]
+    },
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/formatted/attribute/sequence",
+     "type": "AttributeAssignment",
+     "assigned_property": "dimension",
+     "assigned": [
+      {
+       "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/formatted/attribute/sequence/position",
+       "type": "Dimension",
+       "_label": "Dimensions Sequence",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300010269",
+         "type": "Type",
+         "_label": "Positional Attributes"
+        },
+        {
+         "id": "http://vocab.getty.edu/aat/300192339",
+         "type": "Type",
+         "_label": "Sequences"
+        }
+       ],
+       "value": 2,
+       "unit": {
+        "id": "http://vocab.getty.edu/aat/300055665",
+        "type": "MeasurementUnit",
+        "_label": "Numbers"
+       }
+      }
+     ]
+    }
+   ],
+   "member_of": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/set",
+     "type": "Set",
+     "_label": "Dimensions Set: Mount"
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/materials/0123ae7e-73f1-59ee-9a35-1a7a25de1311",
+   "type": "LinguisticObject",
+   "_label": "Materials Description",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300435429",
+     "type": "Type",
+     "_label": "Materials Description"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300418049",
+     "type": "Type",
+     "_label": "Brief Text"
+    }
+   ],
+   "content": "Albumen silver print"
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/type",
+   "type": "LinguisticObject",
+   "_label": "Object Type",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300435443",
+     "type": "Type",
+     "_label": "Object/Work Type (Category)"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300418049",
+     "type": "Type",
+     "_label": "Brief Text"
+    }
+   ],
+   "content": "Print"
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/place/created",
+   "type": "LinguisticObject",
+   "_label": "Place Created",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300435448",
+     "type": "Type",
+     "_label": "Creation Place Description"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300418049",
+     "type": "Type",
+     "_label": "Brief Text"
+    }
+   ],
+   "content": "Sevastopol, Crimea, Ukraine; Sevastopol, Crimea, Russia; London, England"
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/related/image/5bb61419-70a4-5917-9a16-c318ada758df",
+   "type": "LinguisticObject",
+   "_label": "Related Media (Image): Verso",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300230425",
+     "type": "Type",
+     "_label": "Information Artifacts"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300215302",
+     "type": "Type",
+     "_label": "Digital Images"
+    }
+   ],
+   "content": "Verso",
+   "about": [
+    {
+     "id": "https://data.getty.edu/museum/collection/document/5bb61419-70a4-5917-9a16-c318ada758df",
+     "type": "LinguisticObject",
+     "_label": "Verso"
+    }
+   ],
+   "dimension": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/related/image/5bb61419-70a4-5917-9a16-c318ada758df/sequence",
+     "type": "Dimension",
+     "_label": "Related Media Sequence",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300010269",
+       "type": "Type",
+       "_label": "Positional Attributes"
+      },
+      {
+       "id": "http://vocab.getty.edu/aat/300192339",
+       "type": "Type",
+       "_label": "Sequences"
+      }
+     ],
+     "value": 1,
+     "unit": {
+      "id": "http://vocab.getty.edu/aat/300055665",
+      "type": "MeasurementUnit",
+      "_label": "Numbers"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/related/image/269f4271-e406-5a66-b1d0-7794cd80db10",
+   "type": "LinguisticObject",
+   "_label": "Related Media (Image): Recto",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300230425",
+     "type": "Type",
+     "_label": "Information Artifacts"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300215302",
+     "type": "Type",
+     "_label": "Digital Images"
+    }
+   ],
+   "content": "Recto",
+   "about": [
+    {
+     "id": "https://data.getty.edu/museum/collection/document/269f4271-e406-5a66-b1d0-7794cd80db10",
+     "type": "LinguisticObject",
+     "_label": "Recto"
+    }
+   ],
+   "dimension": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/related/image/269f4271-e406-5a66-b1d0-7794cd80db10/sequence",
+     "type": "Dimension",
+     "_label": "Related Media Sequence",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300010269",
+       "type": "Type",
+       "_label": "Positional Attributes"
+      },
+      {
+       "id": "http://vocab.getty.edu/aat/300192339",
+       "type": "Type",
+       "_label": "Sequences"
+      }
+     ],
+     "value": 2,
+     "unit": {
+      "id": "http://vocab.getty.edu/aat/300055665",
+      "type": "MeasurementUnit",
+      "_label": "Numbers"
+     }
+    }
+   ]
+  },
+  {
+   "id": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "type": "LinguisticObject",
+   "_label": "Creative Commons License",
+   "classified_as": [
+    {
+     "id": "https://data.getty.edu/museum/ontology/linked-data/object/rights-statement",
+     "type": "Type",
+     "_label": "Rights Statement",
+     "deprecated": {
+      "reason": "Migration to unified `data.getty.edu/local/thesaurus` URLs for custom terms.",
+      "replacement": "Filter on `Rights Statement` (https://data.getty.edu/local/thesaurus/rights-statement) instead.",
+      "since": "2020-11-10"
+     }
+    },
+    {
+     "id": "https://data.getty.edu/local/thesaurus/rights-statement",
+     "type": "Type",
+     "_label": "Rights Statement"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300417696",
+     "type": "Type",
+     "_label": "Rights (Legal Concept)"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300418049",
+     "type": "Type",
+     "_label": "Brief Text"
+    }
+   ],
+   "content": "No Copyright",
+   "deprecated": {
+    "reason": "Due to improved rights assertion/license metadata modelling this `LinguisticObject` will be removed in a future update.",
+    "replacement": "Obtain rights assertion/license metadata from the `Right` entity under this document's `subject_to` property instead.",
+    "since": "2023-08-16"
+   }
+  }
+ ],
+ "dimension": [
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/3da6d22e-927d-5425-9517-a68dd8f2189d/measurement/37a266f0-4305-590f-83d7-81c1a7eb2d58",
+   "type": "Dimension",
+   "_label": "Height",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300055644",
+     "type": "Type",
+     "_label": "Height"
+    }
+   ],
+   "value": 13.3,
+   "unit": {
+    "id": "http://vocab.getty.edu/aat/300379098",
+    "type": "MeasurementUnit",
+    "_label": "Centimeters (Measurements)"
+   },
+   "assigned_by": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/3da6d22e-927d-5425-9517-a68dd8f2189d/measurement/37a266f0-4305-590f-83d7-81c1a7eb2d58/attribute/technique",
+     "type": "AttributeAssignment",
+     "technique": [
+      {
+       "id": "https://data.getty.edu/local/thesaurus/dimensions-measured-image",
+       "type": "Type",
+       "_label": "Dimensions Measured: Image"
+      }
+     ]
+    },
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/3da6d22e-927d-5425-9517-a68dd8f2189d/measurement/37a266f0-4305-590f-83d7-81c1a7eb2d58/attribute/sequence",
+     "type": "AttributeAssignment",
+     "_label": "Dimensions Sequence",
+     "assigned_property": "dimension",
+     "assigned": [
+      {
+       "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/3da6d22e-927d-5425-9517-a68dd8f2189d/measurement/37a266f0-4305-590f-83d7-81c1a7eb2d58/attribute/sequence/position",
+       "type": "Dimension",
+       "_label": "Dimensions Sequence",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300010269",
+         "type": "Type",
+         "_label": "Positional Attributes"
+        },
+        {
+         "id": "http://vocab.getty.edu/aat/300192339",
+         "type": "Type",
+         "_label": "Sequences"
+        }
+       ],
+       "value": 1,
+       "unit": {
+        "id": "http://vocab.getty.edu/aat/300055665",
+        "type": "MeasurementUnit",
+        "_label": "Numbers"
+       }
+      }
+     ]
+    }
+   ],
+   "member_of": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/set",
+     "type": "Set",
+     "_label": "Dimensions Set: Image"
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/measurement/5cfcc079-cab2-5634-8fe4-0c69dc5371a3",
+   "type": "Dimension",
+   "_label": "Width",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300055647",
+     "type": "Type",
+     "_label": "Width"
+    }
+   ],
+   "value": 17.2,
+   "unit": {
+    "id": "http://vocab.getty.edu/aat/300379098",
+    "type": "MeasurementUnit",
+    "_label": "Centimeters (Measurements)"
+   },
+   "assigned_by": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/measurement/5cfcc079-cab2-5634-8fe4-0c69dc5371a3/attribute/technique",
+     "type": "AttributeAssignment",
+     "technique": [
+      {
+       "id": "https://data.getty.edu/local/thesaurus/dimensions-measured-image",
+       "type": "Type",
+       "_label": "Dimensions Measured: Image"
+      }
+     ]
+    },
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/measurement/5cfcc079-cab2-5634-8fe4-0c69dc5371a3/attribute/sequence",
+     "type": "AttributeAssignment",
+     "_label": "Dimensions Sequence",
+     "assigned_property": "dimension",
+     "assigned": [
+      {
+       "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/measurement/5cfcc079-cab2-5634-8fe4-0c69dc5371a3/attribute/sequence/position",
+       "type": "Dimension",
+       "_label": "Dimensions Sequence",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300010269",
+         "type": "Type",
+         "_label": "Positional Attributes"
+        },
+        {
+         "id": "http://vocab.getty.edu/aat/300192339",
+         "type": "Type",
+         "_label": "Sequences"
+        }
+       ],
+       "value": 1,
+       "unit": {
+        "id": "http://vocab.getty.edu/aat/300055665",
+        "type": "MeasurementUnit",
+        "_label": "Numbers"
+       }
+      }
+     ]
+    }
+   ],
+   "member_of": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/3da6d22e-927d-5425-9517-a68dd8f2189d/set",
+     "type": "Set",
+     "_label": "Dimensions Set: Image"
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/2fdd966e-78e6-526b-a7ab-2ad246cb0273/measurement/09ae7d8d-683c-56f5-af8c-17807e62557e",
+   "type": "Dimension",
+   "_label": "Height",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300055644",
+     "type": "Type",
+     "_label": "Height"
+    }
+   ],
+   "value": 36.1,
+   "unit": {
+    "id": "http://vocab.getty.edu/aat/300379098",
+    "type": "MeasurementUnit",
+    "_label": "Centimeters (Measurements)"
+   },
+   "assigned_by": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/2fdd966e-78e6-526b-a7ab-2ad246cb0273/measurement/09ae7d8d-683c-56f5-af8c-17807e62557e/attribute/technique",
+     "type": "AttributeAssignment",
+     "technique": [
+      {
+       "id": "https://data.getty.edu/local/thesaurus/dimensions-measured-mount",
+       "type": "Type",
+       "_label": "Dimensions Measured: Mount"
+      }
+     ]
+    },
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/2fdd966e-78e6-526b-a7ab-2ad246cb0273/measurement/09ae7d8d-683c-56f5-af8c-17807e62557e/attribute/sequence",
+     "type": "AttributeAssignment",
+     "_label": "Dimensions Sequence",
+     "assigned_property": "dimension",
+     "assigned": [
+      {
+       "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/2fdd966e-78e6-526b-a7ab-2ad246cb0273/measurement/09ae7d8d-683c-56f5-af8c-17807e62557e/attribute/sequence/position",
+       "type": "Dimension",
+       "_label": "Dimensions Sequence",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300010269",
+         "type": "Type",
+         "_label": "Positional Attributes"
+        },
+        {
+         "id": "http://vocab.getty.edu/aat/300192339",
+         "type": "Type",
+         "_label": "Sequences"
+        }
+       ],
+       "value": 2,
+       "unit": {
+        "id": "http://vocab.getty.edu/aat/300055665",
+        "type": "MeasurementUnit",
+        "_label": "Numbers"
+       }
+      }
+     ]
+    }
+   ],
+   "member_of": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/set",
+     "type": "Set",
+     "_label": "Dimensions Set: Mount"
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/measurement/a0d30387-9402-5143-a3b4-6ede640e0083",
+   "type": "Dimension",
+   "_label": "Width",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300055647",
+     "type": "Type",
+     "_label": "Width"
+    }
+   ],
+   "value": 51.6,
+   "unit": {
+    "id": "http://vocab.getty.edu/aat/300379098",
+    "type": "MeasurementUnit",
+    "_label": "Centimeters (Measurements)"
+   },
+   "assigned_by": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/measurement/a0d30387-9402-5143-a3b4-6ede640e0083/attribute/technique",
+     "type": "AttributeAssignment",
+     "technique": [
+      {
+       "id": "https://data.getty.edu/local/thesaurus/dimensions-measured-mount",
+       "type": "Type",
+       "_label": "Dimensions Measured: Mount"
+      }
+     ]
+    },
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/measurement/a0d30387-9402-5143-a3b4-6ede640e0083/attribute/sequence",
+     "type": "AttributeAssignment",
+     "_label": "Dimensions Sequence",
+     "assigned_property": "dimension",
+     "assigned": [
+      {
+       "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/measurement/a0d30387-9402-5143-a3b4-6ede640e0083/attribute/sequence/position",
+       "type": "Dimension",
+       "_label": "Dimensions Sequence",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300010269",
+         "type": "Type",
+         "_label": "Positional Attributes"
+        },
+        {
+         "id": "http://vocab.getty.edu/aat/300192339",
+         "type": "Type",
+         "_label": "Sequences"
+        }
+       ],
+       "value": 2,
+       "unit": {
+        "id": "http://vocab.getty.edu/aat/300055665",
+        "type": "MeasurementUnit",
+        "_label": "Numbers"
+       }
+      }
+     ]
+    }
+   ],
+   "member_of": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimensions/2fdd966e-78e6-526b-a7ab-2ad246cb0273/set",
+     "type": "Set",
+     "_label": "Dimensions Set: Mount"
+    }
+   ]
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/dimension/sequence/position",
+   "type": "Dimension",
+   "_label": "Object Hierarchy Sequence: Position",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300010269",
+     "type": "Type",
+     "_label": "Positional Attributes"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300192339",
+     "type": "Type",
+     "_label": "Sequences"
+    },
+    {
+     "id": "https://data.getty.edu/local/thesaurus/object-hierarchy-sequence-position",
+     "type": "Type",
+     "_label": "Object Hierarchy Sequence: Position"
+    }
+   ],
+   "value": 10,
+   "unit": {
+    "id": "http://vocab.getty.edu/aat/300055665",
+    "type": "MeasurementUnit",
+    "_label": "Numbers"
+   }
+  },
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/sort-number",
+   "type": "Dimension",
+   "_label": "Sort Number",
+   "classified_as": [
+    {
+     "id": "https://data.getty.edu/local/thesaurus/sort-number",
+     "type": "Type",
+     "_label": "Sort Number"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300010269",
+     "type": "Type",
+     "_label": "Positional Attributes"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300192339",
+     "type": "Type",
+     "_label": "Sequences"
+    }
+   ],
+   "value": "    84  216   10                                                                ",
+   "unit": {
+    "id": "http://vocab.getty.edu/aat/300055665",
+    "type": "MeasurementUnit",
+    "_label": "Numbers"
+   }
+  }
+ ],
+ "part_of": [
+  {
+   "id": "https://data.getty.edu/museum/collection/object/44ed9915-997a-4905-bd2e-9ce609a4749f",
+   "type": "HumanMadeObject",
+   "_label": "Photographic Views of Sebastopol, Taken Immediately after The Retreat of the Russians, September 8, 1855. (84.XB.216)"
+  }
+ ],
+ "shows": [
+  {
+   "id": "https://data.getty.edu/media/image/5074e7a3-b4be-5704-9682-64dcca362292",
+   "type": "VisualItem",
+   "_label": "Related Media (Image): 14199901 / 14e25b0a5c7df29787891e581a6c396496883904",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300215302",
+     "type": "Type",
+     "_label": "Digital Image"
+    }
+   ],
+   "identified_by": [
+    {
+     "id": "https://data.getty.edu/media/image/5074e7a3-b4be-5704-9682-64dcca362292/id/asset",
+     "type": "Identifier",
+     "_label": "Asset ID",
+     "classified_as": [
+      {
+       "id": "https://data.getty.edu/local/thesaurus/asset-identifier",
+       "type": "Type",
+       "_label": "Asset ID"
+      }
+     ],
+     "content": "14e25b0a5c7df29787891e581a6c396496883904"
+    },
+    {
+     "id": "https://data.getty.edu/media/image/5074e7a3-b4be-5704-9682-64dcca362292/id/name",
+     "type": "Identifier",
+     "_label": "Asset Name",
+     "classified_as": [
+      {
+       "id": "https://data.getty.edu/local/thesaurus/asset-name",
+       "type": "Type",
+       "_label": "Asset Name"
+      }
+     ],
+     "content": "14199901"
+    }
+   ],
+   "assigned_by": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/related/media/269f4271-e406-5a66-b1d0-7794cd80db10/sequence-assignment",
+     "type": "AttributeAssignment",
+     "_label": "Related Media Sequence Assignment",
+     "used_specific_object": [
+      {
+       "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/related/media/set",
+       "type": "Set",
+       "_label": "Related Media Set for Street in the Karabelnaia (84.XB.216.10)"
+      }
+     ],
+     "assigned": [
+      {
+       "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/related/media/269f4271-e406-5a66-b1d0-7794cd80db10/sequence-position",
+       "type": "Dimension",
+       "_label": "Related Media Sequence",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300010269",
+         "type": "Type",
+         "_label": "Positional Attributes"
+        },
+        {
+         "id": "http://vocab.getty.edu/aat/300192339",
+         "type": "Type",
+         "_label": "Sequences"
+        }
+       ],
+       "value": 1,
+       "unit": {
+        "id": "http://vocab.getty.edu/aat/300055665",
+        "type": "MeasurementUnit",
+        "_label": "Numbers"
+       }
+      }
+     ]
+    }
+   ],
+   "format": "application/ld+json"
+  },
+  {
+   "id": "https://data.getty.edu/media/image/6ade1973-ef08-55c6-84fe-cb82e309928a",
+   "type": "VisualItem",
+   "_label": "Related Media (Image): 141999F1V1 / ff8c2d798fe6bf99c68cc285e2c84b23be18d4a1",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300215302",
+     "type": "Type",
+     "_label": "Digital Image"
+    }
+   ],
+   "identified_by": [
+    {
+     "id": "https://data.getty.edu/media/image/6ade1973-ef08-55c6-84fe-cb82e309928a/id/asset",
+     "type": "Identifier",
+     "_label": "Asset ID",
+     "classified_as": [
+      {
+       "id": "https://data.getty.edu/local/thesaurus/asset-identifier",
+       "type": "Type",
+       "_label": "Asset ID"
+      }
+     ],
+     "content": "ff8c2d798fe6bf99c68cc285e2c84b23be18d4a1"
+    },
+    {
+     "id": "https://data.getty.edu/media/image/6ade1973-ef08-55c6-84fe-cb82e309928a/id/name",
+     "type": "Identifier",
+     "_label": "Asset Name",
+     "classified_as": [
+      {
+       "id": "https://data.getty.edu/local/thesaurus/asset-name",
+       "type": "Type",
+       "_label": "Asset Name"
+      }
+     ],
+     "content": "141999F1V1"
+    }
+   ],
+   "assigned_by": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/related/media/5bb61419-70a4-5917-9a16-c318ada758df/sequence-assignment",
+     "type": "AttributeAssignment",
+     "_label": "Related Media Sequence Assignment",
+     "used_specific_object": [
+      {
+       "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/related/media/set",
+       "type": "Set",
+       "_label": "Related Media Set for Street in the Karabelnaia (84.XB.216.10)"
+      }
+     ],
+     "assigned": [
+      {
+       "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/related/media/5bb61419-70a4-5917-9a16-c318ada758df/sequence-position",
+       "type": "Dimension",
+       "_label": "Related Media Sequence",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/aat/300010269",
+         "type": "Type",
+         "_label": "Positional Attributes"
+        },
+        {
+         "id": "http://vocab.getty.edu/aat/300192339",
+         "type": "Type",
+         "_label": "Sequences"
+        }
+       ],
+       "value": 2,
+       "unit": {
+        "id": "http://vocab.getty.edu/aat/300055665",
+        "type": "MeasurementUnit",
+        "_label": "Numbers"
+       }
+      }
+     ]
+    }
+   ],
+   "format": "application/ld+json"
+  }
+ ],
+ "carries": [
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/inscription/9ce0494d-5806-5ea2-940d-05c1f37bf434",
+   "type": "LinguisticObject",
+   "_label": "Object Inscriptions",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300435414",
+     "type": "Type",
+     "_label": "Inscription Description"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300418049",
+     "type": "Type",
+     "_label": "Brief Text"
+    }
+   ],
+   "content": "(Recto, mount) lower center, handwritten in pencil: \"Street in the Karabelnaia\"  Lower left, handwritten in pencil: \"10\"  "
+  }
+ ],
+ "produced_by": {
+  "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/production",
+  "type": "Production",
+  "_label": "Production of Artwork by G. Shaw Lefevre",
+  "referred_to_by": [
+   {
+    "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/production/75c504dd-7e55-554f-8f1d-5b501fbeaa8a/producer-description",
+    "type": "LinguisticObject",
+    "_label": "Artist/Maker (Producer) Description",
+    "classified_as": [
+     {
+      "id": "https://data.getty.edu/museum/ontology/linked-data/tms/object/producer-description",
+      "type": "Type",
+      "_label": "Producer Description",
+      "deprecated": {
+       "reason": "Migration to unified `data.getty.edu/local/thesaurus` URLs for custom terms.",
+       "replacement": "Filter on `Producer Description` (https://data.getty.edu/local/thesaurus/producer-description) instead.",
+       "since": "2020-11-10"
+      }
+     },
+     {
+      "id": "https://data.getty.edu/local/thesaurus/producer-description",
+      "type": "Type",
+      "_label": "Producer Description"
+     },
+     {
+      "id": "http://vocab.getty.edu/aat/300418049",
+      "type": "Type",
+      "_label": "Brief Text"
+     }
+    ],
+    "content": "G. Shaw Lefevre (British, 1831 - 1928)"
+   },
+   {
+    "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/production/75c504dd-7e55-554f-8f1d-5b501fbeaa8a/producer-name",
+    "type": "LinguisticObject",
+    "_label": "Artist/Maker (Producer) Name",
+    "classified_as": [
+     {
+      "id": "https://data.getty.edu/local/thesaurus/producer-name",
+      "type": "Type",
+      "_label": "Producer Name"
+     },
+     {
+      "id": "http://vocab.getty.edu/aat/300418049",
+      "type": "Type",
+      "_label": "Brief Text"
+     }
+    ],
+    "content": "G. Shaw Lefevre"
+   },
+   {
+    "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/production/75c504dd-7e55-554f-8f1d-5b501fbeaa8a/producer-nationality-and-dates",
+    "type": "LinguisticObject",
+    "_label": "Artist/Maker (Producer) Nationality & Dates",
+    "classified_as": [
+     {
+      "id": "https://data.getty.edu/local/thesaurus/nationality-and-dates",
+      "type": "Type",
+      "_label": "Producer Nationality & Dates"
+     },
+     {
+      "id": "http://vocab.getty.edu/aat/300418049",
+      "type": "Type",
+      "_label": "Brief Text"
+     }
+    ],
+    "content": "British, 1831 - 1928"
+   }
+  ],
+  "timespan": {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/production/timespan",
+   "type": "TimeSpan",
+   "identified_by": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/production/timespan/display",
+     "type": "Name",
+     "_label": "Dates",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300458798",
+       "type": "Type",
+       "_label": "Display Names"
+      }
+     ],
+     "content": "negative September 8, 1855; print 1856"
+    }
+   ],
+   "begin_of_the_begin": "1855-01-01T00:00:00",
+   "end_of_the_end": "1856-12-31T23:59:59"
+  },
+  "carried_out_by": [
+   {
+    "id": "https://data.getty.edu/museum/collection/person/a721aa05-b5e8-4f32-8e36-b60f435a483b",
+    "type": "Person",
+    "_label": "G. Shaw Lefevre",
+    "referred_to_by": [
+     {
+      "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/production/75c504dd-7e55-554f-8f1d-5b501fbeaa8a/role-statement",
+      "type": "LinguisticObject",
+      "_label": "Artist/Maker (Producer) Role Statement",
+      "classified_as": [
+       {
+        "id": "https://data.getty.edu/museum/ontology/linked-data/object/artist-maker-role-statement",
+        "type": "Type",
+        "_label": "Artist/Maker (Producer) Role Statement",
+        "deprecated": {
+         "reason": "Migration to unified `data.getty.edu/local/thesaurus` URLs for custom terms.",
+         "replacement": "Filter on `Artist/Maker Role Statement` (https://data.getty.edu/local/thesaurus/artist-maker-role-statement) instead.",
+         "since": "2020-11-10"
+        }
+       },
+       {
+        "id": "https://data.getty.edu/local/thesaurus/producer-role-statement",
+        "type": "Type",
+        "_label": "Artist/Maker (Producer) Role Statement"
+       },
+       {
+        "id": "http://vocab.getty.edu/aat/300418049",
+        "type": "Type",
+        "_label": "Brief Text"
+       }
+      ],
+      "content": "Photographer",
+      "close_match": [
+       {
+        "id": "http://vocab.getty.edu/aat/300025687",
+        "type": "Type",
+        "_label": "Photographer"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "current_keeper": [
+  {
+   "id": "https://data.getty.edu/museum/collection/group/3b40e6f1-ea7a-430a-8e92-ab65b75addf9",
+   "type": "Group",
+   "_label": "Photographs (Curatorial Department)"
+  }
+ ],
+ "current_location": {
+  "id": "https://data.getty.edu/museum/collection/place/a03fec3c-c7a2-4b29-9995-5eddf3ceb0a4",
+  "type": "Place",
+  "_label": "Storage",
+  "classified_as": [
+   {
+    "id": "http://vocab.getty.edu/aat/300004465",
+    "type": "Type",
+    "_label": "Storage Spaces"
+   }
+  ],
+  "identified_by": [
+   {
+    "id": "https://data.getty.edu/museum/collection/place/a03fec3c-c7a2-4b29-9995-5eddf3ceb0a4/name",
+    "type": "Name",
+    "content": "Storage"
+   }
+  ]
+ },
+ "current_owner": [
+  {
+   "id": "https://data.getty.edu/museum/collection/group/c496a7b4-6087-4deb-a1ac-0f21bd3fd87b",
+   "type": "Group",
+   "_label": "J. Paul Getty Museum, Los Angeles, California",
+   "member_of": [
+    {
+     "id": "http://vocab.getty.edu/ulan/500115987",
+     "type": "Group",
+     "_label": "The J. Paul Getty Trust, Los Angeles, California",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/ulan/500000003",
+       "type": "Type",
+       "_label": "Corporate Bodies"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "subject_of": [
+  {
+   "id": "https://www.getty.edu/art/collection/object/108HG7",
+   "type": "LinguisticObject",
+   "_label": "Homepage for Street in the Karabelnaia (84.XB.216.10) (HumanMadeObject)",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300264578",
+     "type": "Type",
+     "_label": "Web Page"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300404670",
+     "type": "Type",
+     "_label": "Primary"
+    }
+   ],
+   "format": "text/html"
+  },
+  {
+   "has_format": "https://media.getty.edu/iiif/manifest/3/86799362-7307-44e9-a4c1-e6fead097465",
+   "id": "https://media.getty.edu/iiif/manifest/2/86799362-7307-44e9-a4c1-e6fead097465",
+   "type": "InformationObject",
+   "_label": "IIIF Manifest URL",
+   "classified_as": [
+    {
+     "id": "https://data.getty.edu/local/thesaurus/iiif-manifest",
+     "type": "Type",
+     "_label": "IIIF Manifest"
+    }
+   ],
+   "conforms_to": [
+    {
+     "id": "http://iiif.io/api/presentation",
+     "type": "InformationObject",
+     "_label": "IIIF Presentation API"
+    }
+   ],
+   "format": "application/ld+json;profile=\"http://iiif.io/api/presentation/2/context.json\""
+  },
+  {
+   "has_format": "https://media.getty.edu/iiif/manifest/2/86799362-7307-44e9-a4c1-e6fead097465",
+   "id": "https://media.getty.edu/iiif/manifest/3/86799362-7307-44e9-a4c1-e6fead097465",
+   "type": "InformationObject",
+   "_label": "IIIF Manifest URL",
+   "classified_as": [
+    {
+     "id": "https://data.getty.edu/local/thesaurus/iiif-manifest",
+     "type": "Type",
+     "_label": "IIIF Manifest"
+    }
+   ],
+   "conforms_to": [
+    {
+     "id": "http://iiif.io/api/presentation",
+     "type": "InformationObject",
+     "_label": "IIIF Presentation API"
+    }
+   ],
+   "format": "application/ld+json;profile=\"http://iiif.io/api/presentation/3/context.json\""
+  }
+ ],
+ "representation": [
+  {
+   "id": "https://media.getty.edu/iiif/image/c70b3d54-fb13-497c-86de-80b6fb7ebcc3/full/full/0/default.jpg",
+   "type": "VisualItem",
+   "_label": "Main View Image (14199901)",
+   "classified_as": [
+    {
+     "id": "http://vocab.getty.edu/aat/300215302",
+     "type": "Type",
+     "_label": "Digital Image"
+    }
+   ],
+   "identified_by": [
+    {
+     "id": "https://media.getty.edu/iiif/image/c70b3d54-fb13-497c-86de-80b6fb7ebcc3/full/full/0/default.jpg/id/asset",
+     "type": "Identifier",
+     "_label": "Asset ID",
+     "classified_as": [
+      {
+       "id": "https://data.getty.edu/local/thesaurus/asset-identifier",
+       "type": "Type",
+       "_label": "Asset ID"
+      }
+     ],
+     "content": "14e25b0a5c7df29787891e581a6c396496883904"
+    },
+    {
+     "id": "https://media.getty.edu/iiif/image/c70b3d54-fb13-497c-86de-80b6fb7ebcc3/full/full/0/default.jpg/id/name",
+     "type": "Identifier",
+     "_label": "Asset Name",
+     "classified_as": [
+      {
+       "id": "https://data.getty.edu/local/thesaurus/asset-name",
+       "type": "Type",
+       "_label": "Asset Name"
+      }
+     ],
+     "content": "14199901"
+    }
+   ],
+   "deprecated": {
+    "reason": "Please note that in the future, the `representation` property's image, referenced by the `id` property, will be smaller than that currently offered.",
+    "replacement": "Larger images, if needed, will be available via the IIIF Image API endpoints referenced within this document's `shows` property instead.",
+    "since": "2021-03-08"
+   },
+   "format": "image/jpeg"
+  }
+ ],
+ "subject_to": [
+  {
+   "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/licensing",
+   "type": "Right",
+   "_label": "License for Collection Metadata",
+   "classified_as": [
+    {
+     "id": "https://data.getty.edu/local/thesaurus/rights-statement",
+     "type": "Type",
+     "_label": "Rights Statement"
+    },
+    {
+     "id": "http://vocab.getty.edu/aat/300417696",
+     "type": "Type",
+     "_label": "Rights (Legal Concept)"
+    },
+    {
+     "id": "http://creativecommons.org/publicdomain/zero/1.0/",
+     "type": "Type",
+     "_label": "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication"
+    }
+   ],
+   "identified_by": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/licensing/display-name",
+     "type": "Name",
+     "_label": "License Display Name",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300458798",
+       "type": "Type",
+       "_label": "Display Name"
+      }
+     ],
+     "content": "Public Domain"
+    }
+   ],
+   "referred_to_by": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/licensing/description",
+     "type": "LinguisticObject",
+     "_label": "License Description",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300418049",
+       "type": "Type",
+       "_label": "Brief Text"
+      }
+     ],
+     "content": "No Copyright"
+    }
+   ],
+   "possessed_by": [
+    {
+     "id": "https://data.getty.edu/museum/collection/group/c496a7b4-6087-4deb-a1ac-0f21bd3fd87b",
+     "type": "Group",
+     "_label": "J. Paul Getty Museum, Los Angeles, California",
+     "member_of": [
+      {
+       "id": "http://vocab.getty.edu/ulan/500115987",
+       "type": "Group",
+       "_label": "The J. Paul Getty Trust, Los Angeles, California",
+       "classified_as": [
+        {
+         "id": "http://vocab.getty.edu/ulan/500000003",
+         "type": "Type",
+         "_label": "Corporate Bodies"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "representation": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/licensing/display-icon",
+     "type": "VisualItem",
+     "_label": "License Display Icon",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300266210",
+       "type": "Type",
+       "_label": "Display Icon"
+      },
+      {
+       "id": "http://vocab.getty.edu/aat/300215302",
+       "type": "Type",
+       "_label": "Digital Image"
+      }
+     ],
+     "format": "image/svg",
+     "digitally_shown_by": [
+      {
+       "type": "DigitalObject",
+       "_label": "License Display Icon",
+       "access_point": [
+        {
+         "id": "https://rightsstatements.org/files/icons/NoC.Icon-Only.dark.svg",
+         "type": "DigitalObject",
+         "_label": "License Display Icon URL"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "subject_of": [
+    {
+     "id": "https://data.getty.edu/museum/collection/object/824e3b27-232b-4444-a470-bd2eebe370a1/licensing/acknowledgements",
+     "type": "LinguisticObject",
+     "_label": "Acknowledgements for Collection Metadata",
+     "classified_as": [
+      {
+       "id": "http://vocab.getty.edu/aat/300026687",
+       "type": "Type",
+       "_label": "Acknowledgements"
+      }
+     ],
+     "content": "Collection metadata provided by the J. Paul Getty Museum. Licensed under CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/)."
+    }
+   ]
+  }
+ ]
+}

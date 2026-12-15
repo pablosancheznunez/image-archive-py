@@ -216,6 +216,87 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             "    display(by_id.loc[[a, b], cols[1:]])",
         ),
     ],
+    "06_awards_agencies_and_press_photography.ipynb": [
+        (
+            "md",
+            "# Awards, agencies and press photography\n\n{badge}\n\n"
+            "Who wins photography awards, and who belongs to the great agencies? Wikidata records award "
+            "winners and agency members, with gender, citizenship and life dates. This notebook compares "
+            "them, and then reads the World Press Photo contest itself, responsibly.",
+        ),
+        ("code", INSTALL),
+        ("code", SETUP),
+        (
+            "md",
+            "## Award winners\n\n`aimg.AWARDS` lists the awards that can be named; any Wikidata identifier works too.",
+        ),
+        ("code", "sorted(aimg.AWARDS)"),
+        (
+            "code",
+            "import pandas as pd\n\n"
+            'names = ["world_press_photo", "international_photography_awards", "pulitzer_feature_photography",\n'
+            '         "robert_capa_gold_medal", "hasselblad", "premio_nacional_fotografia"]\n'
+            "winners = pd.concat([aimg.awards(a) for a in names], ignore_index=True)\n"
+            'winners.groupby("award").size()',
+        ),
+        (
+            "md",
+            "## Who wins?\n\nShare of women among winners by award and decade. Wikidata's coverage is uneven, so "
+            "read these as the record of what Wikidata knows, and report it so.",
+        ),
+        (
+            "code",
+            'winners["decade"] = (winners["year"] // 10 * 10).astype("Int64")\n'
+            'share = (winners.assign(woman=winners["gender"].eq("female"))\n'
+            '         .groupby(["award", "decade"])["woman"].agg(["mean", "size"]).round(2))\n'
+            "share",
+        ),
+        (
+            "md",
+            "## Members of agencies\n\nMagnum keeps its archive closed to automated access, but who joined, and when, is public.",
+        ),
+        (
+            "code",
+            'magnum = aimg.members("magnum")\n'
+            'magnum[["person", "start", "gender", "citizenship", "birth"]].head(20)',
+        ),
+        (
+            "code",
+            'magnum.assign(decade=magnum["start"] // 10 * 10).groupby("decade")["gender"].value_counts().unstack(fill_value=0)',
+        ),
+        (
+            "md",
+            "## Their work in open collections\n\nMany agency photographers are in museum collections. "
+            "Searching the Getty and the Met for a few of them gives images that can be analysed.",
+        ),
+        (
+            "code",
+            'found = aimg.combine(*[aimg.search(s, name, max_results=10) for s in ("getty", "met")\n'
+            '                       for name in magnum["person"].head(3)])\n'
+            'found[["photo_id", "title", "photographer", "date_text", "reuse"]]',
+        ),
+        (
+            "md",
+            "## The World Press Photo contest\n\nThe contest's own site lists the winners since 2022, with "
+            "captions, stories and camera data. `web()` reads it responsibly: it checks robots.txt and text "
+            "and data mining reservations, identifies you, waits five seconds between pages, and records your "
+            "legal basis in every row. Images are in copyright: they are analysed only with a legal basis, in "
+            "memory.",
+        ),
+        (
+            "code",
+            'basis = "Text and data mining for scientific research (EU Directive 2019/790, art. 3)"\n'
+            "# contact: your e-mail or web page (required)\n"
+            'wpp = aimg.web("world_press_photo", years=[2025], max_results=12,\n'
+            '               contact="https://github.com/pablosancheznunez/archive-image", legal_basis=basis)\n'
+            'wpp[["title", "photographer", "award", "country", "camera"]]',
+        ),
+        (
+            "code",
+            "measures = aimg.features(wpp, legal_basis=basis)  # in memory only\n"
+            'aimg.compare_features(wpp, measures, by="keywords", variables=["brightness", "colourfulness"]).round(2)',
+        ),
+    ],
     "05_write_a_connector.ipynb": [
         (
             "md",

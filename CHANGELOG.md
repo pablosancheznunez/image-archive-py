@@ -37,7 +37,14 @@ First version.
 - Large collections: images read, analysed and downloaded several at a time
   (`configure(workers=)`), progress bars, harvests that resume from a
   `checkpoint`, and downloads that resume where they stopped.
-- Five notebooks that open in Colab.
+- More archives: the J. Paul Getty Museum (`search("getty")`); whole
+  collection files of The Met, MoMA and Cleveland (`bulk()`); responsible
+  web harvesting of World Press Photo and of any site with schema.org, Open
+  Graph or Dublin Core metadata (`web()`); award winners (World Press Photo,
+  IPA, Pulitzer, Capa, Hasselblad, Lucie, Sony, Niépce...) and members of
+  agencies (Magnum, AP, AFP...) from Wikidata (`awards()`, `members()`);
+  SPARQL to Wikidata and the Getty (`sparql()`).
+- Six notebooks that open in Colab.
 - Export to CSV, TSV, JSON and Parquet with a data dictionary; IIIF manifests
   of selections (`build_manifest()`).
 - Command line interface (`archive-image`).

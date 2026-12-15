@@ -8,6 +8,7 @@
 | ``europeana``   | Europeana (thousands of European institutions)          | Free, ``EUROPEANA_API_KEY`` |
 | ``smithsonian`` | Smithsonian Open Access                                 | Free, ``SMITHSONIAN_API_KEY`` |
 | ``commons``     | Wikimedia Commons                                       | No  |
+| ``getty``       | J. Paul Getty Museum (Linked Art and IIIF)              | No  |
 
 The package never requests API keys on your behalf.
 """
@@ -34,12 +35,13 @@ __all__ = [
     "normalise_cma",
     "normalise_commons",
     "normalise_europeana",
+    "normalise_getty",
     "normalise_met",
     "normalise_smithsonian",
     "search",
 ]
 
-SOURCES = ("met", "aic", "cma", "europeana", "smithsonian", "commons")
+SOURCES = ("met", "aic", "cma", "europeana", "smithsonian", "commons", "getty")
 _CC0 = "https://creativecommons.org/publicdomain/zero/1.0/"
 RETRY_SECONDS = 5.0
 """Seconds to wait before asking a busy MediaWiki server again (doubled on the second try)."""
@@ -128,6 +130,7 @@ def search(
         "europeana": lambda: _search_europeana(query, max_results, photo, open_only, key, delay),
         "smithsonian": lambda: _search_smithsonian(query, max_results, photo, key, delay),
         "commons": lambda: _search_commons(query, max_results, photo, delay),
+        "getty": lambda: _search_getty(query, max_results, photo, delay),
     }
     return _filter(new_table(fns[source]()[:max_results]), open_only, date_from, date_to)
 
@@ -664,6 +667,104 @@ def normalise_commons(obj: Mapping[str, Any], prov: Mapping[str, Any] | None = N
         "rights_text": strs([lic, meta("UsageTerms")]),
         "rights_uri": rights_src,
         "reuse": classify_rights([rights_src])["reuse"].iloc[0],
+        "source_record": to_json(obj),
+        **(prov or {}),
+    }
+
+
+# J. Paul Getty Museum ----------------------------------------------------------
+
+_GETTY_PHOTOGRAPHS = "http://vocab.getty.edu/aat/300046300"
+
+
+def _search_getty(query: str | None, n: int, photo: bool, delay: float) -> list[dict[str, Any]]:
+    from .linked import GETTY_MUSEUM, sparql, sparql_literal
+
+    terms = [t for t in re.split(r"\s+", (query or "").lower()) if t]
+    filters = " ".join(f"FILTER(CONTAINS(LCASE(?name), {sparql_literal(t)}))" for t in terms)
+    kind = f"?o crm:P2_has_type <{_GETTY_PHOTOGRAPHS}> ." if photo else "?o a crm:E22_Human-Made_Object ."
+    q = (
+        "PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/> "
+        f"SELECT DISTINCT ?o WHERE {{ {kind} ?o crm:P138i_has_representation ?r ; "
+        f"crm:P1_is_identified_by ?n . ?n crm:P190_has_symbolic_content ?name . {filters} }} LIMIT {int(n)}"
+    )
+    found = sparql(q, GETTY_MUSEUM, delay=delay)
+    rows = []
+    for uri in found.get("o", pd.Series(dtype=object)).dropna().tolist():
+        obj = http.get_json(uri, delay=delay, cache=True, headers={"Accept": "application/ld+json"})
+        rows.append(normalise_getty(obj, _prov("api", uri)))
+    return rows
+
+
+def _labelled(items: Any, label: str) -> list[str]:
+    """Contents of Linked Art statements whose label contains ``label``."""
+    out = []
+    for x in items or []:
+        if isinstance(x, Mapping) and label.lower() in str(x.get("_label", "")).lower() and x.get("content"):
+            out.append(str(x["content"]))
+    return out
+
+
+def normalise_getty(obj: Mapping[str, Any], prov: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Turn a Linked Art record of the J. Paul Getty Museum into a row of the schema."""
+    names = obj.get("identified_by") or []
+    title = next(
+        (
+            str(x["content"])
+            for x in names
+            if x.get("type") == "Name"
+            and any("primary" in str(c.get("_label", "")).lower() for c in x.get("classified_as") or [])
+        ),
+        next((str(x["content"]) for x in names if x.get("type") == "Name" and x.get("content")), None),
+    )
+    accession = next((str(x["content"]) for x in names if x.get("_label") == "Accession Number"), None)
+    production = obj.get("produced_by") or {}
+    statements = production.get("referred_to_by") or []
+    makers = [str(p.get("_label")) for p in production.get("carried_out_by") or [] if p.get("_label")]
+    span = production.get("timespan") or {}
+    shown = next((str(x["content"]) for x in span.get("identified_by") or [] if x.get("content")), None)
+    refs = obj.get("referred_to_by") or []
+    licence = next((x for x in refs if "license" in str(x.get("_label", "")).lower()), None)
+    rights_uri = str1(licence.get("id")) if licence else None
+    rights = strs([str1(licence.get("content")) if licence else None, rights_uri])
+    pages = obj.get("subject_of") or []
+    home = next((str(x["id"]) for x in pages if "homepage" in str(x.get("_label", "")).lower()), None)
+    manifests = [str(x["id"]) for x in pages if "iiif manifest" in str(x.get("_label", "")).lower()]
+    manifest = next((m for m in manifests if "/manifest/3/" in m), manifests[0] if manifests else None)
+    image = next((str(r["id"]) for r in obj.get("representation") or [] if r.get("id")), None)
+    service = re.sub(r"/full/[^/]+/0/default\.jpg$", "", image) if image else None
+    h, w = parse_cm(next(iter(_labelled(refs, "Dimensions Statement")), None))
+    reuse = classify_rights([rights]).iloc[0]
+    open_ = reuse["reuse"] == "open"
+    return {
+        "source": "getty",
+        "source_id": str(obj.get("id", "")).rsplit("/", 1)[-1],
+        "url": home or str1(obj.get("id")),
+        "title": title,
+        "photographer": strs(makers) or str1(_labelled(statements, "Producer) Name")),
+        "photographer_bio": str1(_labelled(statements, "Producer) Description")),
+        "date_text": shown,
+        "date_start": num1(str(span.get("begin_of_the_begin", ""))[:4]),
+        "date_end": num1(str(span.get("end_of_the_end", ""))[:4]),
+        "medium": str1(_labelled(refs, "Materials Description")),
+        "format": str1(_labelled(refs, "Object Type")),
+        "dimensions": str1(_labelled(refs, "Dimensions Statement")),
+        "height_cm": h,
+        "width_cm": w,
+        "description": strs(sorted(set(_labelled(refs, "Object Description"))), sep="\n\n"),
+        "place_text": str1(_labelled(refs, "Place Created")),
+        "keywords": str1(_labelled(refs, "Culture Statement")),
+        "inscriptions": strs(_labelled(obj.get("carries"), "Marking"), sep="\n"),
+        "institution": "J. Paul Getty Museum",
+        "department": str1([k.get("_label") for k in obj.get("current_keeper") or []]),
+        "accession": accession,
+        "iiif_manifest": manifest,
+        "iiif_service": service,
+        "image_url": f"{service}/full/!1600,1600/0/default.jpg" if service and open_ else None,
+        "image_thumbnail": f"{service}/full/!400,400/0/default.jpg" if service and open_ else None,
+        "metadata_rights": "CC0",
+        "rights_text": rights or "See the record",
+        "rights_uri": rights_uri,
         "source_record": to_json(obj),
         **(prov or {}),
     }

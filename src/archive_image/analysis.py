@@ -74,9 +74,9 @@ def _group(table: pd.DataFrame, by: str) -> pd.Series:
         return decade(table)
     if by == "year":
         return table["date_start"].map(lambda v: None if pd.isna(v) else str(int(v)))
-    if by in ("source", "institution", "process"):
-        return table[by]
-    raise ValueError(f"Unknown grouping: {by!r}")
+    if by in table.columns and by != "source_record":
+        return table[by].where(table[by].astype(str).str.strip() != "", None)
+    raise ValueError(f"Unknown grouping {by!r}: use 'decade', 'year' or a column of the table.")
 
 
 def wilson(x: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -300,8 +300,9 @@ def compare_features(
 ) -> pd.DataFrame:
     """Summarise features by group, with means and 95% confidence intervals (t distribution).
 
-    ``by`` is ``"decade"``, ``"year"``, ``"source"``, ``"institution"``,
-    ``"process"`` or a column of ``measures`` such as ``"colour_mode"``.
+    ``by`` is ``"decade"``, ``"year"``, any column of the table (such as
+    ``"source"``, ``"process"``, ``"photographer_gender"`` or ``"keywords"``)
+    or a column of ``measures`` such as ``"colour_mode"``.
     """
     d = conform(table).merge(measures, on="photo_id", how="inner", suffixes=("", "_m"))
     group = d[by] if by in measures.columns and by != "photo_id" else _group(d, by)

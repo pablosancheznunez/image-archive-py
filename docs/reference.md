@@ -24,6 +24,18 @@
     options:
       members: [search]
 
+::: archive_image.bulkfiles
+    options:
+      members: [bulk]
+
+::: archive_image.webpages
+    options:
+      members: [web, recipes, page_metadata, wpp_parse_listing, wpp_parse_detail]
+
+::: archive_image.linked
+    options:
+      members: [sparql]
+
 ::: archive_image.local
     options:
       members: [read_folder, embedded_metadata, fill_from_embedded, download]
@@ -76,4 +88,4 @@
 
 ::: archive_image.wikidata
     options:
-      members: [link_makers, fill_makers, clean_name]
+      members: [link_makers, fill_makers, clean_name, awards, members]

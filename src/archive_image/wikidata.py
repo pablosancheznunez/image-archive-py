@@ -31,7 +31,7 @@ import pandas as pd
 from ._util import is_missing, progress
 from .table import conform
 
-__all__ = ["fill_makers", "link_makers"]
+__all__ = ["AGENCIES", "AWARDS", "awards", "fill_makers", "link_makers", "members"]
 
 _API = "https://www.wikidata.org/w/api.php"
 HUMAN = "Q5"
@@ -381,3 +381,198 @@ def fill_makers(
             out[col] = out[col].astype(object)
             out.loc[empty, col] = value[empty].astype(object).where(value[empty].notna(), None)
     return out
+
+
+# Awards and agencies --------------------------------------------------------------
+
+AWARDS: dict[str, str] = {
+    "world_press_photo": "Q1935928",
+    "world_press_photo_long_term": "Q137969705",
+    "pulitzer_photography": "Q1503021",
+    "pulitzer_feature_photography": "Q634577",
+    "pulitzer_breaking_news_photography": "Q643752",
+    "robert_capa_gold_medal": "Q1623504",
+    "hasselblad": "Q1324112",
+    "prix_pictet": "Q576363",
+    "premio_nacional_fotografia": "Q3406055",
+    "international_photography_awards": "Q10536251",
+    "lucie": "Q16661472",
+    "sony_world_photography": "Q12090441",
+    "oskar_barnack": "Q3405127",
+    "prix_niepce": "Q761387",
+    "infinity": "Q1748594",
+}
+"""Photography awards recorded in Wikidata, by short name (identifiers checked on 2026-12-15)."""
+
+AGENCIES: dict[str, str] = {
+    "magnum": "Q372899",
+    "associated_press": "Q40469",
+    "afp": "Q40464",
+    "sipa": "Q144105",
+    "reuters": "Q130879",
+    "vu": "Q2826571",
+    "vii": "Q751184",
+}
+"""Photo agencies and cooperatives whose photographers are recorded in Wikidata."""
+
+
+def _qid(name: str, known: Mapping[str, str], what: str) -> str:
+    if re.fullmatch(r"Q\d+", name):
+        return name
+    if name not in known:
+        raise ValueError(
+            f"Unknown {what} {name!r}; use a Wikidata identifier (Q...) or one of {', '.join(known)}."
+        )
+    return known[name]
+
+
+def _people(d: pd.DataFrame, extra: Mapping[str, str]) -> pd.DataFrame:
+    cols = {
+        "p": "wikidata",
+        "pLabel": "person",
+        "genderLabel": "gender",
+        "countryLabel": "citizenship",
+        "iso2": "citizenship_iso2",
+        "birth": "birth",
+        "death": "death",
+        **extra,
+    }
+    if d.empty:
+        return pd.DataFrame(columns=list(dict.fromkeys(cols.values())))
+    d = d.rename(columns=cols)
+    for c in dict.fromkeys(cols.values()):
+        if c not in d:
+            d[c] = None
+    d["wikidata"] = d["wikidata"].str.rsplit("/", n=1).str[-1]
+    for c in ("birth", "death", "year", "start", "end"):
+        if c in d:
+            d[c] = pd.to_numeric(d[c], errors="coerce").astype("Int64")
+    keys = [c for c in ("wikidata", "year", "start") if c in d]
+    joined = (
+        d.groupby(keys, dropna=False, sort=False)
+        .agg(
+            {
+                c: (
+                    (lambda s: "; ".join(dict.fromkeys(s.dropna().astype(str))) or None)
+                    if c in ("citizenship", "citizenship_iso2")
+                    else "first"
+                )
+                for c in d.columns
+                if c not in keys
+            }
+        )
+        .reset_index()
+    )
+    order = [
+        c
+        for c in (
+            "person",
+            "wikidata",
+            "year",
+            "start",
+            "end",
+            "gender",
+            "citizenship",
+            "citizenship_iso2",
+            "birth",
+            "death",
+        )
+        if c in joined
+    ]
+    return joined[order + [c for c in joined if c not in order]]
+
+
+_PERSON = (
+    "OPTIONAL { ?p wdt:P21 ?gender } OPTIONAL { ?p wdt:P27 ?country . OPTIONAL { ?country wdt:P297 ?iso2 } } "
+    "OPTIONAL { ?p wdt:P569 ?b . BIND(YEAR(?b) AS ?birth) } "
+    "OPTIONAL { ?p wdt:P570 ?dd . BIND(YEAR(?dd) AS ?death) } "
+    'SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". } '
+)
+
+
+def awards(award: str = "world_press_photo", *, language: str = "en", delay: float = 1.0) -> pd.DataFrame:
+    """Winners of a photography award, from Wikidata.
+
+    Wikidata records many awards with their winners, the year, and the
+    winners' gender, citizenship and life dates, under a CC0 licence.
+    Coverage is incomplete and uneven: check it against the award's own lists
+    and report it.
+
+    Parameters
+    ----------
+    award
+        A name in :data:`AWARDS`, such as ``"world_press_photo"`` (World Press
+        Photo of the Year), ``"international_photography_awards"`` (IPA),
+        ``"pulitzer_feature_photography"``, ``"hasselblad"`` or
+        ``"premio_nacional_fotografia"``, or any Wikidata identifier.
+    language
+        Language of the labels.
+    delay
+        Seconds between requests.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per winner and year: ``person``, ``wikidata``, ``year``,
+        ``gender``, ``citizenship``, ``citizenship_iso2``, ``birth``,
+        ``death`` and ``award``. Several citizenships are joined with ``;``.
+
+    """
+    from .linked import sparql
+
+    qid = _qid(award, AWARDS, "award")
+    q = (
+        "SELECT ?p ?pLabel ?year ?genderLabel ?countryLabel ?iso2 ?birth ?death WHERE { "
+        f"?p p:P166 ?st . ?st ps:P166 wd:{qid} . OPTIONAL {{ ?st pq:P585 ?d . BIND(YEAR(?d) AS ?year) }} "
+        + _PERSON.replace("[AUTO_LANGUAGE]", language)
+        + "}"
+    )
+    out = _people(sparql(q, delay=delay), {"year": "year"})
+    out["award"] = award
+    out["award_wikidata"] = qid
+    return out.sort_values(["year", "person"], na_position="last", ignore_index=True)
+
+
+def members(agency: str = "magnum", *, language: str = "en", delay: float = 1.0) -> pd.DataFrame:
+    """Photographers who were members or staff of a photo agency, from Wikidata.
+
+    Agencies such as Magnum do not open their archives to automated access,
+    but who belonged to them is public knowledge, recorded in Wikidata as
+    membership or employment. Use it to study the photographers of an
+    agency, or to find their work in open museum collections.
+
+    Parameters
+    ----------
+    agency
+        A name in :data:`AGENCIES` (``"magnum"``, ``"associated_press"``,
+        ``"afp"``, ``"sipa"``, ``"reuters"``, ``"vu"``, ``"vii"``) or any
+        Wikidata identifier.
+    language
+        Language of the labels.
+    delay
+        Seconds between requests.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per photographer and period: ``person``, ``wikidata``,
+        ``start``, ``end``, ``gender``, ``citizenship``, ``citizenship_iso2``,
+        ``birth``, ``death`` and ``agency``.
+
+    """
+    from .linked import sparql
+
+    qid = _qid(agency, AGENCIES, "agency")
+    q = (
+        "SELECT ?p ?pLabel ?start ?end ?genderLabel ?countryLabel ?iso2 ?birth ?death WHERE { "
+        f"{{ ?p p:P463 ?st . ?st ps:P463 wd:{qid} }} UNION {{ ?p p:P108 ?st . ?st ps:P108 wd:{qid} }} "
+        "?p wdt:P106 wd:Q33231 . "
+        "OPTIONAL { ?st pq:P580 ?s . BIND(YEAR(?s) AS ?start) } "
+        "OPTIONAL { ?st pq:P582 ?e . BIND(YEAR(?e) AS ?end) } "
+        + _PERSON.replace("[AUTO_LANGUAGE]", language)
+        + "}"
+    )
+    out = _people(sparql(q, delay=delay), {"start": "start", "end": "end"})
+    out["agency"] = agency
+    out["agency_wikidata"] = qid
+    return out.sort_values(["start", "person"], na_position="last", ignore_index=True)

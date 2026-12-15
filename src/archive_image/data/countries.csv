@@ -1,0 +1,205 @@
+iso2,iso3,name,continent
+AD,AND,Andorra,Europe
+AE,ARE,United Arab Emirates,Asia
+AF,AFG,Afghanistan,Asia
+AG,ATG,Antigua and Barbuda,North America
+AL,ALB,Albania,Europe
+AM,ARM,Armenia,Asia
+AO,AGO,Angola,Africa
+AR,ARG,Argentina,South America
+AT,AUT,Austria,Europe
+AU,AUS,Australia,Oceania
+AW,ABW,Aruba,North America
+AZ,AZE,Azerbaijan,Asia
+BA,BIH,Bosnia and Herzegovina,Europe
+BB,BRB,Barbados,North America
+BD,BGD,Bangladesh,Asia
+BE,BEL,Belgium,Europe
+BF,BFA,Burkina Faso,Africa
+BG,BGR,Bulgaria,Europe
+BH,BHR,Bahrain,Asia
+BI,BDI,Burundi,Africa
+BJ,BEN,Benin,Africa
+BN,BRN,Brunei,Asia
+BO,BOL,Bolivia,South America
+BR,BRA,Brazil,South America
+BS,BHS,The Bahamas,North America
+BT,BTN,Bhutan,Asia
+BW,BWA,Botswana,Africa
+BY,BLR,Belarus,Europe
+BZ,BLZ,Belize,North America
+CA,CAN,Canada,North America
+CD,COD,Democratic Republic of the Congo,Africa
+CF,CAF,Central African Republic,Africa
+CG,COG,Republic of the Congo,Africa
+CH,CHE,Switzerland,Europe
+CI,CIV,Ivory Coast,Africa
+CK,COK,Cook Islands,Oceania
+CL,CHL,Chile,South America
+CM,CMR,Cameroon,Africa
+CN,CHN,People's Republic of China,Asia
+CO,COL,Colombia,South America
+CR,CRI,Costa Rica,North America
+CU,CUB,Cuba,North America
+CV,CPV,Cape Verde,Africa
+CW,CUW,Curaçao,North America
+CY,CYP,Cyprus,Asia
+CZ,CZE,Czech Republic,Europe
+DE,DEU,Germany,Europe
+DJ,DJI,Djibouti,Africa
+DK,DNK,Denmark,Europe
+DM,DMA,Dominica,North America
+DO,DOM,Dominican Republic,North America
+DZ,DZA,Algeria,Africa
+EC,ECU,Ecuador,South America
+EE,EST,Estonia,Europe
+EG,EGY,Egypt,Africa
+ER,ERI,Eritrea,Africa
+ES,ESP,Spain,Europe
+ET,ETH,Ethiopia,Africa
+FI,FIN,Finland,Europe
+FJ,FJI,Fiji,Oceania
+FM,FSM,Federated States of Micronesia,Oceania
+FR,FRA,France,Europe
+GA,GAB,Gabon,Africa
+GB,GBR,United Kingdom,Europe
+GD,GRD,Grenada,North America
+GE,GEO,Georgia,Asia
+GH,GHA,Ghana,Africa
+GM,GMB,The Gambia,Africa
+GN,GIN,Guinea,Africa
+GQ,GNQ,Equatorial Guinea,Africa
+GR,GRC,Greece,Europe
+GT,GTM,Guatemala,North America
+GW,GNB,Guinea-Bissau,Africa
+GY,GUY,Guyana,South America
+HK,HKG,Hong Kong,Asia
+HN,HND,Honduras,North America
+HR,HRV,Croatia,Europe
+HT,HTI,Haiti,North America
+HU,HUN,Hungary,Europe
+ID,IDN,Indonesia,Asia
+IE,IRL,Ireland,Europe
+IL,ISR,Israel,Asia
+IN,IND,India,Asia
+IQ,IRQ,Iraq,Asia
+IR,IRN,Iran,Asia
+IS,ISL,Iceland,Europe
+IT,ITA,Italy,Europe
+JM,JAM,Jamaica,North America
+JO,JOR,Jordan,Asia
+JP,JPN,Japan,Asia
+KE,KEN,Kenya,Africa
+KG,KGZ,Kyrgyzstan,Asia
+KH,KHM,Cambodia,Asia
+KI,KIR,Kiribati,Oceania
+KM,COM,Comoros,Africa
+KN,KNA,Saint Kitts and Nevis,North America
+KP,PRK,North Korea,Asia
+KR,KOR,South Korea,Asia
+KW,KWT,Kuwait,Asia
+KZ,KAZ,Kazakhstan,Asia
+LA,LAO,Laos,Asia
+LB,LBN,Lebanon,Asia
+LC,LCA,Saint Lucia,North America
+LI,LIE,Liechtenstein,Europe
+LK,LKA,Sri Lanka,Asia
+LR,LBR,Liberia,Africa
+LS,LSO,Lesotho,Africa
+LT,LTU,Lithuania,Europe
+LU,LUX,Luxembourg,Europe
+LV,LVA,Latvia,Europe
+LY,LBY,Libya,Africa
+MA,MAR,Morocco,Africa
+MC,MCO,Monaco,Europe
+MD,MDA,Moldova,Europe
+ME,MNE,Montenegro,Europe
+MG,MDG,Madagascar,Africa
+MH,MHL,Marshall Islands,Oceania
+MK,MKD,North Macedonia,Europe
+ML,MLI,Mali,Africa
+MM,MMR,Myanmar,Asia
+MN,MNG,Mongolia,Asia
+MR,MRT,Mauritania,Africa
+MT,MLT,Malta,Europe
+MU,MUS,Mauritius,Africa
+MV,MDV,Maldives,Asia
+MW,MWI,Malawi,Africa
+MX,MEX,Mexico,North America
+MY,MYS,Malaysia,Asia
+MZ,MOZ,Mozambique,Africa
+NA,NAM,Namibia,Africa
+NE,NER,Niger,Africa
+NG,NGA,Nigeria,Africa
+NI,NIC,Nicaragua,North America
+NL,NLD,Kingdom of the Netherlands,Europe
+NO,NOR,Norway,Europe
+NP,NPL,Nepal,Asia
+NR,NRU,Nauru,Oceania
+NU,NIU,Niue,Oceania
+NZ,NZL,New Zealand,Oceania
+OM,OMN,Oman,Asia
+PA,PAN,Panama,North America
+PE,PER,Peru,South America
+PG,PNG,Papua New Guinea,Oceania
+PH,PHL,Philippines,Asia
+PK,PAK,Pakistan,Asia
+PL,POL,Poland,Europe
+PR,PRI,Puerto Rico,North America
+PS,PSE,Palestine,Asia
+PT,PRT,Portugal,Europe
+PW,PLW,Palau,Oceania
+PY,PRY,Paraguay,South America
+QA,QAT,Qatar,Asia
+RO,ROU,Romania,Europe
+RS,SRB,Serbia,Europe
+RU,RUS,Russia,Europe
+RW,RWA,Rwanda,Africa
+SA,SAU,Saudi Arabia,Asia
+SB,SLB,Solomon Islands,Oceania
+SC,SYC,Seychelles,Africa
+SD,SDN,Sudan,Africa
+SE,SWE,Sweden,Europe
+SG,SGP,Singapore,Asia
+SI,SVN,Slovenia,Europe
+SK,SVK,Slovakia,Europe
+SL,SLE,Sierra Leone,Africa
+SM,SMR,San Marino,Europe
+SN,SEN,Senegal,Africa
+SO,SOM,Somalia,Africa
+SR,SUR,Suriname,South America
+SS,SSD,South Sudan,Africa
+ST,STP,São Tomé and Príncipe,Africa
+SV,SLV,El Salvador,North America
+SX,SXM,Sint Maarten,North America
+SY,SYR,Syria,Asia
+SZ,SWZ,Eswatini,Africa
+TD,TCD,Chad,Africa
+TG,TGO,Togo,Africa
+TH,THA,Thailand,Asia
+TJ,TJK,Tajikistan,Asia
+TL,TLS,Timor-Leste,Asia
+TM,TKM,Turkmenistan,Asia
+TN,TUN,Tunisia,Africa
+TO,TON,Tonga,Oceania
+TR,TUR,Turkey,Asia
+TT,TTO,Trinidad and Tobago,North America
+TV,TUV,Tuvalu,Oceania
+TW,TWN,Taiwan,Asia
+TZ,TZA,Tanzania,Africa
+UA,UKR,Ukraine,Europe
+UG,UGA,Uganda,Africa
+US,USA,United States,North America
+UY,URY,Uruguay,South America
+UZ,UZB,Uzbekistan,Asia
+VA,VAT,Vatican City,Europe
+VC,VCT,Saint Vincent and the Grenadines,North America
+VE,VEN,Venezuela,South America
+VN,VNM,Vietnam,Asia
+VU,VUT,Vanuatu,Oceania
+WS,WSM,Samoa,Oceania
+XK,XKS,Kosovo,Europe
+YE,YEM,Yemen,Asia
+ZA,ZAF,South Africa,Africa
+ZM,ZMB,Zambia,Africa
+ZW,ZWE,Zimbabwe,Africa

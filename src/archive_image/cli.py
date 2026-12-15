@@ -44,7 +44,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command", required=True)
 
     s = sub.add_parser("search", help="search a museum or aggregator API")
-    s.add_argument("source", choices=["met", "aic", "cma", "europeana", "smithsonian", "commons"])
+    s.add_argument(
+        "source", help="met, aic, cma, getty, europeana, smithsonian, commons, or an installed connector"
+    )
     s.add_argument("query", nargs="?")
     s.add_argument("--max", type=int, default=100, dest="max_results")
     s.add_argument(
@@ -72,6 +74,35 @@ def build_parser() -> argparse.ArgumentParser:
     o.add_argument("--max-pages", type=int, default=50)
     o.add_argument("--checkpoint", help="JSON file to save progress to and resume from")
     o.add_argument("--out", "-o")
+
+    b = sub.add_parser("bulk", help="read the photographs of a collection file (met, moma, cma)")
+    b.add_argument("source", choices=["met", "moma", "cma"])
+    b.add_argument("--file", help="a file already downloaded (otherwise it is downloaded once to the cache)")
+    b.add_argument("--max", type=int, dest="max_results")
+    b.add_argument("--out", "-o")
+
+    w = sub.add_parser("web", help="harvest a website responsibly (world_press_photo, generic)")
+    w.add_argument("recipe", choices=["world_press_photo", "generic"])
+    w.add_argument("--legal-basis", required=True, help="legal basis of your use, recorded in every row")
+    w.add_argument("--year", type=int, action="append", dest="years", help="contest year (repeatable)")
+    w.add_argument("--url", action="append", dest="urls", help="page to read (generic; repeatable)")
+    w.add_argument("--sitemap", help="site map whose pages are read (generic)")
+    w.add_argument("--pattern", help="regular expression the URLs of the site map must match")
+    w.add_argument("--images", action="store_true", help="list the images of the site map (generic)")
+    w.add_argument("--no-details", action="store_true", help="read only the listings (world_press_photo)")
+    w.add_argument("--delay", type=float, default=5.0)
+    w.add_argument("--max", type=int, dest="max_results")
+    w.add_argument("--out", "-o")
+
+    aw = sub.add_parser("awards", help="winners of a photography award, from Wikidata")
+    aw.add_argument(
+        "award", nargs="?", default="world_press_photo", help="a name from AWARDS or a Wikidata Q-id"
+    )
+    aw.add_argument("--out", "-o")
+
+    mb = sub.add_parser("members", help="photographers of a photo agency, from Wikidata")
+    mb.add_argument("agency", nargs="?", default="magnum", help="a name from AGENCIES or a Wikidata Q-id")
+    mb.add_argument("--out", "-o")
 
     f = sub.add_parser("folder", help="read a folder of images")
     f.add_argument("folder")
@@ -136,6 +167,32 @@ def main(argv: Sequence[str] | None = None) -> int:
                 checkpoint=args.checkpoint,
             )
             _write(df, args.out)
+        elif args.command == "bulk":
+            _write(aimg.bulk(args.source, args.file, max_results=args.max_results), args.out)
+        elif args.command == "web":
+            contact = args.contact or http._settings.contact
+            if not contact:
+                raise ValueError(
+                    "web needs --contact (or ARCHIVE_IMAGE_CONTACT): sites must be able to reach you."
+                )
+            df = aimg.web(
+                args.recipe,
+                contact=contact,
+                legal_basis=args.legal_basis,
+                years=args.years,
+                delay=args.delay,
+                details=not args.no_details,
+                max_results=args.max_results,
+                urls=args.urls,
+                sitemap=args.sitemap,
+                pattern=args.pattern,
+                images=args.images,
+            )
+            _write(df, args.out)
+        elif args.command == "awards":
+            _write(aimg.awards(args.award), args.out)
+        elif args.command == "members":
+            _write(aimg.members(args.agency), args.out)
         elif args.command == "folder":
             _write(aimg.read_folder(args.folder, metadata=args.metadata), args.out)
         elif args.command in ("features", "qc", "vis", "photo", "duplicates"):

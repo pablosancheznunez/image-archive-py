@@ -22,7 +22,7 @@ on the same images (see [Validation](#validation)).
 
 | Step | Functions |
 | --- | --- |
-| **Access** | `read_iiif()` (IIIF Presentation 2 and 3, collections and annotations), `harvest()` (OAI-PMH, resumable), `search()` (The Met, Art Institute of Chicago, Cleveland Museum of Art, Europeana, Smithsonian, Wikimedia Commons, and any archive added with a [connector](https://pablosancheznunez.com/archive-image/connectors/)), `read_folder()` (local images with EXIF and a metadata CSV) |
+| **Access** | `read_iiif()` (IIIF Presentation 2 and 3, collections and annotations), `harvest()` (OAI-PMH, resumable), `search()` (The Met, Art Institute of Chicago, Cleveland Museum of Art, J. Paul Getty Museum, Europeana, Smithsonian, Wikimedia Commons, and any archive added with a [connector](https://pablosancheznunez.com/archive-image/connectors/)), `bulk()` (whole collection files of The Met, MoMA and Cleveland), `web()` (World Press Photo and any site with schema.org or Open Graph, with robots.txt and TDM checks), `awards()` and `members()` (award winners and agency photographers, such as IPA or Magnum, from Wikidata), `read_folder()` (local images with EXIF and a metadata CSV) |
 | **Harmonise** | One schema (`schema()`); dates such as *ca. 1936*, *1930s* or *s. XIX* parsed to year ranges; 27 photographic processes linked to the Getty AAT; rights statements classified as open, attribution, non-commercial, restricted or unknown |
 | **Respect rights** | Images that are not open are analysed only with an explicit `legal_basis`, and only in memory; robots.txt and TDM reservations (`site_policy()`); polite, identified requests |
 | **Measure images** | `features()` (tone, colour, palette, sharpness, composition), `qc()` (focus, motion blur, clipping), `vis()` (saliency, balance, clutter, colour harmony), `photo()` (tonal key, zones, depth of field), `duplicates()` (perceptual hashes across rotations and mirrors), `embed()` (CLIP embeddings: search by text, similar images, clusters) |
@@ -39,7 +39,7 @@ pip install git+https://github.com/pablosancheznunez/archive-image
 pip install "archive-image[parquet,embeddings] @ git+https://github.com/pablosancheznunez/archive-image"
 ```
 
-Python 3.10 or later. The core needs only numpy, pandas, Pillow and requests;
+Python 3.10 or later. The core needs only numpy, pandas, Pillow, requests and Beautiful Soup;
 `[notebook]` adds matplotlib, tqdm and IPython.
 
 To start without installing anything, open the

@@ -25,7 +25,7 @@ def test_composition(example):
     by_source = aimg.composition(example, by="source")
     assert set(by_source.by_period["group"]) == {"aic", "cma", "met"}
     with pytest.raises(ValueError, match="grouping"):
-        aimg.composition(example, by="colour")
+        aimg.composition(example, by="not_a_column")
 
 
 def test_representation_with_confidence_intervals(example):
@@ -114,3 +114,9 @@ def test_export_analysis_folder(tmp_path, example):
     assert notes["images"] == 20
     with pytest.raises(ValueError, match="Nothing"):
         aimg.export({}, tmp_path / "empty")
+
+
+def test_compare_features_by_any_column(example):
+    feats = aimg.features(example.head(6))
+    out = aimg.compare_features(example.head(6), feats, by="colour", variables=["brightness"])
+    assert set(out["colour"] if "colour" in out else out.iloc[:, 0]) <= {"bw", "colour", "toned", "unknown"}

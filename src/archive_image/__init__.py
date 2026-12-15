@@ -19,11 +19,13 @@ from __future__ import annotations
 from . import (
     analysis,
     apis,
+    bulkfiles,
     dedup,
     files,
     http,
     iiif,
     images,
+    linked,
     local,
     normalise,
     oai,
@@ -32,6 +34,7 @@ from . import (
     policy,
     table,
     visual,
+    webpages,
     wikidata,
 )
 from ._version import __version__
@@ -45,6 +48,7 @@ from .analysis import (
     representation,
 )
 from .apis import SOURCES, search
+from .bulkfiles import bulk
 from .dedup import duplicates
 from .embeddings import Embeddings, embed
 from .example import example, sources
@@ -52,6 +56,7 @@ from .files import dictionary, export, read_table
 from .http import ArchiveError, configure
 from .iiif import build_manifest, iiif_image_url, parse_manifest, read_annotations, read_iiif
 from .images import ImageAccessWarning, read_image
+from .linked import sparql
 from .local import download, embedded_metadata, fill_from_embedded, read_folder
 from .normalise import classify_process, classify_rights, parse_dates, processes
 from .oai import harvest, parse_oai
@@ -74,9 +79,12 @@ from .visual import (
     vis_harmony,
     vis_saliency,
 )
-from .wikidata import fill_makers, link_makers
+from .webpages import page_metadata, recipes, web
+from .wikidata import AGENCIES, AWARDS, awards, fill_makers, link_makers, members
 
 __all__ = [
+    "AGENCIES",
+    "AWARDS",
     "COLUMNS",
     "SOURCES",
     "Analysis",
@@ -88,7 +96,10 @@ __all__ = [
     "analysis",
     "analysis_table",
     "apis",
+    "awards",
     "build_manifest",
+    "bulk",
+    "bulkfiles",
     "classify_process",
     "classify_rights",
     "combine",
@@ -117,13 +128,16 @@ __all__ = [
     "image_plot",
     "images",
     "link_makers",
+    "linked",
     "local",
     "measures",
+    "members",
     "montage",
     "new_table",
     "normalise",
     "oai",
     "openness",
+    "page_metadata",
     "palette_strip",
     "parse_dates",
     "parse_manifest",
@@ -144,6 +158,7 @@ __all__ = [
     "read_iiif",
     "read_image",
     "read_table",
+    "recipes",
     "register_source",
     "representation",
     "schema",
@@ -151,6 +166,7 @@ __all__ = [
     "show_grid",
     "site_policy",
     "sources",
+    "sparql",
     "table",
     "timeline",
     "vis",
@@ -159,5 +175,7 @@ __all__ = [
     "vis_harmony",
     "vis_saliency",
     "visual",
+    "web",
+    "webpages",
     "wikidata",
 ]

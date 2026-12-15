@@ -44,7 +44,76 @@ met = aimg.search("met", "street", max_results=100)
 aic = aimg.search("aic", "portrait", open_only=True, date_from=1850, date_to=1900)
 paintings = aimg.search("cma", "harbour", object_type=None)   # any kind of object, not only photographs
 eu = aimg.search("europeana", "fotografía", key="...")      # or EUROPEANA_API_KEY
+getty = aimg.search("getty", "street")                      # J. Paul Getty Museum: Linked Art and IIIF
 ```
+
+## Whole collections in one file
+
+The Met, MoMA and the Cleveland Museum of Art publish their whole collection
+as a CSV file. `bulk()` downloads it once to the cache and keeps the
+photographs: every photograph the museum holds, not only what a search
+returns.
+
+```python
+moma = aimg.bulk("moma")                  # Artworks.csv, about 73 MB
+met = aimg.bulk("met", max_results=5000)  # MetObjects.csv, about 340 MB
+cma = aimg.bulk("cma", "data.csv")        # a file you already have
+```
+
+## Websites without an API
+
+`web()` reads public pages, responsibly: it checks `robots.txt` and text and
+data mining reservations before reading, identifies you, waits at least a
+second (five by default) between requests, caches every page, and records
+the legal basis in every row. Pages are read for their metadata; images are
+not downloaded.
+
+```python
+basis = "Text and data mining for scientific research (EU Directive 2019/790, art. 3)"
+
+# World Press Photo contest winners, 2022 onwards, with captions, stories, camera data and jury comments
+wpp = aimg.web("world_press_photo", years=[2024, 2025], contact="you@university.edu", legal_basis=basis)
+
+# Any site whose pages describe photographs with schema.org, Open Graph or Dublin Core
+pages = aimg.web("generic", sitemap="https://www.example.org/sitemap.xml", pattern="/photo/",
+                 contact="you@university.edu", legal_basis=basis)
+# ...or the images a site map declares, with title and caption
+imgs = aimg.web("generic", sitemap="https://www.example.org/sitemap.xml", images=True,
+                contact="you@university.edu", legal_basis=basis)
+```
+
+!!! warning "Copyright"
+    Images and texts from World Press Photo and most websites are protected
+    by copyright. They are marked `restricted`: analyse them only with a
+    `legal_basis`, keep them for your research and do not redistribute them.
+
+## Awards and agencies
+
+Wikidata records who won photography awards and who belonged to photo
+agencies, with gender, citizenship and life dates, under CC0.
+
+```python
+aimg.awards("world_press_photo")                    # World Press Photo of the Year
+aimg.awards("international_photography_awards")     # IPA
+aimg.awards("Q1503021")                             # any award by its Wikidata identifier
+aimg.members("magnum")                              # Magnum photographers and when they joined
+aimg.AWARDS, aimg.AGENCIES                          # the names that can be used
+aimg.sparql("SELECT ...")                           # any query, to Wikidata or the Getty
+```
+
+Coverage is incomplete and uneven: compare it with the award's own lists and
+report it.
+
+## What is not included, and why
+
+| Archive | Status |
+|---|---|
+| **Magnum Photos** | No public API, and its terms do not allow automated access. Its members are available through `members("magnum")`, and the work of many of them is in open museum collections (The Met, MoMA, the Getty). |
+| **Getty Images** | A commercial image bank; its API is for licensed customers. Not to be confused with the J. Paul Getty Museum (`search("getty", ...)`). |
+| **International Photography Awards (IPA)** | No API; winners recorded in Wikidata through `awards("international_photography_awards")`. |
+
+Archives with an access agreement can be added with a
+[connector](connectors.md).
 
 ## Local folders
 
