@@ -50,6 +50,7 @@ jobs:
       - name: Oldest supported dependencies
         if: matrix.python == '3.10' && matrix.os == 'ubuntu-latest'
         run: |
+          python -m pip uninstall -y statsmodels scipy patsy
           python -m pip install "numpy==1.23.*" "pandas==1.5.*" "pillow==10.0.*" "requests==2.28.*" "pyarrow==12.*"
           pytest -q
 
