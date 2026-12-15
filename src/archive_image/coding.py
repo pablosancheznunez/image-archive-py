@@ -216,7 +216,7 @@ def codebook(
 # Human coding -----------------------------------------------------------------------------
 
 
-def _link(row: Mapping[str, Any]) -> str | None:
+def _link(row: Mapping[Any, Any]) -> str | None:
     for col in ("url", "image_url", "image_local"):
         v = row.get(col)
         if isinstance(v, str) and v:
@@ -576,7 +576,7 @@ def code_model(
     name = f"model:{model}" if ask is None else "model:custom"
     schema = _schema(book)
     base = _INSTRUCTIONS + book.prompt()
-    records: dict[str, Mapping[str, Any]] = {}
+    records: dict[str, Any] = {}
     if isinstance(x, pd.DataFrame) and "photo_id" in x:
         records = {str(r["photo_id"]): r for r in x.to_dict("records")}
     rows = []
@@ -730,7 +730,8 @@ def reliability(
         d = d[d["coder"].isin(coders)]
     rng = np.random.default_rng(seed)
     rows = []
-    for var, g in d.groupby("variable", sort=False):
+    for key, g in d.groupby("variable", sort=False):
+        var = str(key)
         lev = level or (book[var].level if book is not None and var in book.names else "nominal")
         wide = g.pivot_table(index="coder", columns="photo_id", values="value", aggfunc="first")
         if lev != "nominal":
@@ -820,7 +821,8 @@ def compare_coders(
     cand = d[d["coder"] == candidate].groupby(["variable", "photo_id"])["value"].first().rename("candidate")
     both = pd.concat([maj, cand], axis=1, join="inner").reset_index()
     rows = []
-    for var, g in both.groupby("variable", sort=False):
+    for key, g in both.groupby("variable", sort=False):
+        var = str(key)
         cats = sorted(set(g["reference"]) | set(g["candidate"]))
         f1s = []
         for c in cats:

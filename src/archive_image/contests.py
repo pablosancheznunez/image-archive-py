@@ -251,7 +251,8 @@ def _wiki_rows(html: str) -> list[list[str | None]]:
                 c = queue.pop(0)
                 value = _clean(c.get_text(" ", strip=True))
                 row.append(value)
-                span = int(c.get("rowspan", 1) or 1)
+                raw = c.get("rowspan")
+                span = int(raw) if isinstance(raw, str) and raw.isdigit() else 1
                 if span > 1:
                     carry[i] = (value, span - 1)
             i += 1
@@ -366,7 +367,7 @@ def poy_parse_winners(html: str, year: int, url: str) -> list[dict[str, Any]]:
             link = cells[1].find("a", href=True)
             entry = None
             if link is not None:
-                href = link["href"]
+                href = str(link.get("href") or "")
                 entry = (
                     href if href.startswith("http") else POY + ("" if href.startswith("/") else "/") + href
                 )
