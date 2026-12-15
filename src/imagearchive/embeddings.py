@@ -103,7 +103,7 @@ class Embeddings:
                 if len(members):
                     c[j] = _normalise(members.mean(axis=0, keepdims=True))[0]
         sizes = np.bincount(labels, minlength=k)
-        rank = {old: new for new, old in enumerate(np.argsort(-sizes, kind="stable"))}
+        rank = {int(old): new for new, old in enumerate(np.argsort(-sizes, kind="stable"))}
         sims = np.einsum("ij,ij->i", self.vectors, c[labels])
         return pd.DataFrame(
             {"photo_id": self.ids, "cluster": [rank[int(j)] for j in labels], "similarity": np.round(sims, 4)}

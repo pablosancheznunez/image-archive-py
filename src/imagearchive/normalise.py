@@ -165,14 +165,14 @@ def _read_csv(name: str) -> pd.DataFrame:
 @cache
 def _processes() -> pd.DataFrame:
     p = _read_csv("processes.csv")
-    p["_rx"] = [re.compile(pat) for pat in p["patterns"]]
+    p["_rx"] = pd.Series([re.compile(pat) for pat in p["patterns"]], index=p.index, dtype=object)
     return p
 
 
 @cache
 def _rights() -> pd.DataFrame:
     r = _read_csv("rights.csv")
-    r["_rx"] = [re.compile(pat) for pat in r["pattern"]]
+    r["_rx"] = pd.Series([re.compile(pat) for pat in r["pattern"]], index=r.index, dtype=object)
     return r
 
 

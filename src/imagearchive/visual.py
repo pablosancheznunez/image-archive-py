@@ -112,7 +112,7 @@ def _image_features(src: str, max_side: int, n_palette: int) -> dict[str, Any]:
     r, g, b = img[:, :, 0], img[:, :, 1], img[:, :, 2]
     h, w = r.shape
     y = luminance(img)
-    mx, mn = np.maximum.reduce([r, g, b]), np.minimum.reduce([r, g, b])
+    mx, mn = np.maximum(np.maximum(r, g), b), np.minimum(np.minimum(r, g), b)
     chroma = mx - mn
     sat = np.where(mx > 0, chroma / np.where(mx > 0, mx, 1), 0)
     rg = (r - g) * 255
@@ -399,9 +399,10 @@ def vis_saliency(x: ImagesLike, *, top: int = 3, legal_basis: str | None = None)
             work[max(0, r0 - rad) : min(h, r0 + rad + 1), max(0, c0 - rad) : min(w, c0 + rad + 1)] = -np.inf
         v = np.sort(s.ravel())[::-1]
         xs, ys = _grid(h, w)
-        res["sal_concentration"] = _r(v[: math.ceil(len(v) / 10)].sum() / v.sum(), 3)
-        res["sal_centre_x"] = _r((s * xs).sum() / s.sum(), 3)
-        res["sal_centre_y"] = _r((s * ys).sum() / s.sum(), 3)
+        total = float(s.sum())
+        res["sal_concentration"] = _r(float(v[: math.ceil(len(v) / 10)].sum()) / float(v.sum()), 3)
+        res["sal_centre_x"] = _r(float((s * xs).sum()) / total, 3)
+        res["sal_centre_y"] = _r(float((s * ys).sum()) / total, 3)
         return res
 
     return measure_rows(x, f, legal_basis=legal_basis)
@@ -415,11 +416,12 @@ def vis_balance(x: ImagesLike, *, legal_basis: str | None = None) -> pd.DataFram
         wt = _visual_weight(y)
         h, w = y.shape
         xs, ys = _grid(h, w)
-        cx, cy = (wt * xs).sum() / wt.sum(), (wt * ys).sum() / wt.sum()
+        total = float(wt.sum())
+        cx, cy = float((wt * xs).sum()) / total, float((wt * ys).sum()) / total
         return {
             "balance_offset": _r(math.hypot(cx - 0.5, cy - 0.5), 3),
-            "balance_lr": _r(wt[:, xs[0] < 0.5].sum() / wt.sum(), 3),
-            "balance_tb": _r(wt[ys[:, 0] < 0.5, :].sum() / wt.sum(), 3),
+            "balance_lr": _r(float(wt[:, xs[0] < 0.5].sum()) / total, 3),
+            "balance_tb": _r(float(wt[ys[:, 0] < 0.5, :].sum()) / total, 3),
         }
 
     return measure_rows(x, f, legal_basis=legal_basis)
@@ -623,9 +625,10 @@ def photo_dof(x: ImagesLike, *, legal_basis: str | None = None) -> pd.DataFrame:
                 cells[i, j] = _var(lap[np.ix_(rows, cols)].ravel())
         centre = cells[2:4, 2:4]
         border = np.concatenate([cells[[0, g - 1], :].ravel(), cells[1 : g - 1][:, [0, g - 1]].ravel()])
-        sharp = float((cells > 0.5 * cells.max()).mean())
+        top = float(np.max(cells))
+        sharp = float((cells > 0.5 * top).mean())
         ratio = float(centre.mean() / max(border.mean(), 1e-12))
-        iso = float(cells.max() / max(np.median(cells), 1e-12))
+        iso = top / max(float(np.median(cells)), 1e-12)
         cls = "shallow" if sharp <= 0.2 and iso >= 6 else "deep" if sharp >= 0.5 and iso < 3 else "uncertain"
         return {
             "dof_sharp_share": _r(sharp, 3),

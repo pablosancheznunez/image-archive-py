@@ -258,9 +258,11 @@ def openness(
         "image_url",
         "rights_text",
     ]
-    completeness = (
-        t.groupby("source")[key_fields].agg(lambda s: round(100 * float(s.notna().mean()), 1)).reset_index()
-    )
+
+    def filled(s: pd.Series) -> float:
+        return round(100 * float(s.notna().mean()), 1)
+
+    completeness = t.groupby("source")[key_fields].agg(filled).reset_index()
     return Analysis(
         name=f"openness by {by}",
         tables={

@@ -34,7 +34,7 @@ classifiers = [
 dependencies = [
   "numpy>=1.23",
   "pandas>=1.5",
-  "pillow>=9.4",
+  "pillow>=10.0",
   "requests>=2.28",
 ]
 
@@ -49,7 +49,7 @@ imagearchive = "imagearchive.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/pablosancheznunez/imagearchive"
-Documentation = "https://pablosancheznunez.github.io/imagearchive/"
+Documentation = "https://pablosancheznunez.com/imagearchive/"
 Source = "https://github.com/pablosancheznunez/imagearchive"
 Issues = "https://github.com/pablosancheznunez/imagearchive/issues"
 Changelog = "https://github.com/pablosancheznunez/imagearchive/blob/main/CHANGELOG.md"

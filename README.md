@@ -1,7 +1,7 @@
 # imagearchive
 
 [![CI](https://github.com/pablosancheznunez/imagearchive/actions/workflows/ci.yml/badge.svg)](https://github.com/pablosancheznunez/imagearchive/actions/workflows/ci.yml)
-[![Docs](https://github.com/pablosancheznunez/imagearchive/actions/workflows/docs.yml/badge.svg)](https://pablosancheznunez.github.io/imagearchive/)
+[![Docs](https://github.com/pablosancheznunez/imagearchive/actions/workflows/docs.yml/badge.svg)](https://pablosancheznunez.com/imagearchive/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/pablosancheznunez/imagearchive/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%E2%80%933.14-blue)](https://github.com/pablosancheznunez/imagearchive/blob/main/pyproject.toml)
 
