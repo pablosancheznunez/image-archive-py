@@ -43,6 +43,7 @@ dependencies = [
 embeddings = ["open_clip_torch>=2.20", "torch>=2.0"]
 models = ["anthropic>=2.0"]
 stats = ["statsmodels>=0.14"]
+ocr = ["pytesseract>=0.3.10"]
 parquet = ["pyarrow>=12"]
 people = ["opencv-python-headless>=4.8,<5"]
 plot = ["matplotlib>=3.6"]
@@ -101,6 +102,7 @@ ignore = ["D105", "D107", "D203", "D213", "RUF001", "RUF002", "RUF003"]
 "src/archive_image/explorer.py" = ["E501"]  # the page is an HTML template
 "src/archive_image/manuscript.py" = ["E501"]  # BibTeX entries and text templates
 "tests/test_manuscript.py" = ["D", "E501"]
+"tests/test_vision.py" = ["D", "E501"]
 "tests/test_contests.py" = ["D", "E501"]  # fixtures copy the structure of real pages
 "tests/test_coding.py" = ["D", "E501"]
 "tests/test_stats.py" = ["D", "E501"]
