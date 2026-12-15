@@ -97,6 +97,7 @@ ignore = ["D105", "D107", "D203", "D213", "RUF001", "RUF002", "RUF003"]
 "notebooks/*" = ["D", "E501"]
 "src/archive_image/packages.py" = ["E501"]  # the datasheet is a Markdown template
 "src/archive_image/explorer.py" = ["E501"]  # the page is an HTML template
+"tests/test_contests.py" = ["D", "E501"]  # fixtures copy the structure of real pages
 
 [tool.mypy]
 python_version = "3.10"

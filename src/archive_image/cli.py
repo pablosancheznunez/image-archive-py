@@ -94,6 +94,15 @@ def build_parser() -> argparse.ArgumentParser:
     w.add_argument("--max", type=int, dest="max_results")
     w.add_argument("--out", "-o")
 
+    wn = sub.add_parser("winners", help="awards of a photojournalism contest, one row per award")
+    wn.add_argument(
+        "contest", help="pulitzer_feature_photography, pictures_of_the_year, world_press_photo..."
+    )
+    wn.add_argument("--years", type=int, nargs="*")
+    wn.add_argument("--legal-basis", help="needed for world_press_photo")
+    wn.add_argument("--summary", action="store_true", help="write the summary of who wins instead")
+    wn.add_argument("--out", "-o")
+
     aw = sub.add_parser("awards", help="winners of a photography award, from Wikidata")
     aw.add_argument(
         "award", nargs="?", default="world_press_photo", help="a name from AWARDS or a Wikidata Q-id"
@@ -222,6 +231,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 images=args.images,
             )
             _write(df, args.out)
+        elif args.command == "winners":
+            got = aimg.winners(
+                args.contest, years=args.years, contact=args.contact, legal_basis=args.legal_basis
+            )
+            _write(aimg.contest_summary(got) if args.summary else got, args.out)
         elif args.command == "awards":
             _write(aimg.awards(args.award), args.out)
         elif args.command == "members":

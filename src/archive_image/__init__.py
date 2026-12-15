@@ -20,6 +20,7 @@ from . import (
     analysis,
     apis,
     bulkfiles,
+    contests,
     dedup,
     files,
     http,
@@ -54,6 +55,7 @@ from .analysis import (
 )
 from .apis import SOURCES, search
 from .bulkfiles import bulk
+from .contests import CONTESTS, contest_summary, normalise_outlet, outlet_type, winners, winners_from_table
 from .dedup import duplicates
 from .embeddings import Embeddings, embed
 from .example import example, sources
@@ -97,6 +99,7 @@ __all__ = [
     "AGENCIES",
     "AWARDS",
     "COLUMNS",
+    "CONTESTS",
     "SOURCES",
     "Analysis",
     "ArchiveError",
@@ -119,6 +122,8 @@ __all__ = [
     "configure",
     "conform",
     "connectors",
+    "contest_summary",
+    "contests",
     "country_code",
     "decade",
     "dedup",
@@ -151,8 +156,10 @@ __all__ = [
     "montage",
     "new_table",
     "normalise",
+    "normalise_outlet",
     "oai",
     "openness",
+    "outlet_type",
     "package",
     "packages",
     "page_metadata",
@@ -204,4 +211,6 @@ __all__ = [
     "web",
     "webpages",
     "wikidata",
+    "winners",
+    "winners_from_table",
 ]

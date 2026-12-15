@@ -37,9 +37,18 @@ from ._util import num1, plain_text, str1, strs, to_json, utc_now
 from .policy import RobotsRules, parse_robots, robots_allowed, site_policy
 from .table import new_table
 
-__all__ = ["page_metadata", "recipes", "web", "wpp_parse_detail", "wpp_parse_listing"]
+__all__ = [
+    "page_metadata",
+    "recipes",
+    "web",
+    "wpp_parse_archive_detail",
+    "wpp_parse_archive_listing",
+    "wpp_parse_detail",
+    "wpp_parse_listing",
+]
 
 WPP = "https://www.worldpressphoto.org"
+ARCHIVE_FIRST = 1955
 _RESEARCH = re.compile(r"art\.? ?3|research|investigaci", re.IGNORECASE)
 
 
@@ -171,34 +180,144 @@ def _wpp(years: Iterable[int] | None, legal_basis: str, delay: float, details: b
         else ("reserved" if policy.tdm_reservation else "none"),
         "legal_basis": legal_basis,
     }
-    locs = _sitemap_locs(http.get_text(f"{WPP}/sitemap.xml", delay=delay, cache=True))
-    pages = list(dict.fromkeys(u for u in locs if re.search(r"/collection/photocontest/20\d{2}/[a-z-]+$", u)))
-    pages = [p for p in pages if not p.endswith("photo-contest")]
-    if years is not None:
-        wanted = {int(y) for y in years}
-        pages = [p for p in pages if int(re.search(r"/photocontest/(20\d{2})/", p).group(1)) in wanted]  # type: ignore[union-attr]
-    if not pages:
-        warnings.warn(
-            "No contest pages found for those years (the recipe covers 2022 onwards).", stacklevel=3
-        )
-        return new_table([])
+    wanted = None if years is None else sorted({int(y) for y in years})
+    archive = [y for y in (wanted or []) if ARCHIVE_FIRST <= y < 2022]
+    if wanted and any(y < ARCHIVE_FIRST for y in wanted):
+        warnings.warn(f"World Press Photo's contest started in {ARCHIVE_FIRST}.", stacklevel=3)
     entries: list[dict[str, Any]] = []
-    for p in pages:
+    for y in archive:
+        page = f"{WPP}/collection/photocontest/{y}"
         try:
-            entries.extend(wpp_parse_listing(http.get_text(p, delay=delay, cache=True), p))
+            found = wpp_parse_archive_listing(http.get_text(page, delay=delay, cache=True), page)
         except http.ArchiveError:
             continue
+        entries.extend({**e, "archive": True} for e in found)
         if len(entries) >= n:
             break
+    if wanted is None or any(y >= 2022 for y in wanted):
+        locs = _sitemap_locs(http.get_text(f"{WPP}/sitemap.xml", delay=delay, cache=True))
+        pages = list(
+            dict.fromkeys(u for u in locs if re.search(r"/collection/photocontest/20\d{2}/[a-z-]+$", u))
+        )
+        pages = [p for p in pages if not p.endswith("photo-contest")]
+        if wanted is not None:
+            pages = [p for p in pages if int(re.search(r"/photocontest/(20\d{2})/", p).group(1)) in wanted]  # type: ignore[union-attr]
+        for p in pages:
+            if len(entries) >= n:
+                break
+            try:
+                entries.extend(wpp_parse_listing(http.get_text(p, delay=delay, cache=True), p))
+            except http.ArchiveError:
+                continue
+    if not entries:
+        warnings.warn(f"No contest pages found for those years ({ARCHIVE_FIRST} onwards).", stacklevel=3)
+        return new_table([])
     entries = list({e["url"]: e for e in entries}.values())[:n]
     rows = []
     for e in entries:
         rec = dict(e)
         if details:
+            parse = wpp_parse_archive_detail if e.get("archive") else wpp_parse_detail
             with contextlib.suppress(http.ArchiveError):
-                rec.update(wpp_parse_detail(http.get_text(e["url"], delay=delay, cache=True)))
+                rec.update(parse(http.get_text(e["url"], delay=delay, cache=True)))
+        if e.get("archive") and rec.get("label") and not re.match(r"\d{4} ", str(rec["label"])):
+            rec["label"] = f"{_url_year(e['url'])} Photo Contest - {rec['label']}"
         rows.append(_wpp_row(rec, {**prov, "request_url": e["url"], "retrieved_at": utc_now()}))
     return new_table(rows)
+
+
+# The archive of earlier contests (1955-2021) ------------------------------------------
+
+_ARCHIVE_ENTRY = re.compile(r"^/collection/photo-contest/(\d{4})/[^/]+/\d+$")
+_PLACEHOLDER = re.compile(r"limited-access", re.IGNORECASE)
+
+
+def _present(d: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in d.items() if v is not None}
+
+
+def _url_year(url: str) -> str:
+    m = re.search(r"/(\d{4})/", url)
+    return m.group(1) if m else ""
+
+
+def wpp_parse_archive_listing(html: str, page_url: str) -> list[dict[str, Any]]:
+    """Parse the page of a contest of the archive (1955-2021) into entries.
+
+    Each entry has ``url``, ``label`` (such as ``"Singles - 1st prize"``) and ``photographer``.
+    """
+    doc = _soup(html)
+    out: dict[str, dict[str, Any]] = {}
+    for a in doc.find_all("a", href=_ARCHIVE_ENTRY):
+        url = WPP + a["href"]
+        label = _text(a.find(**_cls("winners-grid__item-prize"))) or _text(
+            a.find(**_cls("winners-teaser__prize"))
+        )
+        who = _text(a.find(**_cls("winners-grid__item-photographer"))) or _text(
+            a.find(**_cls("winners-teaser__photographer"))
+        )
+        if who is None:
+            teaser = a.find(title=True)
+            if teaser is not None and "," in teaser["title"]:
+                label, who = (x.strip() for x in teaser["title"].rsplit(",", 1))
+        known = out.get(url)
+        if known is None or (known["photographer"] is None and who):
+            out[url] = {"url": url, "label": label, "photographer": who, "listing": page_url}
+    return list(out.values())
+
+
+def wpp_parse_archive_detail(html: str) -> dict[str, Any]:
+    """Parse the page of a photograph of the archive (1955-2021) into its fields."""
+    doc = _soup(html)
+    fixed = doc.find(**_cls("photo-details__fixed-column-content"))
+    if fixed is None:
+        return {}
+    who = fixed.find(**_cls("photo-details__fixed-column-photographer"))
+    paras = []
+    info = doc.find(**_cls("photo-details__section--general-info"))
+    if info is not None:
+        paras = [t for t in (_text(p) for p in info.find_all("p", recursive=False)) if t]
+    date = paras[0] if paras and re.search(r"\b(1[89]|20)\d{2}$", paras[0]) else None
+    texts = [
+        re.sub(r"^Original caption from World Press Photo \(\d{4}\)\s*", "", t)
+        for t in paras[1 if date else 0 :]
+    ]
+    tech = {}
+    for item in doc.find_all(**_cls("photo-details__feature")):
+        key = _text(item.find(**_cls("photo-details__feature-description")))
+        if key:
+            tech[key] = _text(item.find(**_cls("photo-details__feature-value")))
+    bio = doc.find(**_cls("photo-details__photographer-bio"))
+    bio_text = None
+    if bio is not None:
+        name = _text(bio.find(**_cls("photo-details__photographer-name")))
+        bio_text = _text(bio)
+        if bio_text and name and bio_text.startswith(name):
+            bio_text = bio_text[len(name) :].strip() or None
+    m = re.search(r"url\('(/getmedia/[^']+)'", html)
+    image = WPP + m.group(1).split("?")[0] if m and not _PLACEHOLDER.search(m.group(1)) else None
+    out = {
+        "label": _text(fixed.find("h5")),
+        "title": _text(fixed.find("h1")),
+        "photographer": _text(who.find("h2")) if who else None,
+        "agency": _text(who.find("p")) if who else None,
+        "date_taken": date,
+        "caption": texts[0] if texts else None,
+        "story": " ".join(texts[1:]) or None,
+        "bio": bio_text,
+        "image": image,
+        "technical": _present(
+            {
+                "Camera": tech.get("Camera"),
+                "Lens": tech.get("Lens"),
+                "Shutter Speed": tech.get("Exposure time") or tech.get("Shutter Speed"),
+                "Aperture": tech.get("F-Stop") or tech.get("Aperture"),
+                "ISO": tech.get("ISO"),
+                "Focal Length": tech.get("Focal length"),
+            }
+        ),
+    }
+    return {k: v for k, v in out.items() if v not in (None, {}, "")}
 
 
 def _cls(name: str) -> dict[str, Any]:
@@ -267,14 +386,34 @@ def _wpp_clean(text: str | None) -> str | None:
     return _WPP_PROMO.sub("", text).strip() or None
 
 
+_PRIZE = re.compile(r"(prize|mention|of the year|nominee|winner)", re.IGNORECASE)
+
+
 def _wpp_label(label: str | None) -> dict[str, Any]:
-    """Split ``"2025 Photo Contest - Europe - Singles"`` into year, contest, region and category."""
+    """Split a World Press Photo label into year, contest, region, category and prize.
+
+    ``"2025 Photo Contest - Europe - Singles"`` (2022 onwards: regions) and
+    ``"1990 Photo Contest - Daily Life - 3rd prize"`` (the archive: prizes).
+    """
     parts = [p.strip() for p in (label or "").split(" - ") if p.strip()]
+    year = num1(parts[0][:4]) if parts else None
+    if year is not None and year < 2022:
+        rest = parts[1:]
+        prize = rest[-1] if rest and _PRIZE.search(rest[-1]) else None
+        cats = rest[:-1] if prize else rest
+        return {
+            "year": year,
+            "contest": parts[0],
+            "region": None,
+            "category": " - ".join(cats) or prize,
+            "prize": prize if cats else None,
+        }
     return {
-        "year": num1(parts[0][:4]) if parts else None,
+        "year": year,
         "contest": parts[0] if parts else None,
         "region": parts[1] if len(parts) >= 3 else None,
         "category": parts[-1] if parts else None,
+        "prize": None,
     }
 
 
@@ -324,7 +463,7 @@ def _wpp_row(rec: Mapping[str, Any], prov: Mapping[str, Any]) -> dict[str, Any]:
         "focal_length": str1(tech.get("Focal Length")),
         "institution": "World Press Photo",
         "collection": lab["contest"],
-        "award": strs([lab["contest"], lab["region"], lab["category"]], sep=" - "),
+        "award": strs([lab["contest"], lab["region"], lab["category"], lab["prize"]], sep=" - "),
         "department": lab["category"],
         "keywords": lab["region"],
         "image_url": str1(rec.get("image")),

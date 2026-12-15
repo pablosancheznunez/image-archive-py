@@ -9,6 +9,12 @@
 | ``smithsonian`` | Smithsonian Open Access                                 | Free, ``SMITHSONIAN_API_KEY`` |
 | ``commons``     | Wikimedia Commons                                       | No  |
 | ``getty``       | J. Paul Getty Museum (Linked Art and IIIF); titles, then makers | No |
+| ``getty_images``| Getty Images editorial: metadata | Customer key, ``GETTY_IMAGES_API_KEY`` |
+
+``getty_images`` uses Getty Images' own API, under its terms; the site forbids
+automated reading. It returns metadata and watermarked thumbnails only, marked
+``restricted``: analysing the images needs a legal basis and, depending on your
+agreement with Getty Images, its permission.
 
 The package never requests API keys on your behalf.
 """
@@ -36,12 +42,13 @@ __all__ = [
     "normalise_commons",
     "normalise_europeana",
     "normalise_getty",
+    "normalise_getty_images",
     "normalise_met",
     "normalise_smithsonian",
     "search",
 ]
 
-SOURCES = ("met", "aic", "cma", "europeana", "smithsonian", "commons", "getty")
+SOURCES = ("met", "aic", "cma", "europeana", "smithsonian", "commons", "getty", "getty_images")
 _CC0 = "https://creativecommons.org/publicdomain/zero/1.0/"
 RETRY_SECONDS = 5.0
 """Seconds to wait before asking a busy MediaWiki server again (doubled on the second try)."""
@@ -131,6 +138,7 @@ def search(
         "smithsonian": lambda: _search_smithsonian(query, max_results, photo, key, delay),
         "commons": lambda: _search_commons(query, max_results, photo, delay),
         "getty": lambda: _search_getty(query, max_results, photo, delay),
+        "getty_images": lambda: _search_getty_images(query, max_results, key, date_from, date_to, delay),
     }
     return _filter(new_table(fns[source]()[:max_results]), open_only, date_from, date_to)
 
@@ -586,6 +594,83 @@ def normalise_smithsonian(obj: Mapping[str, Any], prov: Mapping[str, Any] | None
         "rights_text": lab("objectRights") or ("CC0" if open_ else "See the record"),
         "rights_uri": _CC0 if open_ else None,
         "reuse": "open" if open_ else "unknown",
+        "source_record": to_json(obj),
+        **(prov or {}),
+    }
+
+
+# Getty Images (official API) ---------------------------------------------------------------
+
+GETTY_IMAGES_API = "https://api.gettyimages.com/v3/search/images/editorial"
+_GETTY_FIELDS = (
+    "id,title,caption,artist,collection_name,collection_code,date_created,editorial_segments,"
+    "keywords,display_sizes,referral_destinations,max_dimensions,credit_line,event_ids"
+)
+
+
+def _search_getty_images(
+    query: str | None, n: int, key: str, date_from: int | None, date_to: int | None, delay: float
+) -> list[dict[str, Any]]:
+    if not key:
+        raise http.ArchiveError(
+            "getty_images needs a Getty Images API key (GETTY_IMAGES_API_KEY or key=), which Getty Images "
+            "gives to its customers and partners. The site itself may not be read automatically."
+        )
+    rows: list[dict[str, Any]] = []
+    page = 1
+    while len(rows) < n:
+        url = (
+            f"{GETTY_IMAGES_API}?phrase={_enc(query or '')}&page_size=100&page={page}"
+            f"&fields={_GETTY_FIELDS}&sort_order=best_match"
+        )
+        if date_from:
+            url += f"&date_from={int(date_from)}-01-01"
+        if date_to:
+            url += f"&date_to={int(date_to)}-12-31"
+        res = http.get_json(
+            url, delay=max(delay, 1.0), headers={"Api-Key": key, "Accept": "application/json"}
+        )
+        got = res.get("images") or []
+        rows.extend(normalise_getty_images(o, _prov("api", url)) for o in got)
+        if not got or page * 100 >= int(res.get("result_count") or 0):
+            break
+        page += 1
+    return rows
+
+
+def normalise_getty_images(obj: Mapping[str, Any], prov: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Turn an image of the Getty Images API into a row of the schema."""
+    sizes = {str(d.get("name")): str1(d.get("uri")) for d in obj.get("display_sizes") or []}
+    dims = obj.get("max_dimensions") or {}
+    page = next(
+        (
+            str1(r.get("uri"))
+            for r in obj.get("referral_destinations") or []
+            if "gettyimages" in str(r.get("uri"))
+        ),
+        None,
+    )
+    keywords = [str1(k.get("text")) for k in obj.get("keywords") or [] if isinstance(k, Mapping)]
+    return {
+        "source": "getty_images",
+        "source_id": str1(obj.get("id")),
+        "url": page or f"https://www.gettyimages.com/detail/{obj.get('id')}",
+        "title": str1(obj.get("title")),
+        "photographer": str1(obj.get("artist")),
+        "agency": "Getty Images",
+        "date_text": str1(obj.get("date_created")),
+        "caption": str1(obj.get("caption")),
+        "description": str1(obj.get("caption")),
+        "keywords": strs(keywords),
+        "collection": str1(obj.get("collection_name")),
+        "department": strs(obj.get("editorial_segments")),
+        "institution": "Getty Images",
+        "credit_line": str1(obj.get("credit_line")),
+        "image_thumbnail": sizes.get("thumb") or sizes.get("comp"),
+        "notes": f"Largest size {dims.get('width')} x {dims.get('height')} px" if dims else None,
+        "metadata_rights": "Getty Images API terms",
+        "rights_text": "© Getty Images; licensed use only",
+        "reuse": "restricted",
         "source_record": to_json(obj),
         **(prov or {}),
     }
