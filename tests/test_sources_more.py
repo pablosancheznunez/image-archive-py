@@ -41,13 +41,21 @@ def test_getty_search_reads_linked_art():
         asked.append((url, dict(headers)))
         if url.startswith(aimg.linked.GETTY_MUSEUM):
             q = query_of(url)
-            assert 'CONTAINS(LCASE(?name), "street")' in q and "300046300" in q and "LIMIT 5" in q
-            return aimg.http.Response(url, 200, sparql_answer(["o"], [{"o": GETTY_URI}]))
-        assert url == GETTY_URI
+            assert "300046300" in q and "LIMIT 5" in q
+            if "?name" in q:  # titles first
+                assert 'CONTAINS(LCASE(?name), "street")' in q
+                return aimg.http.Response(url, 200, sparql_answer(["o"], [{"o": GETTY_URI}]))
+            # then makers: the same object again, and another one
+            assert "P14_carried_out_by" in q and 'CONTAINS(LCASE(STR(?l)), "street")' in q
+            return aimg.http.Response(
+                url, 200, sparql_answer(["o"], [{"o": GETTY_URI}, {"o": GETTY_URI + "x"}])
+            )
+        assert url in (GETTY_URI, GETTY_URI + "x")
         return aimg.http.Response(url, 200, json.dumps(load_json("getty_object.json")).encode())
 
     with aimg.http.use_transport(getty):
         t = aimg.search("getty", "Street", max_results=5)
+    assert len(t) == 2  # the object found by title and by maker is read once
     r = t.iloc[0]
     assert r["photo_id"] == f"getty:{GETTY_ID}" and r["title"] == "Street in the Karabelnaia"
     assert r["photographer"] == "G. Shaw Lefevre" and r["date_start"] == 1855
@@ -56,7 +64,7 @@ def test_getty_search_reads_linked_art():
     assert r["iiif_manifest"].endswith("/manifest/3/86799362-7307-44e9-a4c1-e6fead097465")
     assert r["image_url"].startswith("https://media.getty.edu/iiif/image/") and "!1600,1600" in r["image_url"]
     assert r["url"].startswith("https://www.getty.edu/art/collection/object/")
-    assert asked[1][1]["Accept"] == "application/ld+json"
+    assert asked[2][1]["Accept"] == "application/ld+json"
 
 
 def test_getty_any_type_and_restricted_images():
@@ -424,8 +432,9 @@ def test_bulk_download_streams_and_fails_cleanly(tmp_path, monkeypatch):
     import requests
 
     class Fake:
-        def __init__(self, status):
+        def __init__(self, status, etag="v1"):
             self.status_code = status
+            self.headers = {"etag": etag, "content-length": "8"}
 
         def __enter__(self):
             return self
@@ -450,6 +459,13 @@ def test_bulk_download_streams_and_fails_cleanly(tmp_path, monkeypatch):
     with pytest.raises(aimg.ArchiveError, match="HTTP 500"):
         aimg.bulkfiles._download("https://example.org/bad.csv", tmp_path / "bad.csv")
     assert not (tmp_path / "bad.csv").exists()
+    # update=True asks the server (HEAD) and downloads again only when the version changed
+    head = {"etag": "v1"}
+    monkeypatch.setattr(requests, "head", lambda url, **k: Fake(200, head["etag"]))
+    assert not aimg.bulkfiles._changed("https://example.org/ok.csv", dest)
+    head["etag"] = "v2"
+    assert aimg.bulkfiles._changed("https://example.org/ok.csv", dest)
+    assert aimg.bulkfiles._changed("https://example.org/ok.csv", tmp_path / "never.csv")
 
 
 def test_bulk_nga_joins_its_files(tmp_path):
@@ -463,6 +479,19 @@ def test_bulk_nga_joins_its_files(tmp_path):
     )
     with pytest.raises(FileNotFoundError, match=r"objects\.csv"):
         aimg.bulk("nga", tmp_path)
+
+
+def test_bulk_keeps_the_table_once_read(monkeypatch):
+    calls = []
+    real = aimg.bulkfiles._bulk_nga
+    monkeypatch.setattr(aimg.bulkfiles, "_bulk_nga", lambda *a: calls.append(a) or real(*a))
+    first = aimg.bulk("nga", FIXTURES / "nga")
+    again = aimg.bulk("nga", FIXTURES / "nga", max_results=1)
+    assert len(calls) == 1 and len(again) == 1 and again.loc[0, "photo_id"] == first.loc[0, "photo_id"]
+    assert list(again.columns) == list(first.columns)
+    aimg.bulk("nga", FIXTURES / "nga", cache=False)
+    assert len(calls) == 2
+    assert first.loc[0, "retrieved_at"].endswith("Z")  # when the files were obtained, not when read
 
 
 def test_wpp_story_without_newsletter_invitation():

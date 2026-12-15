@@ -1,0 +1,201 @@
+photographer,images,status,score,reasons,wikidata,label,description,gender,nationality,birth,death,ulan,second_best,truth,correct
+Alec Soth,1,linked,0.8,same name; photographer,Q979236,Alec Soth,American photographer (born 1969),male,United States,1969.0,,500122638,,Q979236,True
+Joseph Cundall,1,linked,0.8,same name; photographer,Q6282376,Joseph Cundall,British publisher and photographer (1818–1895),male,United Kingdom of Great Britain and Ireland,1818.0,1895.0,500033324,0.5,Q6282376,True
+Binh Danh,1,linked,0.8,same name; photographer,Q4914328,Binh Danh,American photographer (born 1977),male,United States,1977.0,,,,Q4914328,True
+Roger Fenton,1,linked,0.8,same name; photographer,Q345666,Roger Fenton,British photographer (1819–1869),male,United Kingdom of Great Britain and Ireland,1819.0,1869.0,500017263,0.65,Q345666,True
+Lois Conner,1,linked,0.8,same name; photographer,Q6668231,Lois Conner,American photographer (born 1951),female,United States,1951.0,,500037134,,Q6668231,True
+Josef Sudek,1,linked,0.8,same name; photographer,Q1356243,Josef Sudek,Czech photographer (1896-1976),male,Czechoslovakia,1896.0,1976.0,500021756,0.5,Q1356243,True
+Chuck Close,1,linked,0.8,same name; photographer,Q453883,Chuck Close,American artist (1940–2021),male,United States,1940.0,2021.0,500031023,,Q453883,True
+Luis Gispert,1,linked,0.8,same name; photographer,Q4497909,Luis Gispert,American artist (born 1972),male,United States,1972.0,,,,Q4497909,True
+Salvador Dalí,1,linked,0.8,same name; photographer,Q5577,Salvador Dalí,Spanish artist (1904–1989),male,Spain,1904.0,1989.0,500009365,0.4,Q5577,True
+Leonard Puttnam,1,ambiguous,0.4,found by search; photographer,Q64868069,Len Puttnam,photographer (1907–1981),male,United Kingdom,1907.0,1981.0,,,Q64868069,True
+Emmet Gowin,1,linked,0.8,same name; photographer,Q5373484,Emmet Gowin,American photographer (born 1941),male,United States,1941.0,,500037046,,Q5373484,True
+Subhankar Banerjee,1,linked,0.8,same name; photographer,Q7631186,Subhankar Banerjee,American photographer (born 1967),male,United States,1967.0,,500128664,0.5,Q7631186,True
+Clarissa Sligh,1,linked,0.8,same name; photographer,Q18347825,Clarissa Sligh,American artist (born 1939),female,United States,1939.0,,500341147,,Q18347825,True
+Adolphe Braun,1,linked,0.8,same name; photographer,Q365683,Adolphe Braun,French photographer (1812-1877),male,France,1812.0,1877.0,500016067,0.1,Q365683,True
+Lucio Pozzi,1,linked,0.8,same name; photographer,Q6697422,Lucio Pozzi,American painter (born 1935),male,United States,1935.0,,500023646,,Q6697422,True
+Abe Frajndlich,1,ambiguous,0.4,found by search; photographer,Q318145,,American photographer (born 1946),male,United States,1946.0,,500057062,,Q318145,True
+Irene Fay,1,linked,0.8,same name; photographer,Q50855996,Irene Fay,Swiss photographer (1914-1986),female,Switzerland,1914.0,1986.0,500348471,0.25,Q50855996,True
+Esther Bubley,1,linked,0.8,same name; photographer,Q3058959,Esther Bubley,American photographer (1921-1998),female,United States,1921.0,1998.0,500033210,,Q3058959,True
+Anthony Hernandez,1,linked,0.8,same name; photographer,Q24809961,Anthony Hernandez,photographer (born 1947),male,United States,1947.0,,500033118,0.5,Q24809961,True
+Joe Deal,1,linked,0.8,same name; photographer,Q6209452,Joe Deal,American photographer,male,United States,1947.0,2010.0,500037034,,Q6209452,True
+Sylvia Plachy,1,linked,0.8,same name; photographer,Q1293014,Sylvia Plachy,Hungarian-American photographer (born 1943),female,United States,1943.0,,500085680,,Q1293014,True
+Sarah Luse Larimer,1,ambiguous,0.5,same name,Q120832897,Sarah L. Larimer,,female,United States,,,,,Q120832897,True
+Auguste Mestral,1,linked,0.8,same name; photographer,Q2749018,Auguste Mestral,French photographer (1812–1884),male,France,1812.0,1884.0,500470733,,Q2749018,True
+Jan Bulhak,1,linked,0.8,same name; photographer,Q941506,Jan Bułhak,Polish photographer (1876–1950),male,Poland,1876.0,1950.0,500036815,0.1,Q941506,True
+Andy Warhol,1,linked,0.8,same name; photographer,Q5603,Andy Warhol,"American artist, film director, and producer (1928–1987)",male,United States,1928.0,1987.0,500006031,,Q5603,True
+Philip Henry Delamotte,1,linked,0.8,same name; photographer,Q7183721,Philip Henry Delamotte,British photographer and illustrator (1821-1889),male,United Kingdom of Great Britain and Ireland,1821.0,1889.0,500001862,,Q7183721,True
+Sunil Gupta,1,linked,0.8,same name; photographer,Q63114098,Sunil Gupta,"photographer, freelance writer, & exhibitions organiser; Canadian citizen born in India & currently lives in London (born 1953)",male,India,1953.0,,500463765,0.5,Q63114098,True
+Frank Horvat,1,linked,0.8,same name; photographer,Q325750,Frank Horvat,Italian photographer (1928-2020),male,Italy,1928.0,2020.0,500115306,,Q325750,True
+Hans Haacke,1,linked,0.8,same name; photographer,Q657647,Hans Haacke,conceptual political artist (born 1936),male,Germany,1936.0,,500047257,,Q657647,True
+Robin Rhode,1,linked,0.8,same name; photographer,Q663692,Robin Rhode,South African artist based in Berlin (born 1976),male,South Africa,1976.0,,500334796,0.25,Q663692,True
+Frank Espada,1,linked,0.8,same name; photographer,Q18565569,Frank Espada,Puerto Rican photojournalist and activist (1930–2014),male,United States,1930.0,2014.0,,,Q18565569,True
+Richard Barnes,1,linked,0.8,same name; photographer,Q42313319,Richard Barnes,American photographer (born 1953),male,United States,1953.0,,500252920,0.5,Q42313319,True
+George Barker,1,linked,0.8,same name; photographer,Q3280837,George Barker,Canadian-American photographer (1844–1894),male,Canada,1844.0,1894.0,500036978,0.5,Q3280837,True
+Nathan Lerner,1,linked,0.8,same name; photographer,Q1113970,Nathan Lerner,American photographer (1913-1997),male,United States,1913.0,1997.0,500099025,,Q1113970,True
+Justin Kimball,1,linked,0.8,same name; photographer,Q62090733,Justin Kimball,American photographer (born 1961),male,,1961.0,,,,Q62090733,True
+Meret Oppenheim,1,linked,0.8,same name; photographer,Q61594,Meret Oppenheim,German-Swiss surrealist artist and lyricist (1913–1985),female,Germany,1913.0,1985.0,500029314,,Q61594,True
+Yakov Khalip,1,linked,0.8,same name; photographer,Q4495073,Yakov Khalip,,male,Soviet Union,1908.0,1980.0,,,Q4495073,True
+Victor Albert Prout,1,linked,0.8,same name; photographer,Q55823808,Victor Albert Prout,English photographer and portrait painter (1835-1877),male,United Kingdom,1835.0,1877.0,500040772,,Q55823808,True
+Patrizia della Porta,1,linked,0.8,same name; photographer,Q28375334,Patrizia Della Porta,Italian photographer (born 1954),female,Italy,1954.0,,500342346,,Q28375334,True
+Pogus Caesar,1,linked,0.8,same name; photographer,Q7207725,Pogus Caesar,"British photographer, TV producer and director",male,United Kingdom,1953.0,,,,Q7207725,True
+Rudolf Schwarzkogler,1,linked,0.8,same name; photographer,Q84761,Rudolf Schwarzkogler,Austrian artist (1940-1969),male,Austria,1940.0,1969.0,500075011,,Q84761,True
+Bertha Evelyn Jaques,1,linked,0.8,same name; photographer,Q15996445,Bertha Jaques,American artist (1863–1941),female,United States,1863.0,1941.0,500127825,,Q15996445,True
+Gordon Parks,1,linked,0.8,same name; photographer,Q365682,Gordon Parks,"American photographer, musician, writer and film director (1912–2006)",male,United States,1912.0,2006.0,500019962,0.5,Q365682,True
+Ralph Steiner,1,linked,0.8,same name; photographer,Q3418301,Ralph Steiner,American photographer (1899-1986),male,United States,1899.0,1986.0,500022058,0.1,Q3418301,True
+Zanele Muholi,1,linked,0.8,same name; photographer,Q146776,Zanele Muholi,South African artist and visual activist (born 1972),non-binary,South Africa,1972.0,,500356089,,Q146776,True
+Al Chang,1,linked,0.8,same name; photographer,Q4703665,Al Chang,American photographer (1922–2007),male,United States,1922.0,2007.0,,,Q4703665,True
+Nicolaas Henneman,1,linked,0.8,same name; photographer,Q1726164,Nicolaas Henneman,Dutch photographer (1813–1898),male,Kingdom of the Netherlands,1813.0,1898.0,500115603,,Q1726164,True
+Angela Strassheim,1,ambiguous,0.4,found by search; photographer,Q50355219,,American photographer (born 1969),female,United States,1969.0,,500294185,,Q50355219,True
+Viscountess Jocelyn,1,ambiguous,0.55,similar name; photographer,Q1651729,"Frances Jocelyn, Viscountess Jocelyn",British viscountess (1820–1880),female,United Kingdom of Great Britain and Ireland,1820.0,1880.0,,,Q1651729,True
+Beuford Smith,1,ambiguous,0.4,found by search; photographer,Q28871217,,American photographer (born 1941),male,United States,1941.0,2025.0,500467583,,Q28871217,True
+Hélio Oiticica,1,ambiguous,0.65,same name; artist,Q604340,Hélio Oiticica,Brazilian visual artist (1937-1980),male,Brazil,1937.0,1980.0,500111185,,Q604340,True
+Walter De Maria,1,linked,0.8,same name; photographer,Q126506,Walter De Maria,American painter and sculptor (1935–2013),male,United States,1935.0,2013.0,500041866,,Q126506,True
+Gohar Dashti,1,linked,0.8,same name; photographer,Q17582699,Gohar Dashti,Iranian photographer (born 1980),female,Iran,1980.0,,,0.65,Q17582699,True
+Charles David Winter,1,ambiguous,0.4,found by search; photographer,Q2958850,,French photographer (1821-1904),male,France,1821.0,1904.0,500118850,,Q2958850,True
+Eugen Wiškovský,1,linked,0.8,same name; photographer,Q11885431,Eugen Wiškovský,Czech photographer (1888-1964),male,Czechoslovakia,1888.0,1964.0,500031206,,Q11885431,True
+Barry Le Va,1,linked,0.8,same name; photographer,Q809059,Barry Le Va,painter (1941–2021),male,United States,1941.0,2021.0,500004605,,Q809059,True
+Adolf Schneeberger,1,linked,0.8,same name; photographer,Q4684161,Adolf Schneeberger,Czech photographer (1897-1977),male,Czechoslovakia,1897.0,1977.0,500011771,0.1,Q4684161,True
+Mark Markov-Grinberg,1,linked,0.8,same name; photographer,Q4282063,Mark Markov-Grinberg,Russian journalist (1907-2006),male,Russian Empire,1907.0,2006.0,,,Q4282063,True
+Allen Ginsberg,1,linked,0.8,same name; photographer,Q6711,Allen Ginsberg,American poet and writer (1926–1997),male,United States,1926.0,1997.0,500330914,0.5,Q6711,True
+Hyacinthe César Delmaet,1,linked,0.8,same name; photographer,Q32860519,Hyacinthe César Delmaet,"French photographer, 1828-1862 (1828–1862)",male,France,1828.0,1862.0,500033436,,Q32860519,True
+Robert Dawson,1,linked,0.8,same name; photographer,Q22003892,Robert Dawson,American photographer (born 1950),male,United States,1950.0,,500336517,0.65,Q22003892,True
+Felice Beato,1,linked,0.8,same name; photographer,Q318352,Felice Beato,Italian-British photographer (1832–1909),male,Kingdom of Lombardy–Venetia,1832.0,1909.0,500002985,0.4,Q318352,True
+Dorothy Norman,1,linked,0.8,same name; photographer,Q5298570,Dorothy Norman,"American photographer, writer and editor (1905-1997)",female,United States,1905.0,1997.0,500071933,0.5,Q5298570,True
+Karel Teige,1,linked,0.8,same name; photographer,Q1377687,Karel Teige,"Czech photographer, literature reviewer, literary theorist, translator, typographer and science writer (1900–1951)",male,Czechoslovakia,1900.0,1951.0,500001148,0.5,Q1377687,True
+David Wojnarowicz,1,linked,0.8,same name; photographer,Q952233,David Wojnarowicz,"American painter, photographer, writer, filmmaker, performance artist, and AIDS activist (1954-1992)",male,United States,1954.0,1992.0,500081953,,Q952233,True
+Meghann Riepenhoff,1,linked,0.8,same name; photographer,Q107617003,Meghann Riepenhoff,American cyanotype artist (born 1979),female,United States,1979.0,,,,Q107617003,True
+Vik Muniz,1,linked,0.8,same name; photographer,Q1288454,Vik Muniz,Brazilian photographer and sculptor (born 1961),male,Brazil,1961.0,,500114657,,Q1288454,True
+Geoffrey Bevington,1,ambiguous,0.65,same name; artist,Q108354074,Geoffrey Bevington,artist (1838–1872),male,,1838.0,1872.0,,0.25,Q108354074,True
+Julia Margaret Cameron,1,linked,0.8,same name; photographer,Q230120,Julia Margaret Cameron,British photographer (1815–1879),female,United Kingdom of Great Britain and Ireland,1815.0,1879.0,500118804,,Q230120,True
+Wynn Bullock,1,linked,0.8,same name; photographer,Q587386,Wynn Bullock,American photographer (1902-1975),male,United States,1902.0,1975.0,500124373,,Q587386,True
+Marion Palfi,1,linked,0.8,same name; photographer,Q20769411,Marion Palfi,American photographer (1907-1978),female,Germany,1907.0,1978.0,500080607,0.1,Q20769411,True
+Francesca Woodman,1,linked,0.8,same name; photographer,Q242308,Francesca Woodman,American photographer (1958 - 1981),female,United States,1958.0,1981.0,500084070,,Q242308,True
+Andy Goldsworthy,1,linked,0.8,same name; photographer,Q357126,Andy Goldsworthy,British sculptor and photographer (born 1956),male,United Kingdom,1956.0,,500033097,,Q357126,True
+Christian Walker,1,ambiguous,0.8,same name; photographer,Q28914245,Christian Walker,American photographer (born 1954),male,United States,1954.0,,500334994,0.8,Q28914245,True
+James Welling,1,linked,0.8,same name; photographer,Q6145303,James Welling,American photographer (born 1951),male,United States,1951.0,,500005043,0.65,Q6145303,True
+Serge Vandercam,1,linked,0.8,same name; photographer,Q2925429,Serge Vandercam,Belgian artist (1924-2005),male,Belgium,1924.0,2005.0,500104451,,Q2925429,True
+Imogen Cunningham,1,linked,0.8,same name; photographer,Q238678,Imogen Cunningham,American photographer (1883-1976),female,United States,1883.0,1976.0,500115187,,Q238678,True
+Jonathan Calm,1,linked,0.8,same name; photographer,Q21572875,Jonathan Calm,artist and academic (born 1971),male,,1971.0,,,,Q21572875,True
+Richard Tepe,1,linked,0.8,same name; photographer,Q18421952,Richard Tepe,Dutch nature photographer (1864-1952),male,Kingdom of the Netherlands,1864.0,1952.0,500349479,,Q18421952,True
+Edward Weston,1,linked,0.8,same name; photographer,Q346988,Edward Weston,American photographer (1886–1958),male,United States,1886.0,1958.0,500003372,0.5,Q346988,True
+Mitch Epstein,1,linked,0.8,same name; photographer,Q1939454,Mitch Epstein,American photographer (born 1952),male,United States,1952.0,,500088979,,Q1939454,True
+Rineke Dijkstra,1,linked,0.8,same name; photographer,Q269828,Rineke Dijkstra,Dutch photographer (born 1959),female,Kingdom of the Netherlands,1959.0,,500116127,,Q269828,True
+David Hockney,1,linked,0.8,same name; photographer,Q159907,David Hockney,"British painter, printmaker, set designer, photographer (1937–2026)",male,United Kingdom,1937.0,2026.0,500017273,,Q159907,True
+Benjamin Brecknell Turner,1,linked,0.8,same name; photographer,Q4888327,Benjamin Brecknell Turner,English photographer (1815–1894),male,United Kingdom of Great Britain and Ireland,1815.0,1894.0,500037129,,Q4888327,True
+Ben Glaha,1,linked,0.8,same name; photographer,Q107965719,Ben Glaha,artist (1899–1970),male,United States,1899.0,1970.0,500272082,,Q107965719,True
+Joan Myers,1,ambiguous,0.5,same name,Q75886780,Joan Ellen Regoli,Peerage person ID=381281,female,,,,,0.4,Q86752513,False
+peter campus,1,linked,0.8,same name; photographer,Q1274234,Peter Campus,American artist and filmmaker (born 1937),male,United States,1937.0,,500106415,,Q1274234,True
+Moyra Davey,1,linked,0.8,same name; photographer,Q16192673,Moyra Davey,Canadian artist (born 1958),female,Canada,1958.0,,500109492,,Q16192673,True
+Wolfgang Staehle,1,ambiguous,0.65,same name; artist,Q1232132,Wolfgang Staehle,German artist (born 1950),male,Germany,1950.0,,500083397,,Q1232132,True
+Guadalupe Rosales,1,linked,0.8,same name; photographer,Q88516746,Guadalupe Rosales,American artist and educator (born 1980),female,United States,1980.0,,500523416,0.25,Q88516746,True
+Marcel Broodthaers,1,linked,0.8,same name; photographer,Q834926,Marcel Broodthaers,Belgian visual artist (1924–1976),male,Belgium,1924.0,1976.0,500004693,,Q834926,True
+Gerhard Richter,1,linked,0.8,same name; photographer,Q164351,Gerhard Richter,German visual artist (b. 1932),male,Germany,1932.0,,500003003,0.5,Q164351,True
+Carla Williams,1,linked,0.8,same name; photographer,Q28855064,Carla Williams,American artist (born 1965),female,United States,1965.0,,500785047,0.5,Q28855064,True
+Victor Landweber,1,linked,0.8,same name; photographer,Q66034515,Victor Landweber,American photographer (born 1943),male,United States,1943.0,,500123671,,Q66034515,True
+Blythe Bohnen,1,linked,0.8,same name; photographer,Q15451740,Blythe Bohnen,American artist (1940–2022),female,United States,1940.0,2022.0,500030071,,Q15451740,True
+Cara Romero,1,linked,0.8,same name; photographer,Q44147185,Cara Romero,Chemehuevi photographer from the United States (born 1977),female,United States,1977.0,,500487555,,Q44147185,True
+Shelby Lee Adams,1,linked,0.8,same name; photographer,Q3481792,Shelby Lee Adams,American photographer (born 1950),male,United States,1950.0,,500346032,,Q3481792,True
+Lorraine O'Grady,1,linked,0.8,same name; photographer,Q6681667,Lorraine O'Grady,African American conceptual artist (1934–2024),female,United States,1934.0,2024.0,500294142,,Q6681667,True
+Addison Scurlock,1,linked,0.8,same name; photographer,Q20965551,Addison N. Scurlock,American photographer (1883-1964),male,United States,1883.0,1964.0,500093910,,Q20965551,True
+Jack Smith,1,linked,0.8,same name; photographer,Q706886,Jack Smith,American filmmaker (1932-1989),male,United States,1932.0,1989.0,500350481,0.5,Q706886,True
+Charles Duke,1,ambiguous,0.5,same name,Q112284,Charles Duke,"American engineer, U.S. Air Force officer, test pilot, and NASA astronaut (born 1935)",male,United States,1935.0,,,0.5,Q112284,True
+Warren De La Rue,1,linked,0.8,same name; photographer,Q472095,Warren De la Rue,"British astronomer, chemist and photographer (1815–1889)",male,United Kingdom of Great Britain and Ireland,1815.0,1889.0,500086514,0.5,Q472095,True
+Walter Rosenblum,1,linked,0.8,same name; photographer,Q3565878,Walter Rosenblum,American photographer (1919–2006),male,United States,1919.0,2006.0,500018189,,Q3565878,True
+Sally Larsen,1,linked,0.8,same name; photographer,Q7405198,Sally Larsen,American artist (born 1954),female,United States,1954.0,,500343323,0.5,Q7405198,True
+Alice Austen,1,linked,0.8,same name; photographer,Q538225,Alice Austen,American photographer (1866–1952),female,United States,1866.0,1952.0,500009604,0.5,Q538225,True
+Roni Horn,1,linked,0.8,same name; photographer,Q433895,Roni Horn,US photographer and artist; (born 1955),female,United States,1955.0,,500062257,,Q433895,True
+Marion Belanger,1,ambiguous,0.4,found by search; photographer,Q107703810,,American photographer (born 1957),female,United States,1957.0,,,0.4,Q107703810,True
+Michael A. Smith,1,ambiguous,0.8,same name; photographer,Q6834473,Michael Smith,American performance artist (born 1951),male,United States,1951.0,,500357022,0.8,Q63458828,False
+Theodore Lund,1,ambiguous,0.65,same name; artist,Q22576542,Theodore Lund,Danish painter (1810–1895),male,United States,1810.0,1895.0,,,Q22576542,True
+Édouard-Denis Baldus,1,linked,0.8,same name; photographer,Q71244,Édouard Baldus,French photographer (1813–1889),male,France,1813.0,1889.0,500024737,,Q71244,True
+Tatiana Parcero,1,linked,0.8,same name; photographer,Q30903285,Tatiana Parcero,Mexican photographer,female,Mexico,1967.0,,500346960,,Q30903285,True
+Arno Fischer,1,linked,0.8,same name; photographer,Q94020,Arno Fischer,German photographer (1927-2011),male,Germany,1927.0,2011.0,500066549,0.5,Q94020,True
+Colin Murray,1,linked,0.8,same name; photographer,Q29088061,Colin Murray,"English photographer, active late 19th century in India (1840–1884)",male,United Kingdom,1840.0,1884.0,500036592,0.5,Q29088061,True
+Stephen Shore,1,linked,0.8,same name; photographer,Q586141,Stephen Shore,American photographer (born 1947),male,United States,1947.0,,500040819,0.5,Q586141,True
+Glenalvin Goodridge,1,linked,0.8,same name; photographer,Q56007503,Glenalvin J. Goodridge,American photographer,male,United States,1829.0,1867.0,,,Q56007503,True
+Robert Howlett,1,linked,0.8,same name; photographer,Q7345653,Robert Howlett,British photographer (1831-1858),male,United Kingdom of Great Britain and Ireland,1831.0,1858.0,500036990,0.5,Q7345653,True
+Frantisek Vobecky,1,linked,0.8,same name; photographer,Q94499297,František Vobecký,,male,Czechoslovakia,1902.0,1991.0,500028103,,Q94499297,True
+Charles Bierstadt,1,linked,0.8,same name; photographer,Q5075604,Charles Bierstadt,American photographer (1819–1903),male,United States,1819.0,1903.0,500034010,,Q5075604,True
+Harry Shunk,1,linked,0.8,same name; photographer,Q21287771,Harry Shunk,German photographer (1924-2006),male,Germany,1924.0,2006.0,500126174,0.65,Q21287771,True
+Lola Álvarez Bravo,1,linked,0.8,same name; photographer,Q454705,Lola Álvarez Bravo,Mexican photographer (1903–1993),female,Mexico,1903.0,1993.0,500056681,,Q454705,True
+Cecil J. Williams,1,linked,0.8,same name; photographer,Q27734354,Cecil J. Williams,American photographer,male,United States,1937.0,,,,Q27734354,True
+Sol Libsohn,1,linked,0.8,same name; photographer,Q3489087,Sol Libsohn,American photographer (1914-2001),male,United States,1914.0,2001.0,500036574,,Q3489087,True
+Willy Kessels,1,linked,0.8,same name; photographer,Q3569164,Willy Kessels,Belgian photographer (1898–1974),male,Belgium,1898.0,1974.0,500033963,,Q3569164,True
+Zora J Murff,1,linked,0.8,same name; photographer,Q107354808,Zora J. Murff,American photographer and educator,male,United States,1987.0,,,0.65,Q107354808,True
+Louis De Clercq,1,linked,0.8,same name; photographer,Q596961,Louis De Clercq,"French industrialist, photographer and politician (1837-1901)",male,France,1837.0,1901.0,500036880,0.65,Q596961,True
+Joseph Rodríguez,1,linked,0.8,same name; photographer,Q6286628,Joseph Rodriguez,American photographer (born 1951),male,United States,1951.0,,500336553,0.5,Q6286628,True
+Judy Fiskin,1,linked,0.8,same name; photographer,Q6304431,Judy Fiskin,American photography and video artist (born 1945),female,United States,1945.0,,500081627,,Q6304431,True
+Dulce Carneiro,1,linked,0.8,same name; photographer,Q112257864,Dulce Carneiro,Brazilian artist,female,Brazil,1929.0,2018.0,,,Q112257864,True
+Alphonse Jeanrenaud,1,ambiguous,0.4,found by search; photographer,Q108173374,Alphonse François Jeanrenaud,French photographer (1818–1895),male,France,1818.0,1895.0,500036920,,Q108173374,True
+Maxime Du Camp,1,linked,0.8,same name; photographer,Q918268,Maxime Du Camp,French photographer and writer (1822–1894),male,France,1822.0,1894.0,500021954,,Q918268,True
+Sigmar Polke,1,linked,0.8,same name; photographer,Q376062,Sigmar Polke,German artist (1941–2010),male,Germany,1941.0,2010.0,500115233,,Q376062,True
+Todd Webb,1,linked,0.8,same name; photographer,Q3530288,Todd Webb,American photographer (1905-2000),male,United States,1905.0,2000.0,500124474,,Q3530288,True
+William Langenheim,1,linked,0.8,same name; photographer,Q39790452,William Langenheim,German-American photographer (1807–1874),male,Germany,1807.0,1874.0,500115208,,Q39790452,True
+Brad Zellar,1,ambiguous,0.25,found by search; artist,Q4954381,,American journalist,male,United States,1961.0,,,,Q4954381,True
+Clara E. Sipprell,1,linked,0.8,same name; photographer,Q2975512,Clara Sipprell,Canadian photographer (1885-1975),female,Canada,1885.0,1975.0,500040770,,Q2975512,True
+Cindy Sherman,1,linked,0.8,same name; photographer,Q229455,Cindy Sherman,American photographer (born 1954),female,United States,1954.0,,500104869,,Q229455,True
+Jeanne Mandello,1,linked,0.8,same name; photographer,Q17425397,Jeanne Mandello,German photographer,female,Germany,1907.0,2001.0,,,Q17425397,True
+Paul Cadmus,1,linked,0.8,same name; photographer,Q519534,Paul Cadmus,American artist (1904-1999),male,United States,1904.0,1999.0,500009073,,Q519534,True
+Barry Kornbluh,1,linked,0.8,same name; photographer,Q29221412,Barry Kornbluh,photographer (born 1952),male,,1952.0,,,,Q29221412,True
+Katherine Sheward Stanbery,1,linked,0.8,same name; photographer,Q55194548,Katherine S. Stanbery,American writer (1870–1928),female,United States,1870.0,1928.0,500027635,,Q55194548,True
+Raoul Hausmann,1,linked,0.8,same name; photographer,Q84503,Raoul Hausmann,Austrian photographer and sculptor (1886–1971),male,Austria,1886.0,1971.0,500013293,,Q84503,True
+Annegret Soltau,1,linked,0.8,same name; photographer,Q566019,Annegret Soltau,German photographer (born 1946),female,Germany,1946.0,,500489714,,Q566019,True
+Nicholas Nixon,1,linked,0.8,same name; photographer,Q2309478,Nicholas Nixon,American photographer (born 1947),male,United States,1947.0,,500037045,,Q2309478,True
+Laura Adams Armer,1,linked,0.8,same name; photographer,Q6498599,Laura Adams Armer,"American photographer, artist and writer (1874–1963)",female,United States,1874.0,1963.0,500330052,,Q6498599,True
+Boris Yaro,1,ambiguous,0.25,similar name,Q4244940,Boris Kuznetsov,Russian footballer,male,Soviet Union,1957.0,,,0.25,Q55220020,False
+Edward Burtynsky,1,linked,0.8,same name; photographer,Q967163,Edward Burtynsky,Canadian photographer (born 1955),male,Canada,1955.0,,500037033,,Q967163,True
+Robert Macpherson,1,linked,0.8,same name; photographer,Q7350504,Robert Turnbull Macpherson,Scottish artist and photographer (1814-1872),male,United Kingdom of Great Britain and Ireland,1814.0,1872.0,500126166,0.65,Q7350504,True
+Man Ray,1,linked,0.8,same name; photographer,Q46139,Man Ray,American and French visual artist (1890–1976),male,United States,1890.0,1976.0,500015030,0.4,Q46139,True
+John Baldessari,1,linked,0.8,same name; photographer,Q683378,John Baldessari,American artist (1931–2020),male,United States,1931.0,2020.0,500098854,,Q683378,True
+Henri Foucault,1,linked,0.8,same name; photographer,Q22210996,Henri Foucault,French artist,male,France,1954.0,,500193369,0.5,Q22210996,True
+Dan Budnik,1,linked,0.8,same name; photographer,Q5213204,Dan Budnik,American photographer (1933–2020),male,United States,1933.0,2020.0,500349012,,Q5213204,True
+Debbie Fleming Caffery,1,ambiguous,0.4,found by search; photographer,Q21288740,,American photographer (born 1948),female,United States,1948.0,,500330755,,Q21288740,True
+Volker Seding,1,linked,0.8,same name; photographer,Q54807405,Volker Seding,"Canadian, born 1943 (1943–2007)",male,Germany,1943.0,2007.0,,,Q54807405,True
+Gillian Wearing,1,linked,0.8,same name; photographer,Q10444417,Gillian Wearing,British artist (born 1963),female,United Kingdom,1963.0,,500118664,,Q10444417,True
+Diane Arbus,1,linked,0.8,same name; photographer,Q234608,Diane Arbus,American photographer (1923–1971),female,United States,1923.0,1971.0,500012758,,Q234608,True
+Laura Letinsky,1,linked,0.8,same name; photographer,Q6499122,Laura Letinsky,Canadian photographer (born 1962),female,Canada,1962.0,,500349573,,Q6499122,True
+Thomas Sutton,1,linked,0.8,same name; photographer,Q2516536,Thomas Sutton,"English photographer, author and inventor (1819–1875)",male,United Kingdom of Great Britain and Ireland,1819.0,1875.0,500022149,0.65,Q2516536,True
+Walter Colls,1,ambiguous,0.4,found by search; photographer,Q125373318,Walter L. Colls,British photographer and photogravure etcher (1860-1942),male,United Kingdom of Great Britain and Ireland,1860.0,1942.0,,,Q125373318,True
+LaToya Ruby Frazier,1,linked,0.8,same name; photographer,Q19667999,LaToya Ruby Frazier,American photographer and professor (born 1982),female,United States,1982.0,,500371741,,Q19667999,True
+Clarence Williams,1,ambiguous,0.65,same name; artist,Q28465315,Clarence Williams,American photojournalist (born 1967),male,United States,1967.0,,,0.5,Q28465315,True
+Arthur Köster,1,linked,0.8,same name; photographer,Q49451520,Arthur Köster,German architectural photographer (1890–1965),male,Germany,1890.0,1965.0,500034986,0.5,Q49451520,True
+Valie Export,1,linked,0.8,same name; photographer,Q459681,Valie Export,Austrian media artist (1940–2026),female,Austria,1940.0,2026.0,500061062,,Q459681,True
+Augustus Washington,1,linked,0.8,same name; photographer,Q460639,Augustus Washington,American photographer (1820-1875),male,United States,1820.0,1875.0,500450158,0.25,Q460639,True
+Albert Sands Southworth,1,linked,0.8,same name; photographer,Q2547380,Albert Southworth,American photographer (1811-1894),male,United States,1811.0,1894.0,500014135,,Q2547380,True
+Francis Joseph Bruguière,1,linked,0.8,same name; photographer,Q5480354,Francis Bruguière,American photographer (1879-1945),male,United States,1879.0,1945.0,500014276,,Q5480354,True
+Robert Houston,1,ambiguous,0.65,same name; artist,Q3435420,Robert Houston,"Film actor, director",male,United States,1955.0,,,0.65,Q98836157,False
+Vera Lutter,1,linked,0.8,same name; photographer,Q4269864,Vera Lutter,"New York based, German mixedmedia artist (born 1960)",female,Germany,1960.0,,500335726,,Q4269864,True
+Mariah Robertson,1,linked,0.8,same name; photographer,Q6761759,Mariah Robertson,American photographer (born 1975),female,United States,1975.0,,500471138,,Q6761759,True
+Margaret Bourke-White,1,linked,0.8,same name; photographer,Q238364,Margaret Bourke-White,American photographer (1904-1971),female,United States,1904.0,1971.0,500023145,,Q238364,True
+Ruth Orkin,1,linked,0.8,same name; photographer,Q469449,Ruth Orkin,American photographer and filmmaker (1921-1985),female,United States,1921.0,1985.0,500344047,,Q469449,True
+Pierre-Gustave Joly,1,ambiguous,0.55,similar name; photographer,Q130260,Pierre-Gaspard-Gustave Joly de Lotbinière,French businessman and photographer (1798-1865),male,Republic of Geneva,1798.0,1865.0,500040817,,Q130260,True
+Stacy Kranitz,1,ambiguous,0.4,found by search; photographer,Q107407384,,American photographer,female,United States,1976.0,,,,,False
+Colonel Henry Stuart Wortley,1,not found,,,,,,,,,,,,Q4786530,False
+Yasumasa Morimura,1,linked,0.8,same name; photographer,Q595342,Yasumasa Morimura,Japanese photographer and video artist (born 1951),male,Japan,1951.0,,500115979,,Q595342,True
+Eve Sonneman,1,linked,0.8,same name; photographer,Q15452027,Eve Sonneman,American photographer (born 1946),female,United States,1946.0,,500090651,,Q15452027,True
+Emil Otto Hoppé,1,linked,0.8,same name; photographer,Q96060,Emil Otto Hoppé,"German-born British portrait, travel and topographic photographer (1878-1972)",male,United Kingdom,1878.0,1972.0,500031005,,Q96060,True
+Kata Kálmán,1,linked,0.8,same name; photographer,Q1122976,Kata Kálmán,Hungarian photographer (1909–1978),female,Hungary,1909.0,1978.0,,,Q1122976,True
+Klára Langer,1,linked,0.8,same name; photographer,Q29021845,Klára Langer,Hungarian photographer,female,Hungary,1912.0,1973.0,,0.25,Q29021845,True
+William Wylie,1,linked,0.8,same name; photographer,Q63113087,William Wylie,teaches at Colorado State Univ.; b. 4/29/57; photographer (born 1957),male,United States,1957.0,,,0.5,Q63113087,True
+Chan Chao,1,linked,0.8,same name; photographer,Q5070290,Chan Chao,American photographer (born 1966),male,Myanmar,1966.0,,500294239,,Q5070290,True
+Sandy Skoglund,1,linked,0.8,same name; photographer,Q457097,Sandy Skoglund,American photographer (born 1946),female,United States,1946.0,,500068180,,Q457097,True
+"Earlie Hudnall, Jr.",1,linked,0.8,same name; photographer,Q28871574,"Earlie Hudnall, Jr.",African-American photographer (1946- ),male,United States,1946.0,,500491153,,Q28871574,True
+E.J. Bellocq,1,linked,0.8,same name; photographer,Q712326,Ernest James Bellocq,American photographer (1873–1949),male,United States,1873.0,1949.0,500060703,,Q712326,True
+Graciela Iturbide,1,linked,0.8,same name; photographer,Q468816,Graciela Iturbide,Mexican photographer (born 1942),female,Mexico,1942.0,,500118440,,Q468816,True
+Shaniqwa Jarvis,1,linked,0.8,same name; photographer,Q138541957,Shaniqwa Jarvis,American photographer,,United States,,,,,Q138541957,True
+Eugène Atget,1,linked,0.8,same name; photographer,Q322030,Eugène Atget,French photographer (1857-1927),male,France,1857.0,1927.0,500008199,,Q322030,True
+Jan Lauschmann,1,linked,0.8,same name; photographer,Q3161706,Jan Lauschmann,Czech photographer and chemical engineer (1901–1991),male,Czechoslovakia,1901.0,1991.0,500016877,,Q3161706,True
+Auguste-Rosalie Bisson,1,linked,0.8,same name; photographer,Q477709,Auguste-Rosalie Bisson,French photographer (1826–1900),male,France,1826.0,1900.0,500036839,0.4,Q477709,True
+Robert Doisneau,1,linked,0.8,same name; photographer,Q154599,Robert Doisneau,French photographer (1912–1994),male,France,1912.0,1994.0,500015333,,Q154599,True
+Arnold Newman,1,linked,0.8,same name; photographer,Q695853,Arnold Newman,American photographer (1918–2006),male,United States,1918.0,2006.0,500025420,,Q695853,True
+André Giroux,1,linked,0.8,same name; photographer,Q2847853,André Giroux,French painter (1801-1879),male,France,1801.0,1879.0,500018755,0.65,Q2847853,True
+Josef Breitenbach,1,linked,0.8,same name; photographer,Q1704370,Josef Breitenbach,American photographer (1896-1984),male,Germany,1896.0,1984.0,500037093,0.5,Q1704370,True
+Paul Graham,1,linked,0.8,same name; photographer,Q522568,Paul Graham,English photographer (born 1956),male,United Kingdom,1956.0,,500036829,0.65,Q522568,True
+Charlotte Finkelstein Brooks,1,linked,0.8,same name; photographer,Q2960954,Charlotte Brooks,American photographer,female,United States,1918.0,2014.0,,,Q2960954,True
+Ana Mendieta,1,linked,0.8,same name; photographer,Q463639,Ana Mendieta,Cuban-American artist (1948–1985),female,United States,1948.0,1985.0,500052055,,Q463639,True
+Charlotte Dumas,1,linked,0.8,same name; photographer,Q23671508,Charlotte Dumas,Dutch visual artist and photographer (born 1977),female,Kingdom of the Netherlands,1977.0,,,0.5,Q23671508,True
+Larry Sultan,1,linked,0.8,same name; photographer,Q1806120,Larry Sultan,American photographer (1946-2009),male,United States,1946.0,2009.0,500002461,,Q1806120,True
+Ken Ashton,1,ambiguous,0.65,same name; artist,Q47488347,Ken Ashton,journalist (1925–2002),male,,1925.0,2002.0,,0.5,Q100206273,False
+Minna Keene,1,linked,0.8,same name; photographer,Q28836806,Minna Keene,Canadian photographer (1861–1943),female,Canada,1861.0,1943.0,,,Q28836806,True
+Ruth Bernhard,1,linked,0.8,same name; photographer,Q2177580,Ruth Bernhard,American photographer (1905-2006),female,United States,1905.0,2006.0,500105646,,Q2177580,True

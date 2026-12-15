@@ -28,6 +28,7 @@ from urllib.parse import quote
 
 import pandas as pd
 
+from . import http
 from ._util import is_missing, progress
 from .table import conform
 
@@ -204,7 +205,7 @@ def link_makers(
     gives them (+0.2 each when they agree, -0.5 when they do not). A name is
     ``linked`` when the best candidate scores at least ``min_score`` and
     ``margin`` more than the next one; ``ambiguous`` otherwise; or
-    ``not found``. Makers that the archive already links to Wikidata are
+    ``not found``; ``error`` when the search failed. Makers that the archive already links to Wikidata are
     kept, with score 1.
 
     Parameters
@@ -244,6 +245,7 @@ def link_makers(
 
     proposals: dict[str, dict[str, Any]] = {}
     pending: dict[str, list[str]] = {}
+    busy = failed = 0
     for raw in counts.index:
         row: dict[str, Any] = {"photographer": raw, "images": int(counts[raw])}
         if raw in known.index:
@@ -264,18 +266,28 @@ def link_makers(
         d = d if d is not None else (None if is_missing(deaths.get(raw)) else int(deaths[raw]))
         if b is None and d is None:
             b, d = _life_years(raw, bios.get(raw))
-        res = _get(
-            f"action=wbsearchentities&type=item&limit={candidates}&language={language}"
-            f"&uselang={language}&search={quote(name)}",
-            delay,
-        )
+        try:
+            res = _get(
+                f"action=wbsearchentities&type=item&limit={candidates}&language={language}"
+                f"&uselang={language}&search={quote(name)}",
+                delay,
+            )
+        except http.ArchiveError as e:
+            proposals[raw] = {**row, "status": "error", "score": None, "reasons": str(e)[:200]}
+            failed += 1
+            continue
         ids = [r["id"] for r in res.get("search") or []]
         # Common names hide the photographer among namesakes: also search people recorded as photographers.
-        photographers = _get(
-            "action=query&list=search&srnamespace=0&srlimit=5"
-            f"&srsearch={quote(name + ' haswbstatement:P106=' + PHOTOGRAPHER)}",
-            delay,
-        )
+        # This full-text search is sometimes too busy; the name search alone is then used.
+        try:
+            photographers = _get(
+                "action=query&list=search&srnamespace=0&srlimit=5"
+                f"&srsearch={quote(name + ' haswbstatement:P106=' + PHOTOGRAPHER)}",
+                delay,
+            )
+        except http.ArchiveError:
+            photographers = {}
+            busy += 1
         found = [str(r["title"]) for r in (photographers.get("query") or {}).get("search") or []]
         ids = list(dict.fromkeys([*found, *ids]))
         proposals[raw] = {**row, "_name": name, "_birth": b, "_death": d}
@@ -327,6 +339,19 @@ def link_makers(
         )
         values += p["_gender"] + p["_country"]
 
+    import warnings
+
+    if failed:
+        warnings.warn(
+            f"{failed} names could not be searched (status 'error'); run link_makers() again for them.",
+            stacklevel=2,
+        )
+    if busy:
+        warnings.warn(
+            f"Wikidata's search was too busy for {busy} names; they were searched by name only. "
+            "Run link_makers() again later for those that are ambiguous or not found.",
+            stacklevel=2,
+        )
     labels = _entities(values, "labels", language, delay) if values else {}
     rows = []
     for p in proposals.values():

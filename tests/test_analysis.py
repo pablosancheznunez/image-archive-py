@@ -120,3 +120,22 @@ def test_compare_features_by_any_column(example):
     feats = aimg.features(example.head(6))
     out = aimg.compare_features(example.head(6), feats, by="colour", variables=["brightness"])
     assert set(out["colour"] if "colour" in out else out.iloc[:, 0]) <= {"bw", "colour", "toned", "unknown"}
+
+
+def test_compare_features_bootstrap_and_small_groups(example):
+    f = aimg.features(example)
+    with pytest.warns(UserWarning, match="fewer than 10"):
+        t = aimg.compare_features(example, f, by="source", variables=["colourfulness"])
+    with pytest.warns(UserWarning, match="fewer than 10"):
+        b = aimg.compare_features(example, f, by="source", variables=["colourfulness"], ci="bootstrap")
+    assert t["few"].tolist() == [False, True, True] and list(b.columns) == list(t.columns)  # aic has 11
+    assert (b["ci_low"] >= 0).all()  # within the values observed, unlike the t interval
+    assert (b["ci_low"] <= b["mean"]).all() and (b["mean"] <= b["ci_high"]).all()
+    again = aimg.compare_features(
+        example, f, by="source", variables=["colourfulness"], ci="bootstrap", min_n=1
+    )
+    pd.testing.assert_frame_equal(
+        again.drop(columns="few"), b.drop(columns="few")
+    )  # same seed, same interval
+    with pytest.raises(ValueError):
+        aimg.compare_features(example, f, ci="normal")

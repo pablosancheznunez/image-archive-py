@@ -41,3 +41,18 @@ aimg.configure(cache="~/.cache/archive-image")
 API responses, manifests and OAI pages are kept on disk, so a notebook can be
 run again, or a study reproduced, without asking the archives again. Remove
 the folder to fetch everything anew.
+
+## Whole collections, once
+
+`bulk()` downloads a museum's collection file once and keeps it. The first
+read builds the table of photographs and keeps it too: reading the National
+Gallery of Art's 23,301 photographs again takes 0.7 seconds instead of 15.
+`bulk(..., update=True)` asks the museum (one HEAD request) whether the file
+has changed and downloads it again only if so. Every row records when the
+file was downloaded (`retrieved_at`).
+
+## Duplicates in large collections
+
+`duplicates()` compares every pair of images, but packs each hash into a
+64-bit integer and compares one image with all the others at once: 2,000
+images (two million pairs) take about a minute with `robust=True`.

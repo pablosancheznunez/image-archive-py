@@ -14,9 +14,12 @@ photograph a museum holds, not only those a search returns.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import re
 from collections.abc import Callable, Mapping
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -24,8 +27,9 @@ import pandas as pd
 
 from . import http
 from ._util import num1, plain_text, str1, strs, to_json, utc_now, wikidata_id
+from ._version import __version__
 from .normalise import parse_cm
-from .table import new_table
+from .table import conform, new_table
 
 __all__ = ["BULK_FILES", "NGA_FILES", "bulk", "normalise_cma_row", "normalise_met_row", "normalise_moma_row"]
 
@@ -62,8 +66,19 @@ def _cache_dir() -> Path:
     return Path(base).expanduser() / "bulk"
 
 
+_VERSION_HEADERS = ("etag", "last-modified", "content-length")
+
+
+def _meta_path(dest: Path) -> Path:
+    return dest.with_name(dest.name + ".json")
+
+
 def _download(url: str, dest: Path) -> None:
-    """Stream a large file to disk, identified as archive-image; the file appears only when complete."""
+    """Stream a large file to disk, identified as archive-image; the file appears only when complete.
+
+    The server's version headers (ETag, Last-Modified, length) are kept next to
+    the file, so that ``bulk(update=True)`` can tell whether it has changed.
+    """
     import requests
 
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -73,10 +88,82 @@ def _download(url: str, dest: Path) -> None:
     ) as r:
         if r.status_code != 200:
             raise http.ArchiveError(f"Could not download {url}: HTTP {r.status_code}")
+        version = {k: r.headers.get(k) for k in _VERSION_HEADERS if r.headers.get(k)}
         with part.open("wb") as fh:
             for chunk in r.iter_content(chunk_size=1 << 20):
                 fh.write(chunk)
     part.replace(dest)
+    _meta_path(dest).write_text(
+        json.dumps({"url": url, "downloaded": utc_now(), **version}), encoding="utf-8"
+    )
+
+
+def _changed(url: str, dest: Path) -> bool:
+    """Whether the file on the server differs from the copy downloaded (a HEAD request)."""
+    import requests
+
+    try:
+        stored = json.loads(_meta_path(dest).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return True
+    r = requests.head(url, headers={"User-Agent": http.user_agent()}, allow_redirects=True, timeout=30)
+    if r.status_code != 200:
+        return False  # keep the copy when the server cannot say
+    now = {k: r.headers.get(k) for k in _VERSION_HEADERS if r.headers.get(k)}
+    common = [k for k in now if k in stored]
+    return any(now[k] != stored[k] for k in common) if common else False
+
+
+def _fetch(url: str, dest: Path, update: bool, label: str, size: str) -> None:
+    import warnings
+
+    if dest.exists() and not (update and _changed(url, dest)):
+        return
+    warnings.warn(
+        f"Downloading {label} ({size}) to {dest.parent}; it is reused next time.",
+        stacklevel=4,
+    )
+    _download(url, dest)
+
+
+def _retrieved(files: list[Path]) -> str:
+    """When the files were downloaded (the oldest), for the provenance of every row."""
+    for f in files:
+        try:
+            return str(json.loads(_meta_path(f).read_text(encoding="utf-8"))["downloaded"])
+        except (OSError, ValueError, KeyError):
+            continue
+    stamp = min(f.stat().st_mtime for f in files)
+    return datetime.fromtimestamp(stamp, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _table_cache(source: str, files: list[Path]) -> Path:
+    key = json.dumps(
+        [__version__, source, [(f.name, f.stat().st_size, f.stat().st_mtime_ns) for f in files]]
+    ).encode()
+    return _cache_dir() / "tables" / f"{source}-{hashlib.sha1(key).hexdigest()[:16]}"
+
+
+def _load_table(stem: Path) -> pd.DataFrame | None:
+    for suffix in (".parquet", ".pkl"):
+        f = stem.with_suffix(suffix)
+        if f.exists():
+            try:
+                return conform(pd.read_parquet(f) if suffix == ".parquet" else pd.read_pickle(f))
+            except Exception:  # a damaged or unreadable cache is rebuilt
+                f.unlink(missing_ok=True)
+    return None
+
+
+def _save_table(table: pd.DataFrame, stem: Path) -> None:
+    stem.parent.mkdir(parents=True, exist_ok=True)
+    for old in stem.parent.glob(stem.name.split("-")[0] + "-*"):
+        old.unlink(missing_ok=True)  # earlier versions of the same collection
+    try:
+        table.to_parquet(stem.with_suffix(".parquet"), index=False)
+    except Exception:  # without a working pyarrow, pandas' own format
+        stem.with_suffix(".parquet").unlink(missing_ok=True)
+        table.to_pickle(stem.with_suffix(".pkl"))
 
 
 def bulk(
@@ -85,6 +172,8 @@ def bulk(
     *,
     max_results: int | None = None,
     chunksize: int = 20_000,
+    update: bool = False,
+    cache: bool = True,
 ) -> pd.DataFrame:
     """Read the photographs of a collection file published in bulk.
 
@@ -102,6 +191,14 @@ def bulk(
         Maximum number of photographs.
     chunksize
         Rows read at a time.
+    update
+        Ask the server whether the file has changed since it was downloaded
+        (a single HEAD request) and download it again if so. Museums update
+        these files weekly or monthly.
+    cache
+        Keep the table of photographs, once read, next to the file: reading
+        the whole collection again takes seconds instead of minutes. The
+        cache is rebuilt when the file or archive-image changes.
 
     Returns
     -------
@@ -115,26 +212,49 @@ def bulk(
 
     """
     if source == "nga":
-        return _bulk_nga(file, max_results)
-    if source not in BULK_FILES:
+        root = Path(file).expanduser() if file is not None else _cache_dir() / "nga"
+        files = [root / f"{n}.csv" for n in NGA_FILES]
+        if file is not None:
+            missing = [f.name for f in files if not f.exists()]
+            if missing:
+                raise FileNotFoundError(f"{root} lacks {', '.join(missing)}")
+        else:
+            for f in files:
+                _fetch(
+                    _NGA.format(f.stem), f, update, "the National Gallery of Art's open data", "220 MB in all"
+                )
+    elif source in BULK_FILES:
+        spec = BULK_FILES[source]
+        path = Path(file).expanduser() if file is not None else _cache_dir() / spec["url"].rsplit("/", 1)[-1]
+        if file is None:
+            _fetch(spec["url"], path, update, f"the {source} collection file", spec["size"])
+        files = [path]
+    else:
         raise ValueError(f"source must be one of {', '.join([*BULK_FILES, 'nga'])}")
-    spec = BULK_FILES[source]
-    path = Path(file).expanduser() if file is not None else _cache_dir() / spec["url"].rsplit("/", 1)[-1]
-    if file is None and not path.exists():
-        import warnings
+    stem = _table_cache(source, files) if cache else None
+    if stem is not None:
+        cached = _load_table(stem)
+        if cached is not None:
+            return cached.head(max_results).reset_index(drop=True) if max_results is not None else cached
+    if source == "nga":
+        table = _bulk_nga(files[0].parent, None if cache else max_results)
+    else:
+        table = _read_bulk(source, files[0], None if cache else max_results, chunksize)
+    if stem is not None:
+        _save_table(table, stem)
+        if max_results is not None:
+            table = table.head(max_results).reset_index(drop=True)
+    return table
 
-        warnings.warn(
-            f"Downloading the {source} collection file ({spec['size']}) to {path.parent}; "
-            "it is reused next time.",
-            stacklevel=2,
-        )
-        _download(spec["url"], path)
+
+def _read_bulk(source: str, path: Path, max_results: int | None, chunksize: int) -> pd.DataFrame:
+    spec = BULK_FILES[source]
     normalise: Callable[[Mapping[str, Any], Mapping[str, Any]], dict[str, Any]] = {
         "met": normalise_met_row,
         "moma": normalise_moma_row,
         "cma": normalise_cma_row,
     }[source]
-    prov = {"access_mode": "bulk", "request_url": spec["url"], "retrieved_at": utc_now()}
+    prov = {"access_mode": "bulk", "request_url": spec["url"], "retrieved_at": _retrieved([path])}
     rows: list[dict[str, Any]] = []
     with pd.read_csv(
         path,
@@ -300,22 +420,8 @@ def normalise_cma_row(d: Mapping[str, Any], prov: Mapping[str, Any] | None = Non
     }
 
 
-def _bulk_nga(folder: str | os.PathLike[str] | None, max_results: int | None) -> pd.DataFrame:
+def _bulk_nga(root: Path, max_results: int | None) -> pd.DataFrame:
     """Read the photographs of the National Gallery of Art, joining its four open data files."""
-    import warnings
-
-    root = Path(folder).expanduser() if folder is not None else _cache_dir() / "nga"
-    missing = [n for n in NGA_FILES if not (root / f"{n}.csv").exists()]
-    if missing and folder is not None:
-        raise FileNotFoundError(f"{root} lacks {', '.join(f'{m}.csv' for m in missing)}")
-    if missing:
-        warnings.warn(
-            f"Downloading the National Gallery of Art's open data (about 220 MB) to {root}; "
-            "it is reused next time.",
-            stacklevel=3,
-        )
-        for n in missing:
-            _download(_NGA.format(n), root / f"{n}.csv")
 
     def read(name: str, cols: list[str]) -> pd.DataFrame:
         return pd.read_csv(
@@ -389,7 +495,11 @@ def _bulk_nga(folder: str | os.PathLike[str] | None, max_results: int | None) ->
     ).set_index("constituentid")
     makers = links.merge(people, left_on="constituentid", right_index=True, how="left")
     first = makers.drop_duplicates("objectid").set_index("objectid")
-    prov = {"access_mode": "bulk", "request_url": _NGA.format("objects"), "retrieved_at": utc_now()}
+    prov = {
+        "access_mode": "bulk",
+        "request_url": _NGA.format("objects"),
+        "retrieved_at": _retrieved([root / f"{n}.csv" for n in NGA_FILES]),
+    }
     rows = []
     for o in objects.to_dict("records"):
         oid = o["objectid"]

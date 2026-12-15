@@ -1,0 +1,25 @@
+technique,photographs,recognised_pct,correct_of_recognised_pct
+gelatin silver print,13897,80.1,99.9
+inkjet print,1734,100.0,99.7
+albumen silver print,1025,99.9,97.9
+chromogenic print,929,100.0,98.9
+collotype,745,100.0,100.0
+platinum print,501,100.0,98.8
+photogravure,485,100.0,100.0
+ink jet print,290,100.0,100.0
+salted paper print,240,98.8,84.0
+palladium print,202,100.0,100.0
+silver dye bleach print,167,100.0,97.6
+daguerreotype,164,100.0,99.4
+platinum/palladium print,132,100.0,100.0
+dye imbibition print,116,100.0,100.0
+ambrotype,81,100.0,100.0
+tintype,79,100.0,100.0
+Polaroid,71,100.0,100.0
+cyanotype,64,100.0,100.0
+Autochrome,57,100.0,100.0
+dye transfer print,56,100.0,100.0
+carbon print,43,100.0,100.0
+Polacolor,24,100.0,100.0
+gum bichromate print,2,100.0,50.0
+printed-out print,1,100.0,100.0

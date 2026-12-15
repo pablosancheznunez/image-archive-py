@@ -16,7 +16,7 @@ def test_notebooks_match_their_generator(tmp_path, monkeypatch):
         assert made.read_text(encoding="utf-8") == (NOTEBOOKS / made.name).read_text(encoding="utf-8"), (
             f"{made.name} is out of date: run python notebooks/make_notebooks.py"
         )
-    assert len(list(tmp_path.glob("*.ipynb"))) == len(list(NOTEBOOKS.glob("*.ipynb"))) == 6
+    assert len(list(tmp_path.glob("*.ipynb"))) == len(list(NOTEBOOKS.glob("*.ipynb"))) == 7
 
 
 def test_first_notebook_runs_offline(tmp_path, monkeypatch):

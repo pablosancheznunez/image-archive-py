@@ -11,10 +11,10 @@ carbon,Carbon print,Impresión al carbón,300127138,bw,carbon print|carbon trans
 woodburytype,Woodburytype,Woodburytipia,300154389,bw,woodbury
 collotype,Collotype,Colotipia,300154355,bw,collotyp|colotip|lichtdruck|phototyp
 photogravure,Photogravure,Fotograbado,300154382,bw,photogravure|fotograbado|heliograv|heliograbado
-gum_bichromate,Gum bichromate print,Goma bicromatada,300134949,toned,gum bichromate|gum print|goma bicromat
+gum_bichromate,Gum bichromate print,Goma bicromatada,300134949,toned,gum bichromate|gum dichromate|gum print|goma bicromat
 bromoil,Bromoil print,Bromóleo,300138324,bw,bromoil|bromóleo|bromoleo
-printing_out_paper,Printing-out paper print,Papel de ennegrecimiento directo,300127375,bw,printing.out paper|p\.o\.p\.|aristotyp|citrate print
-gelatin_silver,Gelatin silver print,Gelatina de plata,300128695,bw,gelatin.silver|gelatin silver|silver gelatin|gelatina de plata|plata en gelatina|gélatino|silbergelatine|gelatinezilver|bromide print|chloride print|baryt
+printing_out_paper,Printing-out paper print,Papel de ennegrecimiento directo,300127375,bw,printing.out paper|p\.o\.p\.|aristotyp|citrate print|collodion print|collodio.chloride
+gelatin_silver,Gelatin silver print,Gelatina de plata,300128695,bw,gelatin.silver|gelatin silver|gelatin sliver|silver gelatin|gelatina de plata|plata en gelatina|gélatino|silbergelatine|gelatinezilver|bromide print|chloride print|baryt
 carbro,Carbro print,Carbro,300456888,colour,carbro
 autochrome,Autochrome,Autocromo,300138292,colour,autochrom|autocrom
 dye_transfer,Dye transfer print,Transferencia de colorantes,300162562,colour,dye transfer|dye imbibition|transferencia de colorantes

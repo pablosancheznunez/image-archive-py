@@ -49,7 +49,10 @@ def _stop_words() -> pd.DataFrame:
 
 
 def themes() -> pd.DataFrame:
-    """Return the dictionary of themes used by :func:`text`, in English and Spanish.
+    """Return the dictionary of themes used by :func:`text`.
+
+    In English, Spanish, French, German, Italian and Portuguese (``lang``
+    ``en``, ``es``, ``fr``, ``de``, ``it``, ``pt``).
 
     Themes: conflict, migration, protest, climate, health, children, death,
     work, religion, city, landscape, portrait, women and sport. Columns
@@ -83,7 +86,9 @@ def text(
         Optional grouping: ``"decade"``, ``"year"`` or any column, such as
         ``"source"`` or ``"award"``.
     lang
-        Languages of the stop words and themes: ``"en"``, ``"es"`` or both.
+        Languages of the stop words and themes: any of ``"en"``, ``"es"``,
+        ``"fr"``, ``"de"``, ``"it"`` and ``"pt"``. The default, English and
+        Spanish, gives the same results as the R package photoarchive.
     dictionary
         A theme dictionary like :func:`themes` (``theme``, ``lang``, ``term``).
     top

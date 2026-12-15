@@ -53,3 +53,19 @@ mkdocs build --strict       # with pip install -e ".[docs]"
 ## Conduct
 
 Be kind and assume good faith. Harassment is not tolerated.
+
+## Releasing
+
+1. Update the version in `src/archive_image/_version.py`, `CITATION.cff` and
+   `CHANGELOG.md`, and push.
+2. On GitHub, publish a release with the tag `v` + version (for example
+   `v0.1.0`). The `Release` workflow checks that the tag and the version
+   match, builds the package and publishes it to PyPI through trusted
+   publishing; no token is stored anywhere.
+3. Zenodo archives the release and gives it a DOI, with the metadata in
+   `.zenodo.json`. Add the DOI to `CITATION.cff` and the README.
+
+Once only, before the first release: on pypi.org, add a pending trusted
+publisher (project `archive-image`, owner `pablosancheznunez`, repository
+`archive-image`, workflow `release.yml`, environment `pypi`), and switch the
+repository on at zenodo.org/account/settings/github.

@@ -53,7 +53,28 @@ First version.
   photoarchive.
 - Every analysis can be saved as CSV files with its notes (`.save()`), and
   `compare_features()` and `composition()` group by any column.
-- Six notebooks that open in Colab.
+- Validation against reference data of the National Gallery of Art:
+  processes (99.4% correct on 21,105 catalogued photographs), makers linked
+  to Wikidata (no wrong link among 200), duplicates (1,800 altered copies)
+  and image measures (controlled changes).
+- `duplicates(robust=True, verify=True)`: finds cropped and framed copies and
+  checks each pair pixel by pixel (84% of copies found, 6 false pairs per
+  million, against 69% and 1,344); comparisons vectorised.
+- `photo_people()`: faces detected (never identified) with OpenCV's YuNet or
+  the classic detector of photoarchive, and the shot scale.
+- `package()`: a data package to deposit, with Frictionless and RO-Crate
+  metadata and a datasheet; `explore()`: an interactive map of a collection.
+- `bulk("nga")`, `bulk(update=True)` and a cache of the tables read (0.7 s
+  instead of 15 s for the National Gallery of Art).
+- `compare_features(ci="bootstrap")` and a flag and warning for groups with
+  fewer than 10 photographs.
+- Themes and stop words in French, German, Italian and Portuguese.
+- Getty search by photographer as well as by title; `link_makers()` carries
+  on when Wikidata is busy or a request fails.
+- A weekly live check of every source, and a release workflow for PyPI and
+  Zenodo.
+- A guide in Spanish.
+- Seven notebooks that open in Colab, including a complete case study.
 - Export to CSV, TSV, JSON and Parquet with a data dictionary; IIIF manifests
   of selections (`build_manifest()`).
 - Command line interface (`archive-image`).

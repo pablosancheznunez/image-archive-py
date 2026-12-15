@@ -1,0 +1,8 @@
+change,measure,images,median_rho,follows_pct,reversed_pct
+blur,sharpness,60,1.0,100.0,0.0
+blur_focus,qc_focus,60,1.0,100.0,0.0
+brightness,brightness,60,1.0,100.0,0.0
+contrast,contrast,60,1.0,100.0,0.0
+noise,entropy,60,1.0,100.0,0.0
+saturation,colourfulness,22,1.0,100.0,0.0
+saturation_mean,saturation,22,1.0,100.0,0.0

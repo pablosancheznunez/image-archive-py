@@ -36,3 +36,101 @@ python validation/cross_language.py
   Lloyd's, from the same initial centres.
 
 The lossless subset in `tests/parity/` turns these results into tests.
+
+# Validation against reference data
+
+Agreeing with R shows that the two packages compute the same thing, not that
+it is right. The scripts below compare archive-image with references made
+independently of it, on public data of the National Gallery of Art,
+Washington (NGA, [open data](https://github.com/NationalGalleryOfArt/opendata),
+CC0). Each writes its tables to `results/`.
+
+```bash
+python validation/processes_nga.py NGA_FOLDER
+python validation/makers_nga.py NGA_FOLDER 200
+python validation/duplicates_nga.py NGA_FOLDER WORK_FOLDER 200
+python validation/measures_controlled.py WORK_FOLDER/originals 60
+```
+
+`NGA_FOLDER` holds the NGA's `objects.csv`, `objects_terms.csv`,
+`published_images.csv`, `objects_constituents.csv` and `constituents.csv`.
+
+## Photographic processes
+
+The NGA describes each photograph twice: a free-text medium and a technique
+chosen by its cataloguers from a controlled list. `classify_process()` reads
+only the free text; the catalogued technique is the reference (21,105
+photographs with one technique that has a counterpart, 24 techniques).
+
+| Measure | Result |
+| --- | --- |
+| Photographs given a process | 86.9% (99.8% leaving out the 2,742 "contact sheets", which are not a process) |
+| Correct among those given a process | 99.4% |
+| Mean recall across the 24 techniques | 96.0% |
+
+Most remaining disagreements are between the museum's two fields (a medium
+of "albumen silver print" catalogued as a salted paper print), not errors of
+reading. The validation found three gaps in the vocabulary, now filled:
+"gum dichromate", "collodion print" and the misspelling "gelatin sliver".
+
+## Makers linked to Wikidata
+
+The NGA links many of its photographers to Wikidata. For 200 photographers
+taken at random (seed 1), `link_makers()` was run with the name and the life
+dates the museum gives, and with the name alone.
+
+| Information | Linked | Correct among linked | Wrong links |
+| --- | --- | --- | --- |
+| Name and life dates | 91.5% | 100% | 0 |
+| Name only | 86.5% | 100% | 0 |
+
+With the default thresholds (score 0.7, margin 0.15) no link was wrong; the
+remaining names are left `ambiguous` for review rather than guessed. Lower
+thresholds link more names at the cost of the first errors
+(`results/makers_nga_summary.csv`).
+
+## Duplicates
+
+200 open photographs of the NGA were copied with nine alterations that
+archives introduce (reduced, recompressed at JPEG quality 20, cropped 5%,
+rotated, mirrored, brightened 20%, greyscale, framed by a white margin,
+cropped 10% and reduced): 1,800 copies to find among 1,990,000 pairs of
+different photographs, which include series by the same photographer.
+
+| Setting | Copies found | False pairs | Per million pairs |
+| --- | --- | --- | --- |
+| Default (as in R) | 68.7% | 2,675 | 1,344 |
+| `verify=True` | 66.4% | 4 | 2.0 |
+| `robust=True, verify=True` | **83.7%** | 12 | 6.0 |
+| `robust=True, verify=True, threshold=10` | 86.9% | 35 | 17.6 |
+
+The perceptual hash finds reduced, recompressed, rotated, mirrored,
+brightened and greyscale copies (98.5-100%) but not cropped or framed ones
+(3-12.5%). `robust=True` raises copies with a white margin to 91.5% and 5%
+crops to 60%; `verify=True` removes almost all pairs of different
+photographs whose hashes happen to be close. For research, use
+`duplicates(photos, robust=True, verify=True)`; the defaults remain those of
+photoarchive for comparability.
+
+## Image measures
+
+There are no public human ratings of these measures for historical
+photographs, so they were checked against changes whose direction is known.
+Sixty open NGA photographs were blurred, brightened, contrasted, saturated
+and given noise at five increasing levels; for each image, the Spearman
+correlation between the level and the measure was computed.
+
+| Change | Measure | Images that follow it (rho >= 0.9) | Median rho |
+| --- | --- | --- | --- |
+| Blur | `sharpness` | 100% | 1.0 |
+| Blur | `qc_focus` | 100% | 1.0 |
+| Brightness | `brightness` | 100% | 1.0 |
+| Contrast | `contrast` | 100% | 1.0 |
+| Noise | `entropy` | 100% | 1.0 |
+| Saturation (colour images) | `colourfulness` | 100% | 1.0 |
+| Saturation (colour images) | `saturation` | 100% | 1.0 |
+
+Measures follow their changes without exception. This shows that they
+measure what they name; whether they match what viewers perceive, and how
+they relate to aesthetic or historical judgements, needs human ratings,
+which are planned.

@@ -115,6 +115,7 @@ def build_parser() -> argparse.ArgumentParser:
         ("vis", "visual communication"),
         ("photo", "photographic technique"),
         ("duplicates", "the same image across archives"),
+        ("people", "faces and shot scale"),
     ):
         a = sub.add_parser(name, help=f"compute {helptext} of the images of a table")
         a.add_argument("table", help="an image table (CSV, TSV, JSON or Parquet)")
@@ -135,6 +136,23 @@ def build_parser() -> argparse.ArgumentParser:
     rp.add_argument("--out", "-o", required=True, help="HTML file to write")
     rp.add_argument("--title", default="Photographs across archives")
     rp.add_argument("--features", help="a table of features from 'archive-image features'")
+
+    ex = sub.add_parser("explore", help="write an interactive map of a collection (HTML)")
+    ex.add_argument("table")
+    ex.add_argument("--out", "-o", required=True, help="HTML file to write")
+    ex.add_argument("--measures", help="a table of measures that places the photographs")
+    ex.add_argument("--colour-by", default="source")
+    ex.add_argument("--title", default="A map of the collection")
+
+    pk = sub.add_parser("package", help="write a reproducible data package with a datasheet")
+    pk.add_argument("table")
+    pk.add_argument("--out", "-o", required=True, help="folder to write")
+    pk.add_argument("--title", default="Photographs across archives")
+    pk.add_argument("--description")
+    pk.add_argument("--creator", action="append", default=[], help="a creator's name (repeat for several)")
+    pk.add_argument("--legal-basis", help="legal basis under which images that are not open were analysed")
+    pk.add_argument("--measures", help="a table of measures to include")
+    pk.add_argument("--images", action="store_true", help="copy reusable local images")
 
     pol = sub.add_parser("policy", help="check robots.txt and text and data mining reservations of a URL")
     pol.add_argument("url")
@@ -210,13 +228,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             _write(aimg.members(args.agency), args.out)
         elif args.command == "folder":
             _write(aimg.read_folder(args.folder, metadata=args.metadata), args.out)
-        elif args.command in ("features", "qc", "vis", "photo", "duplicates"):
+        elif args.command in ("features", "qc", "vis", "photo", "duplicates", "people"):
             fn = {
                 "features": aimg.features,
                 "qc": aimg.qc,
                 "vis": aimg.vis,
                 "photo": aimg.photo,
                 "duplicates": aimg.duplicates,
+                "people": aimg.photo_people,
             }[args.command]
             _write(fn(_read(args.table), legal_basis=args.legal_basis), args.out)
         elif args.command == "text":
@@ -234,6 +253,28 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif args.command == "report":
             feats = _read(args.features) if args.features else None
             print(aimg.report(_read(args.table), args.out, features=feats, title=args.title))
+        elif args.command == "explore":
+            print(
+                aimg.explore(
+                    _read(args.table),
+                    args.out,
+                    measures=_read(args.measures) if args.measures else None,
+                    colour_by=args.colour_by,
+                    title=args.title,
+                )
+            )
+        elif args.command == "package":
+            root = aimg.package(
+                _read(args.table),
+                args.out,
+                title=args.title,
+                description=args.description,
+                creators=args.creator,
+                legal_basis=args.legal_basis,
+                measures=_read(args.measures) if args.measures else None,
+                images=args.images,
+            )
+            print(root)
         elif args.command == "policy":
             for k, v in aimg.site_policy(args.url).to_dict().items():
                 print(f"{k}: {v}")

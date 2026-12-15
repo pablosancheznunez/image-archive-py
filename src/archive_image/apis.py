@@ -8,7 +8,7 @@
 | ``europeana``   | Europeana (thousands of European institutions)          | Free, ``EUROPEANA_API_KEY`` |
 | ``smithsonian`` | Smithsonian Open Access                                 | Free, ``SMITHSONIAN_API_KEY`` |
 | ``commons``     | Wikimedia Commons                                       | No  |
-| ``getty``       | J. Paul Getty Museum (Linked Art and IIIF)              | No  |
+| ``getty``       | J. Paul Getty Museum (Linked Art and IIIF); titles, then makers | No |
 
 The package never requests API keys on your behalf.
 """
@@ -20,7 +20,7 @@ import re
 import time
 from collections.abc import Callable, Mapping
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 import pandas as pd
 
@@ -597,7 +597,7 @@ def normalise_smithsonian(obj: Mapping[str, Any], prov: Mapping[str, Any] | None
 _MEDIAWIKI_BUSY = ("maxlag", "cirrussearch-too-busy-error", "ratelimited", "readonly")
 
 
-def _mediawiki_json(url: str, delay: float, attempts: int = 3) -> Any:
+def _mediawiki_json(url: str, delay: float, attempts: int = 4) -> Any:
     """Read the MediaWiki API, which reports errors with HTTP 200 in the JSON body."""
     for attempt in range(attempts):
         res = http.get_json(url, delay=delay)
@@ -608,7 +608,8 @@ def _mediawiki_json(url: str, delay: float, attempts: int = 3) -> Any:
         if code in _MEDIAWIKI_BUSY and attempt < attempts - 1:
             time.sleep(RETRY_SECONDS * (attempt + 1))
             continue
-        raise http.ArchiveError(f"Wikimedia Commons answered {code}: {err.get('info', '')}".strip())
+        site = urlsplit(url).netloc or "Wikimedia"
+        raise http.ArchiveError(f"{site} answered {code}: {err.get('info', '')}".strip())
     raise AssertionError("unreachable")  # pragma: no cover
 
 
@@ -689,8 +690,24 @@ def _search_getty(query: str | None, n: int, photo: bool, delay: float) -> list[
         f"crm:P1_is_identified_by ?n . ?n crm:P190_has_symbolic_content ?name . {filters} }} LIMIT {int(n)}"
     )
     found = sparql(q, GETTY_MUSEUM, delay=delay)
+    uris = found.get("o", pd.Series(dtype=object)).dropna().tolist()
+    phrase = " ".join(terms)
+    if len(uris) < n and len(phrase) >= 3:
+        # Then works by a maker whose name contains the query, such as "carleton watkins".
+        by_maker = (
+            "PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/> "
+            "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> "
+            f"SELECT DISTINCT ?o WHERE {{ {kind} ?o crm:P138i_has_representation ?r ; "
+            "crm:P108i_was_produced_by/crm:P14_carried_out_by ?p . ?p rdfs:label ?l . "
+            f"FILTER(CONTAINS(LCASE(STR(?l)), {sparql_literal(phrase)})) }} LIMIT {int(n)}"
+        )
+        try:
+            more = sparql(by_maker, GETTY_MUSEUM, delay=delay)
+            uris += [u for u in more.get("o", pd.Series(dtype=object)).dropna().tolist() if u not in uris]
+        except http.ArchiveError:
+            pass  # the title search alone still answers
     rows = []
-    for uri in found.get("o", pd.Series(dtype=object)).dropna().tolist():
+    for uri in uris[: int(n)]:
         obj = http.get_json(uri, delay=delay, cache=True, headers={"Accept": "application/ld+json"})
         rows.append(normalise_getty(obj, _prov("api", uri)))
     return rows

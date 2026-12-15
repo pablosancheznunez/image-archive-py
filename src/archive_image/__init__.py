@@ -29,6 +29,8 @@ from . import (
     local,
     normalise,
     oai,
+    packages,
+    people,
     places,
     plots,
     plugins,
@@ -55,6 +57,7 @@ from .bulkfiles import bulk
 from .dedup import duplicates
 from .embeddings import Embeddings, embed
 from .example import example, sources
+from .explorer import explore
 from .files import dictionary, export, read_table
 from .http import ArchiveError, configure
 from .iiif import build_manifest, iiif_image_url, iiif_region, parse_manifest, read_annotations, read_iiif
@@ -63,6 +66,8 @@ from .linked import sparql
 from .local import download, embedded_metadata, fill_from_embedded, read_folder
 from .normalise import classify_process, classify_rights, parse_dates, processes
 from .oai import harvest, parse_oai
+from .packages import package
+from .people import photo_people
 from .places import country_code, fill_places
 from .plots import image_plot, montage, palette_strip, show_grid, timeline
 from .plugins import Connector, connectors, register_source
@@ -123,6 +128,8 @@ __all__ = [
     "embed",
     "embedded_metadata",
     "example",
+    "explore",
+    "explorer",
     "export",
     "features",
     "files",
@@ -146,13 +153,17 @@ __all__ = [
     "normalise",
     "oai",
     "openness",
+    "package",
+    "packages",
     "page_metadata",
     "palette_strip",
     "parse_dates",
     "parse_manifest",
     "parse_oai",
+    "people",
     "photo",
     "photo_dof",
+    "photo_people",
     "photo_tone",
     "places",
     "plots",

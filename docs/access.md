@@ -44,7 +44,7 @@ met = aimg.search("met", "street", max_results=100)
 aic = aimg.search("aic", "portrait", open_only=True, date_from=1850, date_to=1900)
 paintings = aimg.search("cma", "harbour", object_type=None)   # any kind of object, not only photographs
 eu = aimg.search("europeana", "fotografía", key="...")      # or EUROPEANA_API_KEY
-getty = aimg.search("getty", "street")                      # J. Paul Getty Museum: Linked Art and IIIF
+getty = aimg.search("getty", "carleton watkins")          # J. Paul Getty Museum: titles, then photographers
 ```
 
 ## Whole collections in one file
@@ -59,6 +59,7 @@ moma = aimg.bulk("moma")                  # Artworks.csv, about 73 MB
 met = aimg.bulk("met", max_results=5000)  # MetObjects.csv, about 340 MB
 cma = aimg.bulk("cma", "data.csv")        # a file you already have
 nga = aimg.bulk("nga")                    # National Gallery of Art: four files, joined
+nga = aimg.bulk("nga", update=True)       # download again if the museum has changed it
 ```
 
 ## Websites without an API

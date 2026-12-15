@@ -168,12 +168,17 @@ def report(
     procs = comp.processes[comp.processes["process"] != "(unrecognised)"].head(12)
     feats = ""
     if features is not None and not features.empty:
-        cmp = compare_features(
-            t,
-            features,
-            by="decade",
-            variables=["brightness", "contrast", "colourfulness", "sharpness", "entropy", "complexity"],
-        )
+        import warnings
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")  # small groups are flagged in the table itself
+            cmp = compare_features(
+                t,
+                features,
+                by="decade",
+                variables=["brightness", "contrast", "colourfulness", "sharpness", "entropy", "complexity"],
+                ci="bootstrap",
+            )
         modes = features["colour_mode"].value_counts() if "colour_mode" in features else pd.Series(dtype=int)
         feats = (
             "<h2>Visual features</h2>"

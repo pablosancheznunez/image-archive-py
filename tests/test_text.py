@@ -97,4 +97,44 @@ def test_analysis_save_and_cli(tmp_path, example):
     assert main(["places", str(src), "-o", str(tmp_path / "p.csv")]) == 0
     assert "continent" in pd.read_csv(tmp_path / "p.csv").columns
     assert main(["report", str(src), "-o", str(tmp_path / "r.html")]) == 0
+    assert main(["package", str(src), "-o", str(tmp_path / "pk"), "--creator", "A", "--creator", "B"]) == 0
+    assert "A, B" in (tmp_path / "pk" / "DATASHEET.md").read_text(encoding="utf-8")
     assert (tmp_path / "r.html").stat().st_size > 1000
+
+
+def test_package_is_reproducible(tmp_path, example):
+    import json
+
+    ex = example.copy()
+    ex.loc[0, "reuse"] = "restricted"  # never copied
+    root = aimg.package(
+        ex,
+        tmp_path / "pkg",
+        title="Early photographs",
+        creators=["A. Researcher"],
+        legal_basis="research",
+        analyses={"c": aimg.composition(ex)},
+        measures=aimg.features(ex.head(3)),
+        images=True,
+    )
+    dp = json.loads((root / "datapackage.json").read_text(encoding="utf-8"))
+    paths = {r["path"] for r in dp["resources"]}
+    assert {"data/photos.csv", "data/dictionary.csv", "data/measures.csv"} <= paths
+    assert any(p.startswith("analyses/composition_") for p in paths)
+    photos = next(r for r in dp["resources"] if r["path"] == "data/photos.csv")
+    fields = {f["name"]: f for f in photos["schema"]["fields"]}
+    assert fields["date_start"]["type"] in ("integer", "number") and fields["title"]["description"]
+    assert "source_record" not in fields
+    assert len(list((root / "images").iterdir())) == len(ex) - 1
+    saved = pd.read_csv(root / "data" / "photos.csv")
+    assert (
+        saved["image_local"].isna().sum() == 1
+        and saved["image_local"].dropna().str.startswith("images/").all()
+    )
+    crate = json.loads((root / "ro-crate-metadata.json").read_text(encoding="utf-8"))
+    ids = {e["@id"] for e in crate["@graph"]}
+    assert {"./", "ro-crate-metadata.json", "data/photos.csv", "DATASHEET.md", "#archive-image"} <= ids
+    sheet = (root / "DATASHEET.md").read_text(encoding="utf-8")
+    assert "A. Researcher" in sheet and "research" in sheet and "| aic | 11 |" in sheet
+    with pytest.raises(ValueError):
+        aimg.package(ex, tmp_path / "x", fmt="xlsx")

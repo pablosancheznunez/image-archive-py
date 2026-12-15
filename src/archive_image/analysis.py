@@ -320,13 +320,45 @@ def compare_features(
     *,
     by: str = "decade",
     variables: tuple[str, ...] | list[str] = DEFAULT_FEATURES,
+    ci: str = "t",
+    min_n: int = 10,
+    resamples: int = 2000,
+    seed: int = 1,
 ) -> pd.DataFrame:
-    """Summarise features by group, with means and 95% confidence intervals (t distribution).
+    """Summarise features by group, with means and 95% confidence intervals.
 
-    ``by`` is ``"decade"``, ``"year"``, any column of the table (such as
-    ``"source"``, ``"process"``, ``"photographer_gender"`` or ``"keywords"``)
-    or a column of ``measures`` such as ``"colour_mode"``.
+    Parameters
+    ----------
+    table, measures
+        An image table and its measures (``features()``, ``qc()``...).
+    by
+        ``"decade"``, ``"year"``, any column of the table (such as
+        ``"source"``, ``"process"`` or ``"photographer_gender"``) or a column
+        of ``measures`` such as ``"colour_mode"``.
+    variables
+        Measures to summarise.
+    ci
+        ``"t"`` (Student's t, as in the R package photoarchive) or
+        ``"bootstrap"`` (percentile bootstrap of the mean). The bootstrap
+        makes no assumption of normality and its interval stays within the
+        values observed, so it suits small groups and bounded measures such
+        as colourfulness or shares, where the t interval can go below zero.
+    min_n
+        Groups with fewer photographs are flagged in the column ``few`` and
+        a warning is given: their intervals are wide and fragile.
+    resamples, seed
+        Bootstrap resamples and random seed, for reproducible intervals.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per group and measure: ``n``, ``mean``, ``median``, ``sd``,
+        ``ci_low``, ``ci_high`` and ``few``.
+
     """
+    if ci not in ("t", "bootstrap"):
+        raise ValueError("ci must be 't' or 'bootstrap'")
+    rng = np.random.default_rng(seed)
     d = conform(table).merge(measures, on="photo_id", how="inner", suffixes=("", "_m"))
     group = d[by] if by in measures.columns and by != "photo_id" else _group(d, by)
     rows = []
@@ -337,8 +369,13 @@ def compare_features(
                 continue
             n = len(x)
             sd = float(np.std(x, ddof=1)) if n > 1 else float("nan")
-            tq = _t_quantile(0.975, n - 1) if n > 1 else float("nan")
-            se = sd / math.sqrt(n) if n > 1 else float("nan")
+            if ci == "bootstrap" and n > 1:
+                means = x[rng.integers(0, n, size=(resamples, n))].mean(axis=1)
+                low, high = (float(q) for q in np.quantile(means, [0.025, 0.975]))
+            else:
+                tq = _t_quantile(0.975, n - 1) if n > 1 else float("nan")
+                se = sd / math.sqrt(n) if n > 1 else float("nan")
+                low, high = float(x.mean()) - tq * se, float(x.mean()) + tq * se
             rows.append(
                 {
                     by: g,
@@ -347,11 +384,24 @@ def compare_features(
                     "mean": round(float(x.mean()), 4),
                     "median": round(float(np.median(x)), 4),
                     "sd": round(sd, 4),
-                    "ci_low": round(float(x.mean()) - tq * se, 4),
-                    "ci_high": round(float(x.mean()) + tq * se, 4),
+                    "ci_low": round(low, 4),
+                    "ci_high": round(high, 4),
+                    "few": n < min_n,
                 }
             )
-    return pd.DataFrame(rows, columns=[by, "feature", "n", "mean", "median", "sd", "ci_low", "ci_high"])
+    cols = [by, "feature", "n", "mean", "median", "sd", "ci_low", "ci_high", "few"]
+    out = pd.DataFrame(rows, columns=cols)
+    small = out.loc[out["few"], by].nunique() if len(out) else 0
+    if small:
+        import warnings
+
+        warnings.warn(
+            f"{small} groups have fewer than {min_n} photographs (column 'few'): "
+            "their intervals are wide and fragile; consider grouping more broadly"
+            + (" or ci='bootstrap'." if ci == "t" else "."),
+            stacklevel=2,
+        )
+    return out
 
 
 def _t_quantile(p: float, df: int) -> float:

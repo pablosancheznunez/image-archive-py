@@ -158,3 +158,35 @@ def test_fill_makers_with_no_links(example):
     )
     out = aimg.fill_makers(example, empty)
     assert out["photographer_wikidata"].equals(aimg.conform(example)["photographer_wikidata"])
+
+
+def test_link_makers_survives_busy_search_and_failures(monkeypatch):
+    monkeypatch.setattr(aimg.apis, "RETRY_SECONDS", 0)
+
+    def flaky(url, headers, timeout):
+        q = {k: v[0] for k, v in parse_qs(urlsplit(url).query).items()}
+        if q["action"] == "query":  # the photographer search is too busy
+            body = {"error": {"code": "cirrussearch-too-busy-error", "info": "Search is currently too busy."}}
+            return aimg.http.Response(url, 200, json.dumps(body).encode())
+        if q.get("search") == "Nobody Here":
+            return aimg.http.Response(url, 503, b"down")
+        return wikidata(url, headers, timeout)
+
+    table = aimg.new_table(
+        [
+            {
+                "source": "x",
+                "source_id": "1",
+                "photographer": "John Thomson",
+                "photographer_bio": "1837-1921",
+            },
+            {"source": "x", "source_id": "2", "photographer": "Nobody Here"},
+        ]
+    )
+    with aimg.http.use_transport(flaky), pytest.warns(UserWarning) as caught:
+        links = aimg.link_makers(table, delay=0)
+    by = links.set_index("photographer")
+    assert by.loc["Nobody Here", "status"] == "error" and "503" in by.loc["Nobody Here", "reasons"]
+    assert by.loc["John Thomson", "status"] in ("linked", "ambiguous", "not found")  # searched by name only
+    text = " ".join(str(w.message) for w in caught)
+    assert "too busy" in text and "could not be searched" in text

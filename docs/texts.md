@@ -31,10 +31,11 @@ appears in the others, using the log-likelihood statistic G2 (Dunning, 1993).
 Values above 3.84 correspond to p < 0.05 and above 10.83 to p < 0.001 for a
 single word; with many words, read them as a ranking rather than as tests.
 
-**Themes** come from a small dictionary in English and Spanish: conflict,
+**Themes** come from a small dictionary: conflict,
 migration, protest, climate, health, children, death, work, religion, city,
-landscape, portrait, women and sport. See it with `aimg.themes()`, and pass
-your own:
+landscape, portrait, women and sport, in English, Spanish, French, German,
+Italian and Portuguese (`lang=["fr", "it"]`; English and Spanish by default,
+as in photoarchive). See it with `aimg.themes()`, and pass your own:
 
 ```python
 mine = aimg.themes()

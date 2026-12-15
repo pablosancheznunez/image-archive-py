@@ -186,13 +186,19 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             'photos = aimg.combine(*[aimg.search(s, query, max_results=50) for s in ("met", "aic", "cma")])\n'
             'photos.groupby("source").size()',
         ),
-        ("code", "pairs = aimg.duplicates(photos)\npairs.head(20)"),
+        (
+            "md",
+            "`robust=True` also finds copies that are cropped or framed by a margin; `verify=True` compares "
+            "each pair pixel by pixel and drops different photographs whose hashes happen to be close. In the "
+            "validation (2,000 images of the National Gallery of Art) this finds 84% of altered copies with 6 "
+            "false pairs per million, against 69% and 1,344 with the hash alone.",
+        ),
+        ("code", "pairs = aimg.duplicates(photos, robust=True, verify=True)\npairs.head(20)"),
         (
             "md",
             "## Looking at the pairs\n\nEach row shows one pair, closest first. `distance` counts the bits (of 64) "
-            "in which the two hashes differ: 0 to 4 is almost always the same photograph; values near the "
-            "threshold (8 by default), above all after a flip or rotation, can be different photographs with "
-            "a similar layout, such as dark studio portraits. Check those by eye, or pass a lower `threshold`.",
+            "in which the two hashes differ, and `similarity` is the correlation of the two images once "
+            "aligned (1 is identical). Pairs near the thresholds are worth checking by eye.",
         ),
         (
             "code",
@@ -296,7 +302,9 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             "# The World Press Photo region, from the award\n"
             'wpp["region"] = wpp["award"].str.extract(r"Contest - ([^,]+)", expand=False)\n'
             "measures = aimg.features(wpp, legal_basis=basis)  # in memory only\n"
-            'aimg.compare_features(wpp, measures, by="region", variables=["brightness", "colourfulness"]).round(2)',
+            "# Few photographs per region: the bootstrap gives intervals within the values observed\n"
+            'aimg.compare_features(wpp, measures, by="region", variables=["brightness", "colourfulness"],\n'
+            '                      ci="bootstrap").round(2)',
         ),
         (
             "md",
@@ -312,6 +320,85 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             'words.themes_by_group[["group", "photographs", "conflict", "migration", "protest", "climate", "children"]]',
         ),
         ("code", "words.terms.head(15)"),
+    ],
+    "07_case_study_a_century_of_processes.ipynb": [
+        (
+            "md",
+            "# Case study: a century of photographic processes at the National Gallery of Art\n\n{badge}\n\n"
+            "A complete study, from question to deposited data. **Question:** when did each photographic "
+            "process appear and fade in a national collection, and did prints become lighter and more "
+            "colourful over time? The National Gallery of Art in Washington publishes its whole collection "
+            "as open data (CC0): about 23,000 photographs, 2,800 of them with open images.",
+        ),
+        ("code", INSTALL),
+        ("code", SETUP),
+        ("md", "## 1. The collection\n\nThe four open data files (220 MB) are downloaded once and joined."),
+        (
+            "code",
+            'nga = aimg.bulk("nga")\n'
+            'print(len(nga), "photographs;", (nga["reuse"] == "open").sum(), "with open images")\n'
+            'nga[["title", "photographer", "date_text", "process", "reuse"]].sample(5, random_state=1)',
+        ),
+        (
+            "md",
+            "## 2. Processes over time\n\nThe process is read from the museum's description of the medium "
+            "(99.4% correct against its own catalogued techniques; see the validation page).",
+        ),
+        (
+            "code",
+            "comp = aimg.composition(nga)\ncomp.process_timeline.head(15)",
+        ),
+        ("code", 'aimg.timeline(nga, by="process")'),
+        (
+            "md",
+            "## 3. Who are the photographers?\n\nThe museum links many photographers to Wikidata; "
+            "`representation()` shows what is known and how much is missing.",
+        ),
+        (
+            "code",
+            'rep = aimg.representation(nga, attribute="nationality")\nprint(rep.notes)\nrep.overall.head(10)',
+        ),
+        (
+            "md",
+            "## 4. Tone and colour of the open images\n\nA sample of open images, at most 20 per decade, is "
+            "measured. Groups are small, so the intervals are bootstrapped.",
+        ),
+        (
+            "code",
+            'open_ = nga[(nga["reuse"] == "open") & nga["date_start"].notna()].copy()\n'
+            'open_["decade"] = aimg.decade(open_)\n'
+            'sample = open_.groupby("decade", group_keys=False).apply(lambda g: g.sample(min(len(g), 20), random_state=1))\n'
+            "measures = aimg.features(sample)\n"
+            'aimg.compare_features(sample, measures, by="decade", variables=["brightness", "colourfulness"],\n'
+            '                      ci="bootstrap", min_n=5).round(2)',
+        ),
+        ("code", 'aimg.image_plot(sample.merge(measures, on="photo_id"), "date_start", "brightness")'),
+        (
+            "md",
+            "## 5. The same image twice?\n\nMuseums often hold several prints of one negative. Pairs that "
+            "pass the pixel check are worth a look.",
+        ),
+        ("code", "aimg.duplicates(sample, robust=True, verify=True)"),
+        (
+            "md",
+            "## 6. Share the study\n\nA map of the sample, and a data package with a datasheet, ready to "
+            "deposit with the paper.",
+        ),
+        (
+            "code",
+            'aimg.explore(sample, "nga_map.html", measures=measures, colour_by="process",\n'
+            '             title="Open photographs of the National Gallery of Art")',
+        ),
+        (
+            "code",
+            "aimg.package(\n"
+            '    nga, "nga_processes",\n'
+            '    title="Photographic processes at the National Gallery of Art",\n'
+            '    description="All photographs of the NGA, with tone and colour measured on a sample of open images.",\n'
+            "    analyses=[comp, rep],\n"
+            "    measures=measures,\n"
+            ")",
+        ),
     ],
     "05_write_a_connector.ipynb": [
         (

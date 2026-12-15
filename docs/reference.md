@@ -86,6 +86,10 @@
 
 ::: archive_image.reports
 
+::: archive_image.packages
+
+::: archive_image.explorer
+
 ## Seeing collections
 
 ::: archive_image.plots

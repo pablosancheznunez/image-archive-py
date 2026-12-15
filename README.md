@@ -25,11 +25,11 @@ on the same images (see [Validation](#validation)).
 | **Access** | `read_iiif()` (IIIF Presentation 2 and 3, collections and annotations), `harvest()` (OAI-PMH, resumable), `search()` (The Met, Art Institute of Chicago, Cleveland Museum of Art, J. Paul Getty Museum, Europeana, Smithsonian, Wikimedia Commons, and any archive added with a [connector](https://pablosancheznunez.com/archive-image/connectors/)), `bulk()` (whole collection files of The Met, MoMA, Cleveland and the National Gallery of Art), `web()` (World Press Photo and any site with schema.org or Open Graph, with robots.txt and TDM checks), `awards()` and `members()` (award winners and agency photographers, such as IPA or Magnum, from Wikidata), `read_folder()` (local images with EXIF and a metadata CSV), `iiif_region()` (details of images) |
 | **Harmonise** | One schema (`schema()`); dates such as *ca. 1936*, *1930s* or *s. XIX* parsed to year ranges; 27 photographic processes linked to the Getty AAT; rights statements classified as open, attribution, non-commercial, restricted or unknown |
 | **Respect rights** | Images that are not open are analysed only with an explicit `legal_basis`, and only in memory; robots.txt and TDM reservations (`site_policy()`); polite, identified requests |
-| **Measure images** | `features()` (tone, colour, palette, sharpness, composition), `qc()` (focus, motion blur, clipping), `vis()` (saliency, balance, clutter, colour harmony), `photo()` (tonal key, zones, depth of field), `duplicates()` (perceptual hashes across rotations and mirrors), `embed()` (CLIP embeddings: search by text, similar images, clusters) |
+| **Measure images** | `features()` (tone, colour, palette, sharpness, composition), `qc()` (focus, motion blur, clipping), `vis()` (saliency, balance, clutter, colour harmony), `photo()` (tonal key, zones, depth of field), `duplicates()` (perceptual hashes across rotations, mirrors, crops and margins, verified pixel by pixel), `photo_people()` (faces detected, never identified, and shot scale), `embed()` (CLIP embeddings: search by text, similar images, clusters) |
 | **Link makers** | `link_makers()` proposes a Wikidata person for every maker, with a score and reasons; `fill_makers()` adds gender, nationality, life dates and ULAN from the reviewed links |
 | **See** | `montage()` and `image_plot()` (collections ordered by date or by any measure), `palette_strip()`, `timeline()`, `show_grid()` |
 | **Analyse** | `composition()`, `representation()` (with Wilson confidence intervals), `openness()` (including public-domain works that are not marked open), `compare_features()`, `analysis_table()`, `text()` (frequent terms, characteristic words and themes of captions, stories and jury comments), `fill_places()` (countries and continents) |
-| **Share** | `report()` writes a self-contained HTML report of a collection; `export()` to CSV, TSV, JSON or Parquet with a data dictionary; `.save()` writes any analysis as CSV; `build_manifest()` writes a IIIF manifest of a selection |
+| **Share** | `package()` writes a data package to deposit (Frictionless, RO-Crate and a datasheet); `explore()` an interactive map of a collection; `report()` a self-contained HTML report; `export()` to CSV, TSV, JSON or Parquet with a data dictionary; `.save()` writes any analysis as CSV; `build_manifest()` writes a IIIF manifest of a selection |
 
 ## Installation
 
@@ -125,6 +125,22 @@ photographs and four altered copies):
   Hartigan-Wong algorithm and Python with Lloyd's.
 
 The parity tests in `tests/test_parity.py` keep the two packages in step.
+
+It is also checked against reference data made independently of it, from the
+open data of the National Gallery of Art:
+
+* Processes: 99.4% correct against the techniques catalogued for 21,105
+  photographs.
+* Makers linked to Wikidata: no wrong link among 200 photographers; 91.5%
+  linked when the archive gives life dates.
+* Duplicates: 84% of 1,800 altered copies (cropped, framed, recompressed,
+  rotated...) found with 6 false pairs per million (`robust=True, verify=True`).
+* Image measures follow controlled changes of sharpness, brightness, contrast,
+  saturation and noise in every image.
+
+Every source is checked live each week.
+
+Una [guía en español](https://pablosancheznunez.com/archive-image/es/) resume el paquete.
 
 ## Citation
 
