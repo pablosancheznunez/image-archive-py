@@ -436,9 +436,9 @@ def download(
 
     workers = min(http._settings.workers, max(1, len(tasks)))
     with ThreadPoolExecutor(workers) as pool:
-        for i, dest in progress(pool.map(fetch, tasks), total=len(tasks), desc="downloads"):
-            if dest is not None:
-                out.at[i, "image_local"] = dest.resolve().as_posix()
+        for i, done in progress(pool.map(fetch, tasks), total=len(tasks), desc="downloads"):
+            if done is not None:
+                out.at[i, "image_local"] = done.resolve().as_posix()
     if failed:
         warnings.warn(
             f"{len(failed)} image(s) could not be downloaded: {', '.join(failed[:5])}"

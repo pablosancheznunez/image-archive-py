@@ -323,7 +323,7 @@ def link_makers(
             _country=_ids(claims, "P27")[:1],
             birth=_year(claims, "P569"),
             death=_year(claims, "P570"),
-            ulan=(_ids(claims, "P245") or [None])[0],
+            ulan=next(iter(_ids(claims, "P245")), None),
         )
         values += p["_gender"] + p["_country"]
 
