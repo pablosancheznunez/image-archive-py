@@ -20,6 +20,7 @@ from . import (
     analysis,
     apis,
     bulkfiles,
+    coding,
     contests,
     dedup,
     files,
@@ -55,6 +56,18 @@ from .analysis import (
 )
 from .apis import SOURCES, search
 from .bulkfiles import bulk
+from .coding import (
+    Codebook,
+    code_clip,
+    code_model,
+    codebook,
+    coding_sheet,
+    compare_coders,
+    krippendorff_alpha,
+    label_studio,
+    read_codes,
+    reliability,
+)
 from .contests import CONTESTS, contest_summary, normalise_outlet, outlet_type, winners, winners_from_table
 from .dedup import duplicates
 from .embeddings import Embeddings, embed
@@ -103,6 +116,7 @@ __all__ = [
     "SOURCES",
     "Analysis",
     "ArchiveError",
+    "Codebook",
     "Connector",
     "Embeddings",
     "ImageAccessWarning",
@@ -116,7 +130,13 @@ __all__ = [
     "bulkfiles",
     "classify_process",
     "classify_rights",
+    "code_clip",
+    "code_model",
+    "codebook",
+    "coding",
+    "coding_sheet",
     "combine",
+    "compare_coders",
     "compare_features",
     "composition",
     "configure",
@@ -148,6 +168,8 @@ __all__ = [
     "iiif_region",
     "image_plot",
     "images",
+    "krippendorff_alpha",
+    "label_studio",
     "link_makers",
     "linked",
     "local",
@@ -182,12 +204,14 @@ __all__ = [
     "qc_focus",
     "qc_metadata",
     "read_annotations",
+    "read_codes",
     "read_folder",
     "read_iiif",
     "read_image",
     "read_table",
     "recipes",
     "register_source",
+    "reliability",
     "report",
     "reports",
     "representation",
