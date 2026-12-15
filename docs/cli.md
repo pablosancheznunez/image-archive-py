@@ -1,16 +1,36 @@
 # Command line
 
 ```text
-archive-image [--contact EMAIL] <command> ...
+archive-image [--contact EMAIL] [--workers N] <command> ...
 
-search SOURCE [QUERY]    met, aic, cma, europeana, smithsonian, commons
-iiif URL                 a IIIF manifest or collection (--follow, --annotations)
-oai ENDPOINT             an OAI-PMH repository (--set, --from, --until)
-folder PATH              a folder of images (--metadata file.csv)
-features | qc | vis | photo | duplicates TABLE
-policy URL               robots.txt and TDM reservations
-sources | schema
+Getting photographs
+  search SOURCE [QUERY]    met, aic, cma, getty, europeana, smithsonian, commons
+  iiif URL                 a IIIF manifest or collection (--follow, --annotations)
+  oai ENDPOINT             an OAI-PMH repository (--set, --from, --until)
+  bulk SOURCE              a whole collection file: met, moma, cma, nga
+  web SITE                 world_press_photo or a generic site, responsibly
+  awards AWARD             winners of a photography award, from Wikidata
+  members AGENCY           photographers of an agency, from Wikidata
+  folder PATH              a folder of images (--metadata file.csv)
+
+Measuring and describing
+  features | qc | vis | photo | duplicates | people TABLE
+  text TABLE               frequent terms, characteristic words, themes
+  places TABLE             country codes and continents
+
+Sharing
+  report TABLE -o FILE     a self-contained HTML report
+  explore TABLE -o FILE    an interactive map of the collection
+  package TABLE -o FOLDER  a data package with a datasheet, to deposit
+
+Other
+  policy URL               robots.txt and TDM reservations
+  sources | schema
 ```
+
+If your system does not let the `archive-image` executable run (managed
+Windows computers sometimes block it), `python -m archive_image` does the
+same.
 
 Every command that produces a table writes CSV to standard output, or to
 `-o FILE` (CSV, TSV, JSON or Parquet by extension).

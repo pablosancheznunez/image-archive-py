@@ -78,6 +78,8 @@ First version.
 - `bulk("nga")` dates photographs by the date the museum displays, not by
   its begin and end years, which are often a wide bracket (1819-1869 for a
   print of 1855).
+- `python -m archive_image` runs the command line where the `archive-image`
+  executable cannot run.
 - A guide in Spanish.
 - Seven notebooks that open in Colab, including a complete case study.
 - Export to CSV, TSV, JSON and Parquet with a data dictionary; IIIF manifests
