@@ -29,5 +29,5 @@ First version.
   `compare_features()`, `analysis_table()`.
 - Export to CSV, TSV, JSON and Parquet with a data dictionary; IIIF manifests
   of selections (`build_manifest()`).
-- Command line interface (`imagearchive`).
+- Command line interface (`archive-image`).
 - Cross-language validation against photoarchive (`validation/`).

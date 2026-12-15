@@ -2,62 +2,62 @@
 
 ## Tables
 
-::: imagearchive.table
+::: archive_image.table
     options:
       members: [schema, measures, new_table, conform, combine]
 
-::: imagearchive.normalise
+::: archive_image.normalise
     options:
       members: [parse_dates, classify_process, classify_rights, processes]
 
 ## Access
 
-::: imagearchive.iiif
+::: archive_image.iiif
     options:
       members: [read_iiif, parse_manifest, read_annotations, iiif_image_url, build_manifest]
 
-::: imagearchive.oai
+::: archive_image.oai
     options:
       members: [harvest, parse_oai]
 
-::: imagearchive.apis
+::: archive_image.apis
     options:
       members: [search]
 
-::: imagearchive.local
+::: archive_image.local
     options:
       members: [read_folder, embedded_metadata, fill_from_embedded, download]
 
-::: imagearchive.http
+::: archive_image.http
     options:
       members: [configure, use_transport, ArchiveError]
 
-::: imagearchive.policy
+::: archive_image.policy
     options:
       members: [site_policy]
 
 ## Images
 
-::: imagearchive.visual
+::: archive_image.visual
     options:
       members: [features, qc, qc_focus, qc_exposure, qc_metadata, vis, vis_saliency, vis_balance, vis_clutter, vis_harmony, photo, photo_tone, photo_dof]
 
-::: imagearchive.dedup
+::: archive_image.dedup
     options:
       members: [duplicates]
 
-::: imagearchive.embeddings
+::: archive_image.embeddings
     options:
       members: [embed, Embeddings, clip_encoder]
 
 ## Analysis and export
 
-::: imagearchive.analysis
+::: archive_image.analysis
     options:
       members: [composition, representation, openness, compare_features, analysis_table, decade, Analysis]
 
-::: imagearchive.files
+::: archive_image.files
     options:
       members: [export, read_table, dictionary]
 
-::: imagearchive.example
+::: archive_image.example

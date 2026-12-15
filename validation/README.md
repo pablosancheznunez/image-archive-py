@@ -1,6 +1,6 @@
 # Cross-language validation
 
-`imagearchive` (Python) re-implements the image measures of the R package
+`archive-image` (Python) re-implements the image measures of the R package
 [photoarchive](https://github.com/pablosancheznunez/photoarchive). This folder
 checks that both give the same results on the same images.
 
@@ -9,7 +9,7 @@ checks that both give the same results on the same images.
    detection is tested too.
 2. `r_reference.R` computes every measure with photoarchive 0.2.0 and writes
    them to `r_reference/`.
-3. `cross_language.py` computes the same measures with imagearchive and writes
+3. `cross_language.py` computes the same measures with archive-image and writes
    `cross_language.csv`: for each measure, the largest difference, that
    difference relative to the spread of the measure across images, the
    correlations and the share of identical values.
@@ -20,7 +20,7 @@ Rscript validation/r_reference.R validation/images validation/r_reference
 python validation/cross_language.py
 ```
 
-## Results (photoarchive 0.2.0, imagearchive 0.1.0)
+## Results (photoarchive 0.2.0, archive-image 0.1.0)
 
 * Dates, processes and rights: identical.
 * Perceptual hashes: 99.95% of bits identical on JPEG, 100% on lossless PNG;

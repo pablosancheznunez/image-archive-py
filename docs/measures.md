@@ -1,7 +1,7 @@
 # Measuring images
 
 All measures take a table, a file, a URL or a list of them, and return one row
-per image keyed by `photo_id`. `ia.measures()` describes every column.
+per image keyed by `photo_id`. `aimg.measures()` describes every column.
 
 | Function | Measures |
 | --- | --- |
@@ -14,9 +14,9 @@ per image keyed by `photo_id`. `ia.measures()` describes every column.
 | `embed()` | CLIP embeddings; `similar()`, `search("text")`, `cluster()` |
 
 ```python
-f = ia.features(photos)
-q = ia.qc(photos)
-study = ia.analysis_table(photos, f, q)       # one row per image, ready for statistics
+f = aimg.features(photos)
+q = aimg.qc(photos)
+study = aimg.analysis_table(photos, f, q)       # one row per image, ready for statistics
 ```
 
 The algorithms are the same as in the R package photoarchive and give the
@@ -25,11 +25,11 @@ same numbers (see [Validation](validation.md)).
 ## Embeddings
 
 ```bash
-pip install "imagearchive[embeddings]"
+pip install "archive-image[embeddings]"
 ```
 
 ```python
-e = ia.embed(photos)                 # CLIP ViT-B-32 by default
+e = aimg.embed(photos)                 # CLIP ViT-B-32 by default
 e.search("a crowded street at night", k=10)
 e.similar(photos.photo_id[0])
 e.cluster(k=8)

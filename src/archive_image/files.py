@@ -22,8 +22,8 @@ def dictionary(table: pd.DataFrame) -> pd.DataFrame:
 
     Examples
     --------
-    >>> import imagearchive as ia
-    >>> d = ia.dictionary(ia.example())
+    >>> import archive_image as aimg
+    >>> d = aimg.dictionary(aimg.example())
     >>> d.columns.tolist()
     ['column', 'group', 'description', 'type', 'filled_pct', 'example']
 
@@ -74,7 +74,7 @@ def export(
     * A table is written to ``path``, and (unless ``with_dictionary`` is
       false) a data dictionary next to it, so the file can be analysed
       without this package.
-    * An :class:`~imagearchive.analysis.Analysis` or a mapping of tables is
+    * An :class:`~archive_image.analysis.Analysis` or a mapping of tables is
       written as one file per table inside the folder ``path``.
 
     The ``source_record`` column, which keeps each original record as JSON,

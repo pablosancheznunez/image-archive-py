@@ -3,7 +3,7 @@ requires = ["hatchling>=1.24"]
 build-backend = "hatchling.build"
 
 [project]
-name = "imagearchive"
+name = "archive-image"
 dynamic = ["version"]
 description = "Images across digital archives: access, harmonisation, rights and analysis of museum, library and archive collections."
 readme = "README.md"
@@ -45,17 +45,17 @@ docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.25"]
 dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.17,<0.18", "mypy>=1.8", "pandas-stubs", "types-requests", "pyarrow>=12"]
 
 [project.scripts]
-imagearchive = "imagearchive.cli:main"
+archive-image = "archive_image.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/pablosancheznunez/imagearchive"
-Documentation = "https://pablosancheznunez.com/imagearchive/"
-Source = "https://github.com/pablosancheznunez/imagearchive"
-Issues = "https://github.com/pablosancheznunez/imagearchive/issues"
-Changelog = "https://github.com/pablosancheznunez/imagearchive/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/pablosancheznunez/archive-image"
+Documentation = "https://pablosancheznunez.com/archive-image/"
+Source = "https://github.com/pablosancheznunez/archive-image"
+Issues = "https://github.com/pablosancheznunez/archive-image/issues"
+Changelog = "https://github.com/pablosancheznunez/archive-image/blob/main/CHANGELOG.md"
 
 [tool.hatch.version]
-path = "src/imagearchive/_version.py"
+path = "src/archive_image/_version.py"
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "tests", "README.md", "LICENSE", "CHANGELOG.md", "CITATION.cff"]
@@ -64,10 +64,10 @@ include = ["src", "tests", "README.md", "LICENSE", "CHANGELOG.md", "CITATION.cff
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 markers = ["network: tests that reach real archives (deselected by default in CI)"]
-filterwarnings = ["error::DeprecationWarning:imagearchive.*"]
+filterwarnings = ["error::DeprecationWarning:archive_image.*"]
 
 [tool.coverage.run]
-source = ["imagearchive"]
+source = ["archive_image"]
 
 
 [tool.coverage.report]

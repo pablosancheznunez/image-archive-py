@@ -1,4 +1,4 @@
-"""Compare imagearchive (Python) with photoarchive (R) on the same images.
+"""Compare archive-image (Python) with photoarchive (R) on the same images.
 
 Run ``Rscript validation/r_reference.R validation/images validation/r_reference``
 first, then ``python validation/cross_language.py``. Writes
@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-import imagearchive as ia
+import archive_image as aimg
 
 HERE = Path(__file__).parent
 REF = HERE / "r_reference"
@@ -74,12 +74,12 @@ def main() -> int:
     warnings.simplefilter("ignore")
     files = [str(p) for p in IMAGES]
     rows: list[dict] = []
-    for name, fn in (("features", ia.features), ("qc", ia.qc), ("vis", ia.vis), ("photo", ia.photo)):
+    for name, fn in (("features", aimg.features), ("qc", aimg.qc), ("vis", aimg.vis), ("photo", aimg.photo)):
         rows += compare(name, fn(files), _read(name))
 
     # Perceptual hashes, bit by bit.
     ref = pd.read_csv(REF / "dhash.csv", dtype=str)
-    from imagearchive.dedup import dhash_all, hash_hex
+    from archive_image.dedup import dhash_all, hash_hex
 
     same_bits = total = identical = 0
     for p in IMAGES:
@@ -112,7 +112,7 @@ def main() -> int:
     pairs_r = {
         tuple(sorted(x)) for x in _read("duplicates")[["photo_id_a", "photo_id_b"]].itertuples(index=False)
     }
-    d = ia.duplicates(files)
+    d = aimg.duplicates(files)
     pairs_py = {tuple(sorted(x)) for x in d[["photo_id_a", "photo_id_b"]].itertuples(index=False)}
     rows.append(
         {
@@ -127,7 +127,7 @@ def main() -> int:
 
     # Normalisation.
     dates = _read("dates")
-    py_dates = ia.parse_dates([None if pd.isna(t) else t for t in dates["text"]])
+    py_dates = aimg.parse_dates([None if pd.isna(t) else t for t in dates["text"]])
     same = (
         (dates["start"].fillna(-1).to_numpy() == py_dates["start"].fillna(-1).to_numpy())
         & (dates["end"].fillna(-1).to_numpy() == py_dates["end"].fillna(-1).to_numpy())
@@ -143,7 +143,7 @@ def main() -> int:
         }
     )
     proc = _read("processes")
-    py_proc = ia.classify_process([None if pd.isna(t) else t for t in proc["text"]])
+    py_proc = aimg.classify_process([None if pd.isna(t) else t for t in proc["text"]])
     rows.append(
         {
             "group": "normalisation",
@@ -157,7 +157,7 @@ def main() -> int:
         }
     )
     rig = _read("rights")
-    py_rig = ia.classify_rights([None if pd.isna(t) else t for t in rig["text"]])
+    py_rig = aimg.classify_rights([None if pd.isna(t) else t for t in rig["text"]])
     rows.append(
         {
             "group": "normalisation",

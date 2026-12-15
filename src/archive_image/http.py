@@ -63,7 +63,7 @@ class _Settings:
     transport: Transport | None = None
 
 
-_settings = _Settings(contact=os.environ.get("IMAGEARCHIVE_CONTACT") or None)
+_settings = _Settings(contact=os.environ.get("ARCHIVE_IMAGE_CONTACT") or None)
 _last_request: dict[str, float] = {}
 _lock = threading.Lock()
 
@@ -71,7 +71,7 @@ _lock = threading.Lock()
 def configure(
     *, contact: str | None = None, cache: str | os.PathLike[str] | None = None, timeout: float | None = None
 ) -> None:
-    """Set how imagearchive identifies itself and where it caches responses.
+    """Set how archive-image identifies itself and where it caches responses.
 
     Parameters
     ----------
@@ -79,7 +79,7 @@ def configure(
         An e-mail address or URL where archives can reach the researcher. It is
         added to the user agent of every request; some archives and the
         responsible harvesting of web pages require it. The environment
-        variable ``IMAGEARCHIVE_CONTACT`` is used when this is not set.
+        variable ``ARCHIVE_IMAGE_CONTACT`` is used when this is not set.
     cache
         Folder for the disk cache of pages and records. By default nothing is
         written to disk unless a function is asked to cache.
@@ -98,14 +98,14 @@ def configure(
 def user_agent(contact: str | None = None) -> str:
     """Return the user agent sent with every request."""
     who = contact if contact is not None else _settings.contact
-    base = f"imagearchive/{__version__} (https://github.com/pablosancheznunez/imagearchive"
+    base = f"archive-image/{__version__} (https://github.com/pablosancheznunez/archive-image"
     return base + (f"; {who})" if who else ")")
 
 
 def cache_dir() -> Path:
     """Return the folder used for cached responses.
 
-    It is the folder given to :func:`configure`, or ``imagearchive-cache`` in
+    It is the folder given to :func:`configure`, or ``archive-image-cache`` in
     the system's temporary directory.
     """
     if _settings.cache is not None:
@@ -113,7 +113,7 @@ def cache_dir() -> Path:
     else:
         import tempfile
 
-        d = Path(tempfile.gettempdir()) / "imagearchive-cache"
+        d = Path(tempfile.gettempdir()) / "archive-image-cache"
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -129,8 +129,8 @@ def use_transport(transport: Transport | Mapping[str, Any]) -> Iterator[None]:
 
     Examples
     --------
-    >>> import imagearchive as ia
-    >>> from imagearchive.http import use_transport, get_json
+    >>> import archive_image as aimg
+    >>> from archive_image.http import use_transport, get_json
     >>> with use_transport({"https://example.org/a.json": {"ok": True}}):
     ...     get_json("https://example.org/a.json")
     {'ok': True}

@@ -22,13 +22,13 @@ def example() -> pd.DataFrame:
 
     Examples
     --------
-    >>> import imagearchive as ia
-    >>> ex = ia.example()
+    >>> import archive_image as aimg
+    >>> ex = aimg.example()
     >>> len(ex), ex.source.nunique()
     (20, 3)
 
     """
-    folder = resources.files("imagearchive.data").joinpath("example")
+    folder = resources.files("archive_image.data").joinpath("example")
     with folder.joinpath("photos.csv").open("r", encoding="utf-8") as fh:
         df = pd.read_csv(fh, dtype=str, keep_default_na=False, na_values=[""])
     df["image_local"] = [str(folder.joinpath(f)) for f in df["image_local"]]
@@ -36,12 +36,12 @@ def example() -> pd.DataFrame:
 
 
 def sources() -> pd.DataFrame:
-    """Return the archives imagearchive can read, how, and on what terms.
+    """Return the archives archive-image can read, how, and on what terms.
 
     Columns: ``id``, ``name``, ``modes`` (``api``, ``iiif``, ``oai`` or
     ``local``), ``key`` and ``key_variable`` (API keys), ``images``,
     ``metadata_rights``, ``image_rights``, ``status``, ``verified`` (date of
     the last check) and ``notes``.
     """
-    with resources.files("imagearchive.data").joinpath("sources.csv").open("r", encoding="utf-8") as fh:
+    with resources.files("archive_image.data").joinpath("sources.csv").open("r", encoding="utf-8") as fh:
         return pd.read_csv(fh, dtype=str, keep_default_na=False, na_values=[""])

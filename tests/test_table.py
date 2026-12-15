@@ -3,12 +3,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-import imagearchive as ia
-from imagearchive.table import COLUMNS, NUMERIC_COLUMNS, empty_table
+import archive_image as aimg
+from archive_image.table import COLUMNS, NUMERIC_COLUMNS, empty_table
 
 
 def test_schema_describes_every_column_once():
-    s = ia.schema()
+    s = aimg.schema()
     assert list(s["column"]) == list(COLUMNS)
     assert s["column"].is_unique
     assert set(s["group"]) >= {"identity", "rights", "provenance", "image"}
@@ -19,11 +19,11 @@ def test_schema_matches_photoarchive():
     # Written by pa_schema() in the R package photoarchive: same columns, same order.
     r = pd.read_csv(Path(__file__).parent / "parity" / "r" / "schema.csv")
     assert r["column"].tolist() == list(COLUMNS)
-    assert r["group"].tolist() == ia.schema()["group"].tolist()
+    assert r["group"].tolist() == aimg.schema()["group"].tolist()
 
 
 def test_measures_are_described():
-    m = ia.measures()
+    m = aimg.measures()
     assert {"brightness", "qc_focus", "harmony", "tone_key", "dof_class"} <= set(m["column"])
     assert m["column"].is_unique
 
@@ -36,7 +36,7 @@ def test_empty_table_has_types():
 
 
 def test_new_table_fills_converts_and_normalises():
-    t = ia.new_table(
+    t = aimg.new_table(
         [
             {
                 "source": "x",
@@ -76,13 +76,13 @@ def test_new_table_fills_converts_and_normalises():
 
 
 def test_new_table_without_normalising_and_empty():
-    assert len(ia.new_table([])) == 0
-    t = ia.new_table([{"source": "s", "source_id": "1"}], normalise=False)
+    assert len(aimg.new_table([])) == 0
+    t = aimg.new_table([{"source": "s", "source_id": "1"}], normalise=False)
     assert t.loc[0, "photo_id"] is None
 
 
 def test_values_from_the_source_are_kept():
-    t = ia.new_table(
+    t = aimg.new_table(
         [
             {
                 "source": "s",
@@ -103,7 +103,7 @@ def test_values_from_the_source_are_kept():
 
 
 def test_booleans_and_numbers_become_text():
-    t = ia.new_table([{"source": "s", "source_id": np.int64(3), "tdm_reservation": False, "iso": 200.5}])
+    t = aimg.new_table([{"source": "s", "source_id": np.int64(3), "tdm_reservation": False, "iso": 200.5}])
     assert t.loc[0, "source_id"] == "3"
     assert t.loc[0, "tdm_reservation"] == "FALSE"
     assert t.loc[0, "iso"] == "200.5"
@@ -111,13 +111,13 @@ def test_booleans_and_numbers_become_text():
 
 def test_combine_removes_repeats_and_keeps_extra_columns(example):
     extra = example.head(2).assign(note="x")
-    out = ia.combine(example, extra, "not a table")
+    out = aimg.combine(example, extra, "not a table")
     assert len(out) == len(example)
     assert "note" in out.columns
-    assert len(ia.combine()) == 0
+    assert len(aimg.combine()) == 0
 
 
 def test_conform_reads_partial_tables():
-    out = ia.conform(pd.DataFrame({"title": ["a"], "date_start": ["1900"], "mine": [1]}))
+    out = aimg.conform(pd.DataFrame({"title": ["a"], "date_start": ["1900"], "mine": [1]}))
     assert out.columns[: len(COLUMNS)].tolist() == list(COLUMNS)
     assert out.loc[0, "date_start"] == 1900.0 and out.columns[-1] == "mine"

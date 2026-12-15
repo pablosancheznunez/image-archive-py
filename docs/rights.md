@@ -2,7 +2,7 @@
 
 Studying images at scale raises questions of copyright, of the terms of each
 archive, and of what computational measures can and cannot say.
-`imagearchive` makes these questions explicit instead of hiding them.
+`archive-image` makes these questions explicit instead of hiding them.
 
 ## Reuse categories
 
@@ -24,7 +24,7 @@ Analyses read images in memory and keep nothing. Even so, images that are not
 you give a legal basis:
 
 ```python
-feats = ia.features(table, legal_basis="Text and data mining for research (EU Directive 2019/790, art. 3)")
+feats = aimg.features(table, legal_basis="Text and data mining for research (EU Directive 2019/790, art. 3)")
 ```
 
 `download()` saves only reusable images. With `research_cache=True` and a
@@ -49,7 +49,7 @@ open access policies, not legal advice.
 Before collecting from a website, check what it allows:
 
 ```python
-ia.site_policy("https://www.example.org/collection/123")
+aimg.site_policy("https://www.example.org/collection/123")
 ```
 
 reads robots.txt (RFC 9309) and text and data mining reservations

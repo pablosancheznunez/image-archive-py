@@ -95,8 +95,8 @@ def duplicates(x: ImagesLike, *, threshold: int = 8, legal_basis: str | None = N
 
     Examples
     --------
-    >>> import imagearchive as ia
-    >>> ia.duplicates(ia.example()).columns.tolist()
+    >>> import archive_image as aimg
+    >>> aimg.duplicates(aimg.example()).columns.tolist()
     ['photo_id_a', 'photo_id_b', 'distance', 'transform']
 
     """

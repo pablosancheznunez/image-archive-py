@@ -1,7 +1,7 @@
 # Command line
 
 ```text
-imagearchive [--contact EMAIL] <command> ...
+archive-image [--contact EMAIL] <command> ...
 
 search SOURCE [QUERY]    met, aic, cma, europeana, smithsonian, commons
 iiif URL                 a IIIF manifest or collection (--follow, --annotations)
@@ -16,6 +16,6 @@ Every command that produces a table writes CSV to standard output, or to
 `-o FILE` (CSV, TSV, JSON or Parquet by extension).
 
 ```bash
-imagearchive --contact you@example.org search aic street --max 100 -o street.csv
-imagearchive features street.csv -o street_features.csv
+archive-image --contact you@example.org search aic street --max 100 -o street.csv
+archive-image features street.csv -o street_features.csv
 ```

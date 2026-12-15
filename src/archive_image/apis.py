@@ -91,8 +91,8 @@ def search(
 
     Examples
     --------
-    >>> import imagearchive as ia
-    >>> streets = ia.search("aic", "street", max_results=20)  # doctest: +SKIP
+    >>> import archive_image as aimg
+    >>> streets = aimg.search("aic", "street", max_results=20)  # doctest: +SKIP
 
     """
     if source not in SOURCES:

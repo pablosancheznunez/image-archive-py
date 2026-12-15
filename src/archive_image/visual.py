@@ -230,8 +230,8 @@ def features(
 
     Examples
     --------
-    >>> import imagearchive as ia
-    >>> f = ia.features(ia.example())
+    >>> import archive_image as aimg
+    >>> f = aimg.features(aimg.example())
     >>> sorted(f.colour_mode.unique())
     ['bw', 'colour', 'toned']
 
@@ -336,8 +336,8 @@ def qc_metadata(table: pd.DataFrame) -> pd.DataFrame:
 
     Examples
     --------
-    >>> import imagearchive as ia
-    >>> int(ia.qc_metadata(ia.example()).dc_filled.max()) <= 15
+    >>> import archive_image as aimg
+    >>> int(aimg.qc_metadata(aimg.example()).dc_filled.max()) <= 15
     True
 
     """

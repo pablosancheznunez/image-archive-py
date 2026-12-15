@@ -1,4 +1,4 @@
-"""imagearchive: images across digital archives.
+"""archive-image: images across digital archives.
 
 Access, harmonisation, rights and analysis of the images of museums,
 libraries and archives. Records from IIIF, OAI-PMH, museum APIs and local
@@ -7,10 +7,10 @@ folders are brought into one schema, shared with the R package
 
 Examples
 --------
->>> import imagearchive as ia
->>> ex = ia.example()
+>>> import archive_image as aimg
+>>> ex = aimg.example()
 >>> ex[["title", "process", "reuse"]].head(3)  # doctest: +SKIP
->>> feats = ia.features(ex)  # doctest: +SKIP
+>>> feats = aimg.features(ex)  # doctest: +SKIP
 
 """
 

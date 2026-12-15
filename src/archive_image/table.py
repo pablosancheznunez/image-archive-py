@@ -265,8 +265,8 @@ def schema() -> pd.DataFrame:
 
     Examples
     --------
-    >>> import imagearchive as ia
-    >>> s = ia.schema()
+    >>> import archive_image as aimg
+    >>> s = aimg.schema()
     >>> s.loc[s.column == "reuse", "description"].item()
     'open, attribution, non_commercial, restricted or unknown'
 
@@ -312,7 +312,7 @@ def new_table(rows: Iterable[Mapping[str, Any]], *, normalise: bool = True) -> p
     rows
         Records, each a mapping from column names to values.
     normalise
-        Apply :func:`imagearchive.normalise.normalise_table`.
+        Apply :func:`archive_image.normalise.normalise_table`.
 
     Returns
     -------
@@ -375,13 +375,13 @@ def combine(*tables: pd.DataFrame) -> pd.DataFrame:
 
     Repeats of the same record (same ``photo_id``) are removed, keeping the
     first one. To find the same image published by different archives, use
-    :func:`imagearchive.duplicates`.
+    :func:`archive_image.duplicates`.
 
     Examples
     --------
-    >>> import imagearchive as ia
-    >>> ex = ia.example()
-    >>> len(ia.combine(ex, ex)) == len(ex)
+    >>> import archive_image as aimg
+    >>> ex = aimg.example()
+    >>> len(aimg.combine(ex, ex)) == len(ex)
     True
 
     """

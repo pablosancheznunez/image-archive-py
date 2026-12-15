@@ -1,4 +1,4 @@
-"""Command line interface: ``imagearchive <command> ...``.
+"""Command line interface: ``archive-image <command> ...``.
 
 Every command that reads records writes an image table (CSV by default, or
 TSV, JSON or Parquet by the extension of ``--out``); analysis commands read
@@ -35,11 +35,11 @@ def _read(path: str) -> pd.DataFrame:
 def build_parser() -> argparse.ArgumentParser:
     """Build the argument parser."""
     p = argparse.ArgumentParser(
-        prog="imagearchive",
+        prog="archive-image",
         description="Images across digital archives: access, harmonisation, rights and analysis.",
     )
-    p.add_argument("--version", action="version", version=f"imagearchive {__version__}")
-    p.add_argument("--contact", help="e-mail or URL added to the user agent (or set IMAGEARCHIVE_CONTACT)")
+    p.add_argument("--version", action="version", version=f"archive-image {__version__}")
+    p.add_argument("--contact", help="e-mail or URL added to the user agent (or set ARCHIVE_IMAGE_CONTACT)")
     sub = p.add_subparsers(dest="command", required=True)
 
     s = sub.add_parser("search", help="search a museum or aggregator API")
@@ -100,11 +100,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.contact:
         http.configure(contact=args.contact)
-    import imagearchive as ia
+    import archive_image as aimg
 
     try:
         if args.command == "search":
-            df = ia.search(
+            df = aimg.search(
                 args.source,
                 args.query,
                 max_results=args.max_results,
@@ -115,40 +115,40 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             _write(df, args.out)
         elif args.command == "iiif":
-            df = ia.read_iiif(
+            df = aimg.read_iiif(
                 args.url, follow=args.follow, annotations=args.annotations, max_manifests=args.max_manifests
             )
             _write(df, args.out)
         elif args.command == "oai":
-            df = ia.harvest(
+            df = aimg.harvest(
                 args.endpoint,
                 set=args.set_,
                 from_=args.from_,
                 until=args.until,
-                types=None if args.all_types else ia.oai.DEFAULT_TYPES,
+                types=None if args.all_types else aimg.oai.DEFAULT_TYPES,
                 max_records=args.max_records,
             )
             _write(df, args.out)
         elif args.command == "folder":
-            _write(ia.read_folder(args.folder, metadata=args.metadata), args.out)
+            _write(aimg.read_folder(args.folder, metadata=args.metadata), args.out)
         elif args.command in ("features", "qc", "vis", "photo", "duplicates"):
             fn = {
-                "features": ia.features,
-                "qc": ia.qc,
-                "vis": ia.vis,
-                "photo": ia.photo,
-                "duplicates": ia.duplicates,
+                "features": aimg.features,
+                "qc": aimg.qc,
+                "vis": aimg.vis,
+                "photo": aimg.photo,
+                "duplicates": aimg.duplicates,
             }[args.command]
             _write(fn(_read(args.table), legal_basis=args.legal_basis), args.out)
         elif args.command == "policy":
-            for k, v in ia.site_policy(args.url).to_dict().items():
+            for k, v in aimg.site_policy(args.url).to_dict().items():
                 print(f"{k}: {v}")
         elif args.command == "sources":
-            print(ia.sources()[["id", "name", "modes", "key", "status"]].to_string(index=False))
+            print(aimg.sources()[["id", "name", "modes", "key", "status"]].to_string(index=False))
         elif args.command == "schema":
-            print(ia.schema().to_string(index=False))
+            print(aimg.schema().to_string(index=False))
     except (http.ArchiveError, ValueError, FileNotFoundError) as e:
-        print(f"imagearchive: error: {e}", file=sys.stderr)
+        print(f"archive-image: error: {e}", file=sys.stderr)
         return 1
     return 0
 

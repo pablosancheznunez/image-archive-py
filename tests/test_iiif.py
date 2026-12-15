@@ -3,8 +3,8 @@ import json
 import pytest
 from conftest import load_json
 
-import imagearchive as ia
-from imagearchive.iiif import iiif_value
+import archive_image as aimg
+from archive_image.iiif import iiif_value
 
 
 def test_iiif_values_in_every_shape():
@@ -23,13 +23,15 @@ def test_iiif_values_in_every_shape():
 
 
 def test_image_url():
-    assert ia.iiif_image_url("https://x.org/iiif/a/") == "https://x.org/iiif/a/full/!1024,1024/0/default.jpg"
-    assert ia.iiif_image_url(None) is None
-    assert ia.iiif_image_url("s", "square", "max", "!90", "gray", "png") == "s/square/max/!90/gray.png"
+    assert (
+        aimg.iiif_image_url("https://x.org/iiif/a/") == "https://x.org/iiif/a/full/!1024,1024/0/default.jpg"
+    )
+    assert aimg.iiif_image_url(None) is None
+    assert aimg.iiif_image_url("s", "square", "max", "!90", "gray", "png") == "s/square/max/!90/gray.png"
 
 
 def test_manifest_v3():
-    t = ia.parse_manifest(load_json("iiif_v3_manifest.json"), url="https://example.org/m.json")
+    t = aimg.parse_manifest(load_json("iiif_v3_manifest.json"), url="https://example.org/m.json")
     r = t.iloc[0]
     assert r["title"] == "Street market at dawn (synthetic)"
     assert r["photographer"] == "Ana Example" and r["date_text"] == "ca. 1936"
@@ -42,7 +44,7 @@ def test_manifest_v3():
 
 
 def test_manifest_v2_two_canvases():
-    t = ia.parse_manifest(load_json("iiif_v2_manifest.json"))
+    t = aimg.parse_manifest(load_json("iiif_v2_manifest.json"))
     assert len(t) == 2
     assert t["title"].tolist() == ["Travel album (synthetic) - f. 1", "Travel album (synthetic) - f. 2"]
     assert (t["process"] == "albumen").all()
@@ -54,8 +56,8 @@ def test_read_iiif_with_annotations():
     ann = load_json("iiif_v3_annotations.json")
     refs = [a.get("id") for c in v3["items"] for a in c.get("annotations", [])]
     responses = {"https://example.org/manifest.json": v3, **{r: ann for r in refs}}
-    with ia.http.use_transport(responses):
-        t = ia.read_iiif("https://example.org/manifest.json", annotations=True)
+    with aimg.http.use_transport(responses):
+        t = aimg.read_iiif("https://example.org/manifest.json", annotations=True)
     assert len(t) == 1
     if refs:
         assert t.loc[0, "transcription"]
@@ -63,28 +65,28 @@ def test_read_iiif_with_annotations():
 
 def test_collection_listing_and_follow():
     coll = load_json("iiif_collection.json")
-    with ia.http.use_transport({"https://example.org/coll.json": coll}):
-        listing = ia.read_iiif("https://example.org/coll.json")
+    with aimg.http.use_transport({"https://example.org/coll.json": coll}):
+        listing = aimg.read_iiif("https://example.org/coll.json")
     assert {"manifest", "label", "type"} <= set(listing.columns) and len(listing) >= 1
     manifests = listing.loc[listing["type"] == "Manifest", "manifest"].tolist()
     responses = {"https://example.org/coll.json": coll}
     if manifests:
         responses[manifests[0]] = load_json("iiif_v3_manifest.json")
-    with ia.http.use_transport(responses):
-        t = ia.read_iiif("https://example.org/coll.json", follow=True)
+    with aimg.http.use_transport(responses):
+        t = aimg.read_iiif("https://example.org/coll.json", follow=True)
     assert len(t) == (1 if manifests else 0)
 
 
 def test_annotations_v2_and_v3():
-    a2 = ia.read_annotations(load_json("iiif_v2_annotations.json"))
-    a3 = ia.read_annotations(load_json("iiif_v3_annotations.json"))
+    a2 = aimg.read_annotations(load_json("iiif_v2_annotations.json"))
+    a3 = aimg.read_annotations(load_json("iiif_v3_annotations.json"))
     assert a2.loc[0, "canvas"].endswith("/canvas/p1") and a2.loc[0, "w"] == 400
     assert len(a3) == 2 and set(a3["motivation"]) == {"supplementing", "commenting"}
     assert a3["text"].notna().all()
 
 
 def test_annotation_without_region():
-    a = ia.read_annotations(
+    a = aimg.read_annotations(
         {
             "items": [
                 {
@@ -99,7 +101,7 @@ def test_annotation_without_region():
 
 
 def test_build_manifest_roundtrip(tmp_path, example):
-    out = ia.build_manifest(
+    out = aimg.build_manifest(
         example.head(3),
         tmp_path / "sel.json",
         id="https://example.org/sel",
@@ -112,11 +114,11 @@ def test_build_manifest_roundtrip(tmp_path, example):
     assert canvas["width"] > 0 and canvas["rights"].startswith("https://creativecommons.org")
     body = canvas["items"][0]["items"][0]["body"]
     assert "service" in body
-    back = ia.parse_manifest(m)
+    back = aimg.parse_manifest(m)
     assert len(back) == 3 and back["iiif_service"].notna().all()
 
 
 def test_build_manifest_needs_images(tmp_path, example):
     empty = example.head(1).assign(iiif_service=None, image_url=None)
     with pytest.raises(ValueError, match="No image"):
-        ia.build_manifest(empty, tmp_path / "x.json", id="https://x", label="x")
+        aimg.build_manifest(empty, tmp_path / "x.json", id="https://x", label="x")

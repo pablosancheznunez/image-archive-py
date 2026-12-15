@@ -3,8 +3,8 @@ import math
 import pandas as pd
 import pytest
 
-import imagearchive as ia
-from imagearchive.normalise import parse_cm, parse_date
+import archive_image as aimg
+from archive_image.normalise import parse_cm, parse_date
 
 
 @pytest.mark.parametrize(
@@ -44,7 +44,7 @@ def test_parse_dates_missing(text):
 
 
 def test_parse_dates_table():
-    t = ia.parse_dates(["1936", None])
+    t = aimg.parse_dates(["1936", None])
     assert t.columns.tolist() == ["text", "start", "end", "precision"]
     assert t.loc[0, "start"] == 1936 and math.isnan(t.loc[1, "start"])
     assert pd.isna(t.loc[1, "text"])
@@ -67,17 +67,17 @@ def test_parse_dates_table():
     ],
 )
 def test_classify_process(medium, process, colour):
-    r = ia.classify_process([medium]).iloc[0]
+    r = aimg.classify_process([medium]).iloc[0]
     assert r["process"] == process and r["colour"] == colour
 
 
 def test_process_without_aat_identifier():
-    r = ia.classify_process(["chromogenic print"]).iloc[0]
+    r = aimg.classify_process(["chromogenic print"]).iloc[0]
     assert r["aat"] is None
 
 
 def test_processes_vocabulary():
-    p = ia.processes()
+    p = aimg.processes()
     assert {"id", "en", "es", "aat", "colour", "patterns"} <= set(p.columns)
     assert "_rx" not in p.columns
     assert p["id"].is_unique
@@ -107,12 +107,12 @@ def test_processes_vocabulary():
     ],
 )
 def test_classify_rights(statement, label, reuse):
-    r = ia.classify_rights([statement]).iloc[0]
+    r = aimg.classify_rights([statement]).iloc[0]
     assert r["label"] == label and r["reuse"] == reuse
 
 
 def test_rights_vocabulary():
-    v = ia.normalise.rights_vocabulary()
+    v = aimg.normalise.rights_vocabulary()
     assert {"pattern", "rights_label", "reuse"} == set(v.columns)
 
 

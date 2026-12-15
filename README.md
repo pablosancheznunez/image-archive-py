@@ -1,13 +1,13 @@
-# imagearchive
+# archive-image
 
-[![CI](https://github.com/pablosancheznunez/imagearchive/actions/workflows/ci.yml/badge.svg)](https://github.com/pablosancheznunez/imagearchive/actions/workflows/ci.yml)
-[![Docs](https://github.com/pablosancheznunez/imagearchive/actions/workflows/docs.yml/badge.svg)](https://pablosancheznunez.com/imagearchive/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/pablosancheznunez/imagearchive/blob/main/LICENSE)
-[![Python](https://img.shields.io/badge/python-3.10%E2%80%933.14-blue)](https://github.com/pablosancheznunez/imagearchive/blob/main/pyproject.toml)
+[![CI](https://github.com/pablosancheznunez/archive-image/actions/workflows/ci.yml/badge.svg)](https://github.com/pablosancheznunez/archive-image/actions/workflows/ci.yml)
+[![Docs](https://github.com/pablosancheznunez/archive-image/actions/workflows/docs.yml/badge.svg)](https://pablosancheznunez.com/archive-image/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/pablosancheznunez/archive-image/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%E2%80%933.14-blue)](https://github.com/pablosancheznunez/archive-image/blob/main/pyproject.toml)
 
 **Images across digital archives: access, harmonisation, rights and analysis.**
 
-`imagearchive` brings images from museums, libraries and archives into one
+`archive-image` brings images from museums, libraries and archives into one
 table, makes their rights explicit and measures what they look like, so that
 collections can be studied at scale: how photographic processes changed over
 time, who is represented and who is missing, how open each archive is, or how
@@ -32,9 +32,9 @@ on the same images (see [Validation](#validation)).
 ## Installation
 
 ```bash
-pip install git+https://github.com/pablosancheznunez/imagearchive
+pip install git+https://github.com/pablosancheznunez/archive-image
 # optional extras
-pip install "imagearchive[parquet,embeddings] @ git+https://github.com/pablosancheznunez/imagearchive"
+pip install "archive-image[parquet,embeddings] @ git+https://github.com/pablosancheznunez/archive-image"
 ```
 
 Python 3.10 or later. The core needs only numpy, pandas, Pillow and requests.
@@ -42,37 +42,37 @@ Python 3.10 or later. The core needs only numpy, pandas, Pillow and requests.
 ## Example
 
 ```python
-import imagearchive as ia
+import archive_image as aimg
 
-ia.configure(contact="you@example.org")   # identifies your requests to archives
+aimg.configure(contact="you@example.org")   # identifies your requests to archives
 
 # Twenty public-domain photographs (1839-1950) shipped with the package
-photos = ia.example()
+photos = aimg.example()
 photos[["title", "photographer", "date_start", "process", "reuse"]].head()
 
 # What the collection holds, and how its images look
-ia.composition(photos).processes
-feats = ia.features(photos)               # analysed in memory, nothing downloaded
-ia.compare_features(photos, feats, by="process", variables=["brightness", "contrast"])
+aimg.composition(photos).processes
+feats = aimg.features(photos)               # analysed in memory, nothing downloaded
+aimg.compare_features(photos, feats, by="process", variables=["brightness", "contrast"])
 
 # The same image in several archives, even mirrored or rotated
-ia.duplicates(photos)
+aimg.duplicates(photos)
 
 # From real archives
-aic = ia.search("aic", "street", max_results=50)
-album = ia.read_iiif("https://iiif.example.org/album/manifest.json")
-oai = ia.harvest("https://repository.example.org/oai", set="photographs")
-table = ia.combine(aic, album, oai)
+aic = aimg.search("aic", "street", max_results=50)
+album = aimg.read_iiif("https://iiif.example.org/album/manifest.json")
+oai = aimg.harvest("https://repository.example.org/oai", set="photographs")
+table = aimg.combine(aic, album, oai)
 
-ia.export(ia.analysis_table(table, ia.features(table), ia.qc(table)), "study.csv")
+aimg.export(aimg.analysis_table(table, aimg.features(table), aimg.qc(table)), "study.csv")
 ```
 
 The same from the command line:
 
 ```bash
-imagearchive search aic street --max 50 -o street.csv
-imagearchive features street.csv -o street_features.csv
-imagearchive policy https://www.example.org/collection
+archive-image search aic street --max 50 -o street.csv
+archive-image features street.csv -o street_features.csv
+archive-image policy https://www.example.org/collection
 ```
 
 ## Responsible by design
@@ -94,9 +94,9 @@ imagearchive policy https://www.example.org/collection
 
 ## Validation
 
-`imagearchive` re-implements the image measures of the R package
+`archive-image` re-implements the image measures of the R package
 photoarchive, so that studies can move between languages. The folder
-[`validation/`](https://github.com/pablosancheznunez/imagearchive/tree/main/validation) runs both packages on the same 24 images (20
+[`validation/`](https://github.com/pablosancheznunez/archive-image/tree/main/validation) runs both packages on the same 24 images (20
 photographs and four altered copies):
 
 * Dates, processes and rights: identical results.
@@ -112,18 +112,18 @@ The parity tests in `tests/test_parity.py` keep the two packages in step.
 
 ## Citation
 
-If you use `imagearchive`, please cite it (see [`CITATION.cff`](https://github.com/pablosancheznunez/imagearchive/blob/main/CITATION.cff)):
+If you use `archive-image`, please cite it (see [`CITATION.cff`](https://github.com/pablosancheznunez/archive-image/blob/main/CITATION.cff)):
 
-> Sánchez-Núñez, P. (2026). *imagearchive: Images across digital archives:
+> Sánchez-Núñez, P. (2026). *archive-image: Images across digital archives:
 > access, harmonisation, rights and analysis* (Version 0.1.0) [Computer
-> software]. https://github.com/pablosancheznunez/imagearchive
+> software]. https://github.com/pablosancheznunez/archive-image
 
 ## Contributing
 
 Issues and pull requests are welcome, in particular connectors to new
 archives. Please run `pytest`, `ruff check .` and `mypy src` before opening a
 pull request. Tests never reach the network: archives are simulated with
-`imagearchive.http.use_transport()`.
+`archive_image.http.use_transport()`.
 
 ## License
 

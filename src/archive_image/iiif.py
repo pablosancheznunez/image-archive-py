@@ -178,8 +178,8 @@ def iiif_image_url(
 
     Examples
     --------
-    >>> import imagearchive as ia
-    >>> ia.iiif_image_url("https://example.org/iiif/abc", region="pct:25,25,50,50", size="!800,800")
+    >>> import archive_image as aimg
+    >>> aimg.iiif_image_url("https://example.org/iiif/abc", region="pct:25,25,50,50", size="!800,800")
     'https://example.org/iiif/abc/pct:25,25,50,50/!800,800/0/default.jpg'
 
     """

@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import imagearchive as ia
-from imagearchive.cli import main
+import archive_image as aimg
+from archive_image.cli import main
 
 
 def colour_encoder(batch):
@@ -19,7 +19,7 @@ def text_encoder(texts):
 
 
 def test_embeddings_similar_search_cluster(example):
-    e = ia.embed(
+    e = aimg.embed(
         example, encoder=colour_encoder, text_encoder=text_encoder, model_name="colour", batch_size=7
     )
     assert len(e) == 20 and e.vectors.shape == (20, 6)
@@ -40,7 +40,7 @@ def test_embeddings_similar_search_cluster(example):
 
 
 def test_embeddings_without_text_encoder(example_files):
-    e = ia.embed(example_files[:2], encoder=colour_encoder)
+    e = aimg.embed(example_files[:2], encoder=colour_encoder)
     assert e.model == "custom"
     with pytest.raises(ValueError, match="text encoder"):
         e.search("x")
@@ -72,7 +72,7 @@ def test_cli_network_commands_and_errors(capsys, monkeypatch):
         "https://repo.example.org/oai?verb=ListRecords&metadataPrefix=oai_dc": load_text("oai_page2.xml"),
         "https://x.org/robots.txt": "User-agent: *\nDisallow: /",
     }
-    with ia.http.use_transport(responses):
+    with aimg.http.use_transport(responses):
         assert main(["--contact", "me@example.org", "search", "aic", "york", "--max", "1"]) == 0
         assert "Fox Talbot" in capsys.readouterr().out
         assert main(["iiif", "https://example.org/manifest.json"]) == 0
@@ -83,4 +83,4 @@ def test_cli_network_commands_and_errors(capsys, monkeypatch):
         monkeypatch.delenv("EUROPEANA_API_KEY", raising=False)
         assert main(["search", "europeana", "x"]) == 1
         assert "API key" in capsys.readouterr().err
-    ia.http.configure(contact="")
+    aimg.http.configure(contact="")
