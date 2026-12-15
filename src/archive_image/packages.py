@@ -275,7 +275,7 @@ def package(
                 copied += 1
             else:
                 local.append(None)
-        out = out.assign(image_local=local)
+        out = out.assign(image_local=pd.Series(local, index=out.index, dtype=object))
     write(out, root / "data" / f"photos{ext}", "One row per photograph, in the schema of archive-image")
     dic = dictionary(out)
     write(dic, root / "data" / "dictionary.csv", "Meaning, type and completeness of each column of photos")
