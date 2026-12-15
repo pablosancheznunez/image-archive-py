@@ -351,6 +351,13 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         ("code", 'aimg.timeline(nga, by="process")'),
         (
             "md",
+            "Read `first` and `last` with care: a few artists still make daguerreotypes and ambrotypes today, "
+            "so the median says more about when a process flourished. Records are the museum's own; it "
+            "classifies a handful of other objects (a painting, a watercolour) as photographs, which "
+            "`classify_process()` leaves without a process.",
+        ),
+        (
+            "md",
             "## 3. Who are the photographers?\n\nThe museum links many photographers to Wikidata; "
             "`representation()` shows what is known and how much is missing.",
         ),
@@ -361,7 +368,8 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         (
             "md",
             "## 4. Tone and colour of the open images\n\nA sample of open images, at most 20 per decade, is "
-            "measured. Groups are small, so the intervals are bootstrapped.",
+            "measured. Groups are small, so the intervals are bootstrapped; groups under five photographs are "
+            "flagged in `few` and should not be compared.",
         ),
         (
             "code",

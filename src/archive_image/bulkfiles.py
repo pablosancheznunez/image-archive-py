@@ -28,7 +28,7 @@ import pandas as pd
 from . import http
 from ._util import num1, plain_text, str1, strs, to_json, utc_now, wikidata_id
 from ._version import __version__
-from .normalise import parse_cm
+from .normalise import parse_cm, parse_date
 from .table import conform, new_table
 
 __all__ = ["BULK_FILES", "NGA_FILES", "bulk", "normalise_cma_row", "normalise_met_row", "normalise_moma_row"]
@@ -137,9 +137,18 @@ def _retrieved(files: list[Path]) -> str:
     return datetime.fromtimestamp(stamp, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+# Raise when the way bulk files are read changes, so that cached tables are read again.
+READER_REVISION = 2
+
+
 def _table_cache(source: str, files: list[Path]) -> Path:
     key = json.dumps(
-        [__version__, source, [(f.name, f.stat().st_size, f.stat().st_mtime_ns) for f in files]]
+        [
+            __version__,
+            READER_REVISION,
+            source,
+            [(f.name, f.stat().st_size, f.stat().st_mtime_ns) for f in files],
+        ]
     ).encode()
     return _cache_dir() / "tables" / f"{source}-{hashlib.sha1(key).hexdigest()[:16]}"
 
@@ -420,6 +429,13 @@ def normalise_cma_row(d: Mapping[str, Any], prov: Mapping[str, Any] | None = Non
     }
 
 
+def _nga_dates(o: dict[str, Any]) -> dict[str, Any]:
+    d = parse_date(o.get("displaydate"))
+    if d.start is not None:
+        return {"date_start": d.start, "date_end": d.end}
+    return {"date_start": num1(o.get("beginyear")), "date_end": num1(o.get("endyear"))}
+
+
 def _bulk_nga(root: Path, max_results: int | None) -> pd.DataFrame:
     """Read the photographs of the National Gallery of Art, joining its four open data files."""
 
@@ -525,8 +541,9 @@ def _bulk_nga(root: Path, max_results: int | None) -> pd.DataFrame:
                 "photographer_wikidata": wikidata_id(mk.get("wikidataid")),
                 "role": str1(mk.get("role")),
                 "date_text": str1(o.get("displaydate")),
-                "date_start": num1(o.get("beginyear")),
-                "date_end": num1(o.get("endyear")),
+                # The NGA's beginyear and endyear are often a wide bracket (1819-1869 for a print
+                # dated 1855): the date it displays is parsed first, the bracket kept as a fallback.
+                **_nga_dates(o),
                 "medium": str1(o.get("medium")),
                 "classification": str1(o.get("classification")),
                 "format": str1(o.get("subclassification")),

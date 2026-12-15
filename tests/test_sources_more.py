@@ -500,3 +500,37 @@ def test_wpp_story_without_newsletter_invitation():
     story = "He trains every day. Are you a photographer and/or passionate about press freedom? Sign up."
     assert _wpp_clean(story) == "He trains every day."
     assert _wpp_clean("Are you a photographer? Sign up.") is None and _wpp_clean(None) is None
+
+
+def test_nga_dates_prefer_the_displayed_date():
+    from archive_image.bulkfiles import _nga_dates
+
+    # The NGA gives 1819-1869 as begin and end years of a print it dates 1855.
+    assert _nga_dates({"displaydate": "1855", "beginyear": 1819, "endyear": 1869}) == {
+        "date_start": 1855,
+        "date_end": 1855,
+    }
+    assert _nga_dates({"displaydate": "undated", "beginyear": 1900, "endyear": 1910}) == {
+        "date_start": 1900,
+        "date_end": 1910,
+    }
+
+
+def test_process_comes_from_the_medium_before_the_title():
+    t = aimg.new_table(
+        [
+            {
+                "source": "x",
+                "source_id": "1",
+                "title": "La Soupe de Daguerre",
+                "medium": "12 chromogenic prints",
+            },
+            {
+                "source": "x",
+                "source_id": "2",
+                "title": "A daguerreotype portrait",
+                "medium": "unknown support",
+            },
+        ]
+    )
+    assert t["process"].tolist() == ["chromogenic", "daguerreotype"]

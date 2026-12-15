@@ -340,17 +340,21 @@ def normalise_table(df: pd.DataFrame) -> pd.DataFrame:
 
     need = df["process"].isna().to_numpy()
     if need.any():
-        text = [
-            _join_present([m, c, f, t])
-            for m, c, f, t in zip(
-                df["medium"][need],
-                df["classification"][need],
-                df["format"][need],
-                df["title"][need],
-                strict=True,
-            )
-        ]
-        p = classify_process(text)
+        # The medium first: a title such as "La Soupe de Daguerre" must not override "chromogenic prints".
+        p = classify_process(df["medium"][need].tolist())
+        rest = p["process"].isna().to_numpy()
+        if rest.any():
+            text = [
+                _join_present([m, c, f, t])
+                for m, c, f, t in zip(
+                    df["medium"][need][rest],
+                    df["classification"][need][rest],
+                    df["format"][need][rest],
+                    df["title"][need][rest],
+                    strict=True,
+                )
+            ]
+            p.loc[rest] = classify_process(text).to_numpy()
         idx = df.index[need]
         df.loc[idx, "process"] = p["process"].to_numpy()
         aat_missing = df.loc[idx, "process_aat"].isna().to_numpy()

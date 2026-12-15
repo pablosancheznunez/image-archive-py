@@ -73,6 +73,11 @@ First version.
   on when Wikidata is busy or a request fails.
 - A weekly live check of every source, and a release workflow for PyPI and
   Zenodo.
+- The process is read from the medium before the title, so "La Soupe de
+  Daguerre" (chromogenic prints) is no longer a daguerreotype.
+- `bulk("nga")` dates photographs by the date the museum displays, not by
+  its begin and end years, which are often a wide bracket (1819-1869 for a
+  print of 1855).
 - A guide in Spanish.
 - Seven notebooks that open in Colab, including a complete case study.
 - Export to CSV, TSV, JSON and Parquet with a data dictionary; IIIF manifests

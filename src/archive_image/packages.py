@@ -266,7 +266,7 @@ def package(
     copied = 0
     if images:
         (root / "images").mkdir(exist_ok=True)
-        local = []
+        local: list[str | None] = []
         for pid, f, reuse in zip(out["photo_id"], out["image_local"], out["reuse"], strict=True):
             if reuse in REUSABLE and not is_missing(f) and Path(str(f)).exists():
                 dest = root / "images" / (re.sub(r"[^\w.-]+", "_", str(pid)) + Path(str(f)).suffix.lower())
@@ -345,8 +345,8 @@ def package(
         },
     ]
     graph += [{"@id": f"#creator-{i}", "@type": "Person", "name": c} for i, c in enumerate(creators)]
-    for p in parts:
-        graph.append({"@id": p, "@type": "Dataset" if p.endswith("/") else "File", "name": p})
+    for part in parts:
+        graph.append({"@id": part, "@type": "Dataset" if part.endswith("/") else "File", "name": part})
     crate = {"@context": "https://w3id.org/ro/crate/1.1/context", "@graph": graph}
     (root / "ro-crate-metadata.json").write_text(
         json.dumps(crate, indent=2, ensure_ascii=False) + "\n", "utf-8"
