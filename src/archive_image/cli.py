@@ -40,6 +40,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--version", action="version", version=f"archive-image {__version__}")
     p.add_argument("--contact", help="e-mail or URL added to the user agent (or set ARCHIVE_IMAGE_CONTACT)")
+    p.add_argument("--workers", type=int, help="images processed at the same time (default 4)")
     sub = p.add_subparsers(dest="command", required=True)
 
     s = sub.add_parser("search", help="search a museum or aggregator API")
@@ -69,6 +70,7 @@ def build_parser() -> argparse.ArgumentParser:
     o.add_argument("--all-types", action="store_true", help="keep every record, not only images")
     o.add_argument("--max", type=int, default=1000, dest="max_records")
     o.add_argument("--max-pages", type=int, default=50)
+    o.add_argument("--checkpoint", help="JSON file to save progress to and resume from")
     o.add_argument("--out", "-o")
 
     f = sub.add_parser("folder", help="read a folder of images")
@@ -101,6 +103,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.contact:
         http.configure(contact=args.contact)
+    if args.workers:
+        http.configure(workers=args.workers)
     import archive_image as aimg
 
     try:
@@ -129,6 +133,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 types=None if args.all_types else aimg.oai.DEFAULT_TYPES,
                 max_records=args.max_records,
                 max_pages=args.max_pages,
+                checkpoint=args.checkpoint,
             )
             _write(df, args.out)
         elif args.command == "folder":

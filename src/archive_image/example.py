@@ -41,7 +41,27 @@ def sources() -> pd.DataFrame:
     Columns: ``id``, ``name``, ``modes`` (``api``, ``iiif``, ``oai`` or
     ``local``), ``key`` and ``key_variable`` (API keys), ``images``,
     ``metadata_rights``, ``image_rights``, ``status``, ``verified`` (date of
-    the last check) and ``notes``.
+    the last check) and ``notes``. Connectors added by registration or by
+    installed packages are listed after the built-in sources, with
+    ``status`` set to ``"plugin"``.
     """
+    from .plugins import connectors
+
     with resources.files("archive_image.data").joinpath("sources.csv").open("r", encoding="utf-8") as fh:
-        return pd.read_csv(fh, dtype=str, keep_default_na=False, na_values=[""])
+        out = pd.read_csv(fh, dtype=str, keep_default_na=False, na_values=[""])
+    extra = [
+        {
+            "id": c.id,
+            "name": c.name or c.id,
+            "modes": "api",
+            "key": "yes" if c.key_variable else "no",
+            "key_variable": c.key_variable,
+            "images": c.images or None,
+            "metadata_rights": c.metadata_rights or None,
+            "image_rights": c.image_rights or None,
+            "status": "plugin",
+            "notes": c.description or None,
+        }
+        for c in connectors().values()
+    ]
+    return pd.concat([out, pd.DataFrame(extra, columns=out.columns)], ignore_index=True) if extra else out

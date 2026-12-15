@@ -1,0 +1,289 @@
+"""Write the example notebooks from the cells below.
+
+Run ``python notebooks/make_notebooks.py`` after changing a cell, then run the
+notebooks (``pytest --nbmake notebooks`` or by hand) before committing.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+HERE = Path(__file__).parent
+REPO = "pablosancheznunez/archive-image"
+INSTALL = (
+    "# On Colab or a fresh environment: install archive-image with the notebook extras.\n"
+    f'%pip install -q "archive-image[notebook] @ git+https://github.com/{REPO}"'
+)
+SETUP = (
+    "import archive_image as aimg\n"
+    "\n"
+    "# Archives ask harvesters to say who they are: put your e-mail or web page here.\n"
+    'aimg.configure(contact=None, cache="~/.cache/archive-image", workers=4)'
+)
+
+
+def badge(name: str) -> str:
+    url = f"https://colab.research.google.com/github/{REPO}/blob/main/notebooks/{name}"
+    return f"[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)]({url})"
+
+
+NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
+    "01_first_steps.ipynb": [
+        (
+            "md",
+            "# First steps with archive-image\n\n{badge}\n\n"
+            "This notebook uses the 20 public-domain photographs that come with the package, so it works "
+            "offline. It shows the common table, the visual measures and the ways of looking at a collection.",
+        ),
+        ("code", INSTALL),
+        ("code", SETUP),
+        (
+            "md",
+            "## The common table\n\nEvery source, whether an API, a IIIF manifest, an OAI-PMH repository or "
+            "a folder, gives the same 82 columns. Dates, processes and rights are normalised; the original "
+            "text is kept next to them.",
+        ),
+        (
+            "code",
+            'photos = aimg.example()\nphotos[["photo_id", "title", "date_text", "date_start", "process", '
+            '"reuse"]].head()',
+        ),
+        ("code", "aimg.show_grid(photos, n=20)"),
+        (
+            "md",
+            "## Visual measures\n\n`features()` reads every image once and computes tone, colour, "
+            "composition and quality measures. Images whose rights are unclear are read only in memory, and "
+            "only with a `legal_basis`.",
+        ),
+        (
+            "code",
+            "measures = aimg.features(photos)\nstudy = aimg.analysis_table(photos, measures)\n"
+            'study[["photo_id", "process", "brightness", "contrast", "colourfulness", "colour_mode"]].head()',
+        ),
+        (
+            "md",
+            "## Looking at the whole collection\n\nA montage ordered by date, and an *image plot* where each "
+            "photograph is placed by its date and brightness.",
+        ),
+        ("code", 'aimg.montage(study, sort_by="date_start", columns=10, thumb=96)'),
+        ("code", 'aimg.image_plot(study, "date_start", "brightness", width=1100, height=600)'),
+        ("code", 'aimg.timeline(photos, by="process");'),
+        ("code", 'aimg.palette_strip(study, sort_by="date_start", width=500, row=14)'),
+        ("md", "## Comparing groups\n\nMeans and spreads of the measures by period, process or source."),
+        ("code", 'aimg.compare_features(photos, measures, by="process").round(2)'),
+        (
+            "md",
+            "## Saving\n\nThe table, the measures and a data dictionary, ready for R, SPSS or a repository.",
+        ),
+        ("code", 'aimg.export(study, "first_steps.csv")'),
+    ],
+    "02_compare_museums.ipynb": [
+        (
+            "md",
+            "# Comparing museum collections\n\n{badge}\n\n"
+            "How do the photographs that three museums share openly differ? This notebook searches the "
+            "Metropolitan Museum of Art, the Art Institute of Chicago and the Cleveland Museum of Art "
+            "through their public APIs, puts the results in one table and compares them.",
+        ),
+        ("code", INSTALL),
+        ("code", SETUP),
+        (
+            "md",
+            "## Searching\n\nThe same query in three archives. `search()` asks for photographs where the "
+            "API allows it and keeps the full original record in `source_record`.",
+        ),
+        (
+            "code",
+            'query = "portrait"\n'
+            'tables = [aimg.search(s, query, max_results=60) for s in ("met", "aic", "cma")]\n'
+            "photos = aimg.combine(*tables)\n"
+            'photos.groupby("source").size()',
+        ),
+        ("md", "## What each museum holds\n\nPeriods, processes and makers, by source."),
+        ("code", 'comp = aimg.composition(photos, by="source")\ncomp'),
+        ("code", "comp.processes"),
+        ("code", 'aimg.timeline(photos, by="source");'),
+        (
+            "md",
+            "## Openness\n\nWhich images can be reused, and which are probably in the public domain but "
+            "not shared as such.",
+        ),
+        ("code", 'aimg.openness(photos, by="source").reuse'),
+        (
+            "md",
+            "## Visual measures\n\nOnly open images are analysed here; to include others, pass a "
+            "`legal_basis` (for example the text-and-data-mining exception that applies to you).",
+        ),
+        (
+            "code",
+            'measures = aimg.features(photos)\naimg.compare_features(photos, measures, by="source").round(2)',
+        ),
+        (
+            "code",
+            "study = aimg.analysis_table(photos, measures)\n"
+            'aimg.montage(study, sort_by="brightness", columns=15, thumb=72)',
+        ),
+        ("code", 'aimg.image_plot(study, "date_start", "colourfulness", width=1100, height=600)'),
+    ],
+    "03_who_made_the_photographs.ipynb": [
+        (
+            "md",
+            "# Who made the photographs? Linking makers to Wikidata\n\n{badge}\n\n"
+            "Archives describe photographers unevenly. Linking names to Wikidata gives gender, nationality "
+            "and life dates in the same form for every archive, which studies of representation need.\n\n"
+            "Wikidata is edited by volunteers and covers some photographers much better than others. "
+            "Report the share of makers that could be linked, and check a sample of links by hand.",
+        ),
+        ("code", INSTALL),
+        ("code", SETUP),
+        (
+            "code",
+            'photos = aimg.combine(\n    aimg.search("met", "street", max_results=80),\n'
+            '    aimg.search("aic", "street", max_results=80),\n)\n'
+            'photos["photographer"].value_counts().head(10)',
+        ),
+        (
+            "md",
+            "## Proposing links\n\nEvery distinct name gets the best Wikidata person, with a score and the "
+            "reasons for it. Names are `linked`, `ambiguous` or `not found`.",
+        ),
+        ("code", 'links = aimg.link_makers(photos)\nlinks["status"].value_counts()'),
+        ("code", 'links.sort_values("images", ascending=False).head(15)'),
+        (
+            "md",
+            "## Reviewing\n\nLook at the ambiguous names; accept a link by setting its status to "
+            "`linked`, or reject one by setting it to anything else. Keep the reviewed table with your "
+            "data.",
+        ),
+        ("code", 'links[links["status"] == "ambiguous"].head(10)'),
+        (
+            "code",
+            '# links.loc[links["photographer"] == "...", "status"] = "linked"\n'
+            'links.to_csv("maker_links.csv", index=False)',
+        ),
+        ("md", "## Filling the table\n\nOnly empty fields are filled: what the archive recorded is kept."),
+        (
+            "code",
+            "photos = aimg.fill_makers(photos, links)\n"
+            'rep = aimg.representation(photos, by="source", attribute="gender")\nrep',
+        ),
+        ("code", "rep.by_group"),
+        ("code", 'aimg.representation(photos, by="decade", attribute="nationality")'),
+    ],
+    "04_same_image_in_several_archives.ipynb": [
+        (
+            "md",
+            "# The same image in several archives\n\n{badge}\n\n"
+            "Famous photographs are held, and published, by many institutions, often as different prints. "
+            "Perceptual hashes find copies even when they were scanned, cropped or resized differently.",
+        ),
+        ("code", INSTALL),
+        ("code", SETUP),
+        (
+            "code",
+            'query = "Julia Margaret Cameron"\n'
+            'photos = aimg.combine(*[aimg.search(s, query, max_results=50) for s in ("met", "aic", "cma")])\n'
+            'photos.groupby("source").size()',
+        ),
+        ("code", "pairs = aimg.duplicates(photos)\npairs.head(20)"),
+        ("md", "## Looking at the pairs\n\nA montage of every image that has a copy in another archive."),
+        (
+            "code",
+            'ids = set(pairs["photo_id_a"]) | set(pairs["photo_id_b"])\n'
+            'copies = photos[photos["photo_id"].isin(ids)]\n'
+            'aimg.montage(copies, sort_by="title", columns=8, thumb=110) if len(copies) else "No copies found"',
+        ),
+        (
+            "md",
+            "## What the archives say about the same image\n\nDates, titles and rights for the same "
+            "photograph often disagree.",
+        ),
+        (
+            "code",
+            'cols = ["photo_id", "title", "date_text", "process", "rights_label"]\n'
+            'copies[cols].sort_values("title")',
+        ),
+    ],
+    "05_write_a_connector.ipynb": [
+        (
+            "md",
+            "# Adding an archive: writing a connector\n\n{badge}\n\n"
+            "archive-image reads any IIIF manifest, any OAI-PMH repository and any folder of images. For an "
+            "archive with its own API, a connector of a few lines makes it searchable with `search()` like "
+            "the built-in ones. Share it as a package and other researchers get it with `pip install`.",
+        ),
+        ("code", INSTALL),
+        ("code", SETUP),
+        (
+            "md",
+            "## A connector is a function\n\nIt takes the query and some options and returns rows with "
+            "columns of the schema. `source_id` is required; `date_text`, `rights_text` and "
+            "`process_text` are normalised for you. Requests go through `aimg.http.get_json`, which "
+            "identifies you, spaces requests to each host, caches and retries.",
+        ),
+        (
+            "code",
+            "from urllib.parse import quote\n\n\ndef search_cma_prints(query, max_results=100, delay=0.5):\n"
+            '    url = (\n        "https://openaccess-api.clevelandart.org/api/artworks/"\n'
+            "        f\"?type=Print&has_image=1&limit={max_results}&q={quote(query or '')}\"\n    )\n"
+            "    data = aimg.http.get_json(url, delay=delay)\n"
+            '    for r in data.get("data", []):\n'
+            '        images = r.get("images") or {}\n'
+            "        yield {\n"
+            '            "source_id": str(r["id"]),\n'
+            '            "title": r.get("title"),\n'
+            '            "date_text": r.get("creation_date"),\n'
+            '            "rights_text": r.get("share_license_status"),\n'
+            '            "process_text": r.get("technique"),\n'
+            '            "url": r.get("url"),\n'
+            '            "image_url": (images.get("web") or {}).get("url"),\n'
+            '            "institution": "Cleveland Museum of Art",\n'
+            "        }\n\n\n"
+            'aimg.register_source(id="cma-prints", search=search_cma_prints, name="Cleveland prints")\n'
+            'aimg.search("cma-prints", "harbour", max_results=10)[["photo_id", "title", "date_start", '
+            '"reuse"]]',
+        ),
+        (
+            "md",
+            "## Sharing it\n\nPut the function in a package and declare it in its `pyproject.toml`:\n\n"
+            '```toml\n[project.entry-points."archive_image.sources"]\n'
+            'cma-prints = "my_package:connector"\n```\n\n'
+            'where `connector = aimg.Connector(id="cma-prints", search=search_cma_prints, name=...)`. '
+            'After `pip install my-package`, `aimg.search("cma-prints", ...)` works everywhere and '
+            "`aimg.sources()` lists it. See *Writing a connector* in the documentation.",
+        ),
+        ("code", "aimg.sources().tail(3)"),
+    ],
+}
+
+
+def cell(kind: str, text: str, name: str) -> dict:
+    lines = text.replace("{badge}", badge(name)).splitlines(keepends=True)
+    if kind == "md":
+        return {"cell_type": "markdown", "metadata": {}, "source": lines}
+    return {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": lines}
+
+
+def main() -> None:
+    for name, cells in NOTEBOOKS.items():
+        nb = {
+            "cells": [cell(k, t, name) for k, t in cells],
+            "metadata": {
+                "colab": {"provenance": []},
+                "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+                "language_info": {"name": "python"},
+            },
+            "nbformat": 4,
+            "nbformat_minor": 5,
+        }
+        for i, c in enumerate(nb["cells"]):
+            c["id"] = f"c{i:02d}"
+        (HERE / name).write_text(
+            json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+        )
+        print("wrote", name)
+
+
+if __name__ == "__main__":
+    main()

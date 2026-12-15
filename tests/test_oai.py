@@ -81,3 +81,33 @@ def test_harvest_stops_after_max_pages():
     with aimg.http.use_transport(responses), pytest.warns(UserWarning, match="Stopped after 1 pages"):
         t = aimg.harvest(ENDPOINT, types="no-such-type", max_pages=1, delay=0)
     assert len(t) == 0
+
+
+def test_harvest_resumes_from_a_checkpoint(tmp_path):
+    first = f"{ENDPOINT}?verb=ListRecords&metadataPrefix=oai_dc&set=photos"
+    second = f"{ENDPOINT}?verb=ListRecords&resumptionToken=token-page-2"
+    checkpoint = tmp_path / "harvest.json"
+    with aimg.http.use_transport({first: load_text("oai_listrecords.xml")}), pytest.warns(UserWarning):
+        partial = aimg.harvest(
+            ENDPOINT, set="photos", types=None, delay=0, max_pages=1, checkpoint=checkpoint
+        )
+    assert checkpoint.exists() and not list(tmp_path.glob("*.tmp"))
+    asked = []
+
+    def rest(url, headers, timeout):
+        asked.append(url)
+        return aimg.http.Response(url, 200, load_text("oai_page2.xml").encode())
+
+    with aimg.http.use_transport(rest):
+        full = aimg.harvest(ENDPOINT, set="photos", types=None, delay=0, checkpoint=checkpoint)
+        again = aimg.harvest(ENDPOINT, set="photos", types=None, delay=0, checkpoint=checkpoint)
+    assert asked == [second]  # the first page was not requested again, and a finished harvest asks nothing
+    assert len(full) > len(partial) and full["photo_id"].tolist() == again["photo_id"].tolist()
+    with pytest.raises(ValueError, match="another harvest"):
+        aimg.harvest(ENDPOINT, set="other", checkpoint=checkpoint)
+
+
+def test_html_instead_of_oai_is_a_clear_error():
+    page = "<!DOCTYPE html><html><body><p>Maintenance<br></body></html>"
+    with aimg.http.use_transport({ENDPOINT: page}), pytest.raises(aimg.ArchiveError, match="web page"):
+        aimg.harvest(ENDPOINT, delay=0)

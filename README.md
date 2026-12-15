@@ -22,10 +22,12 @@ on the same images (see [Validation](#validation)).
 
 | Step | Functions |
 | --- | --- |
-| **Access** | `read_iiif()` (IIIF Presentation 2 and 3, collections and annotations), `harvest()` (OAI-PMH), `search()` (The Met, Art Institute of Chicago, Cleveland Museum of Art, Europeana, Smithsonian, Wikimedia Commons), `read_folder()` (local images with EXIF and a metadata CSV) |
+| **Access** | `read_iiif()` (IIIF Presentation 2 and 3, collections and annotations), `harvest()` (OAI-PMH, resumable), `search()` (The Met, Art Institute of Chicago, Cleveland Museum of Art, Europeana, Smithsonian, Wikimedia Commons, and any archive added with a [connector](https://pablosancheznunez.com/archive-image/connectors/)), `read_folder()` (local images with EXIF and a metadata CSV) |
 | **Harmonise** | One schema (`schema()`); dates such as *ca. 1936*, *1930s* or *s. XIX* parsed to year ranges; 27 photographic processes linked to the Getty AAT; rights statements classified as open, attribution, non-commercial, restricted or unknown |
 | **Respect rights** | Images that are not open are analysed only with an explicit `legal_basis`, and only in memory; robots.txt and TDM reservations (`site_policy()`); polite, identified requests |
 | **Measure images** | `features()` (tone, colour, palette, sharpness, composition), `qc()` (focus, motion blur, clipping), `vis()` (saliency, balance, clutter, colour harmony), `photo()` (tonal key, zones, depth of field), `duplicates()` (perceptual hashes across rotations and mirrors), `embed()` (CLIP embeddings: search by text, similar images, clusters) |
+| **Link makers** | `link_makers()` proposes a Wikidata person for every maker, with a score and reasons; `fill_makers()` adds gender, nationality, life dates and ULAN from the reviewed links |
+| **See** | `montage()` and `image_plot()` (collections ordered by date or by any measure), `palette_strip()`, `timeline()`, `show_grid()` |
 | **Analyse** | `composition()`, `representation()` (with Wilson confidence intervals), `openness()` (including public-domain works that are not marked open), `compare_features()`, `analysis_table()` |
 | **Share** | `export()` to CSV, TSV, JSON or Parquet with a data dictionary; `build_manifest()` writes a IIIF manifest of a selection |
 
@@ -37,7 +39,12 @@ pip install git+https://github.com/pablosancheznunez/archive-image
 pip install "archive-image[parquet,embeddings] @ git+https://github.com/pablosancheznunez/archive-image"
 ```
 
-Python 3.10 or later. The core needs only numpy, pandas, Pillow and requests.
+Python 3.10 or later. The core needs only numpy, pandas, Pillow and requests;
+`[notebook]` adds matplotlib, tqdm and IPython.
+
+To start without installing anything, open the
+[notebooks](https://pablosancheznunez.com/archive-image/notebooks/) in Colab:
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pablosancheznunez/archive-image/blob/main/notebooks/01_first_steps.ipynb)
 
 ## Example
 
@@ -57,6 +64,15 @@ aimg.compare_features(photos, feats, by="process", variables=["brightness", "con
 
 # The same image in several archives, even mirrored or rotated
 aimg.duplicates(photos)
+
+# The whole collection at a glance, ordered by date or by any measure
+study = aimg.analysis_table(photos, feats)
+aimg.montage(study, sort_by="date_start").save("montage.jpg")
+aimg.image_plot(study, "date_start", "brightness").save("brightness.jpg")
+
+# Who made the photographs, in the same terms for every archive
+links = aimg.link_makers(photos)            # review, then:
+photos = aimg.fill_makers(photos, links)
 
 # From real archives
 aic = aimg.search("aic", "street", max_results=50)
@@ -121,9 +137,8 @@ If you use `archive-image`, please cite it (see [`CITATION.cff`](https://github.
 ## Contributing
 
 Issues and pull requests are welcome, in particular connectors to new
-archives. Please run `pytest`, `ruff check .` and `mypy src` before opening a
-pull request. Tests never reach the network: archives are simulated with
-`archive_image.http.use_transport()`.
+archives, which can also be published as separate packages. See
+[CONTRIBUTING.md](https://github.com/pablosancheznunez/archive-image/blob/main/CONTRIBUTING.md).
 
 ## License
 

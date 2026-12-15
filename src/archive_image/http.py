@@ -61,6 +61,8 @@ class _Settings:
     cache: Path | None = None
     timeout: float = 30.0
     transport: Transport | None = None
+    workers: int = 4
+    progress: bool = True
 
 
 _settings = _Settings(contact=os.environ.get("ARCHIVE_IMAGE_CONTACT") or None)
@@ -69,7 +71,12 @@ _lock = threading.Lock()
 
 
 def configure(
-    *, contact: str | None = None, cache: str | os.PathLike[str] | None = None, timeout: float | None = None
+    *,
+    contact: str | None = None,
+    cache: str | os.PathLike[str] | None = None,
+    timeout: float | None = None,
+    workers: int | None = None,
+    progress: bool | None = None,
 ) -> None:
     """Set how archive-image identifies itself and where it caches responses.
 
@@ -85,6 +92,13 @@ def configure(
         written to disk unless a function is asked to cache.
     timeout
         Seconds to wait for each response.
+    workers
+        Images read, analysed or downloaded at the same time (4 by default;
+        1 for one at a time). Requests to the same archive are still spaced
+        by its delay, so more workers speed up collections drawn from several
+        archives and the analysis itself, not the pressure on any one server.
+    progress
+        Show progress bars for long tasks (needs the ``tqdm`` package).
 
     """
     if contact is not None:
@@ -93,6 +107,12 @@ def configure(
         _settings.cache = Path(cache).expanduser()
     if timeout is not None:
         _settings.timeout = float(timeout)
+    if workers is not None:
+        if workers < 1:
+            raise ValueError("workers must be 1 or more.")
+        _settings.workers = int(workers)
+    if progress is not None:
+        _settings.progress = bool(progress)
 
 
 def user_agent(contact: str | None = None) -> str:

@@ -32,6 +32,10 @@
     options:
       members: [configure, use_transport, ArchiveError]
 
+::: archive_image.plugins
+    options:
+      members: [Connector, register_source, connectors, get_connector]
+
 ::: archive_image.policy
     options:
       members: [site_policy]
@@ -61,3 +65,15 @@
       members: [export, read_table, dictionary]
 
 ::: archive_image.example
+
+## Seeing collections
+
+::: archive_image.plots
+    options:
+      members: [montage, image_plot, palette_strip, timeline, show_grid]
+
+## Makers
+
+::: archive_image.wikidata
+    options:
+      members: [link_makers, fill_makers, clean_name]

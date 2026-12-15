@@ -121,3 +121,10 @@ def test_conform_reads_partial_tables():
     out = aimg.conform(pd.DataFrame({"title": ["a"], "date_start": ["1900"], "mine": [1]}))
     assert out.columns[: len(COLUMNS)].tolist() == list(COLUMNS)
     assert out.loc[0, "date_start"] == 1900.0 and out.columns[-1] == "mine"
+
+
+def test_source_record_given_as_a_mapping_is_kept_as_json():
+    import json
+
+    t = aimg.new_table([{"source": "x", "source_id": "1", "source_record": {"a": [1, "é"]}}])
+    assert json.loads(t.loc[0, "source_record"]) == {"a": [1, "é"]}

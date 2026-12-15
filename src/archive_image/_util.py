@@ -9,7 +9,9 @@ import re
 from collections.abc import Iterable
 from datetime import datetime, timezone
 from html.parser import HTMLParser
-from typing import Any
+from typing import Any, TypeVar, cast
+
+T = TypeVar("T")
 
 
 def utc_now() -> str:
@@ -146,3 +148,16 @@ def wikidata_id(x: Any) -> str | None:
         return None
     m = re.search(r"Q[0-9]+", s)
     return m.group(0) if m else None
+
+
+def progress(items: Iterable[T], *, total: int | None = None, desc: str = "") -> Iterable[T]:
+    """Wrap ``items`` in a progress bar for long tasks, when ``tqdm`` is installed and progress is on."""
+    from . import http
+
+    if not http._settings.progress or (total is not None and total < 20):
+        return items
+    try:
+        from tqdm.auto import tqdm
+    except ImportError:
+        return items
+    return cast("Iterable[T]", tqdm(items, total=total, desc=desc, leave=False))

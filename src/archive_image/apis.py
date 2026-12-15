@@ -73,7 +73,9 @@ def search(
     Parameters
     ----------
     source
-        One of :data:`SOURCES`.
+        One of :data:`SOURCES`, or a connector added with
+        :func:`~archive_image.plugins.register_source` or by an installed
+        package (see :func:`~archive_image.plugins.connectors`).
     query
         Search terms.
     max_results
@@ -99,7 +101,24 @@ def search(
 
     """
     if source not in SOURCES:
-        raise ValueError(f"Unknown source {source!r}; choose one of {', '.join(SOURCES)}.")
+        from .plugins import connectors, get_connector
+
+        plugin = get_connector(source)
+        if plugin is None:
+            known = ", ".join([*SOURCES, *connectors()])
+            raise ValueError(f"Unknown source {source!r}; choose one of {known}.")
+        env = plugin.key_variable or f"{source.upper()}_API_KEY"
+        rows = plugin.run(
+            query,
+            max_results=max_results,
+            object_type=object_type,
+            open_only=open_only,
+            date_from=date_from,
+            date_to=date_to,
+            key=key if key is not None else os.environ.get(env, ""),
+            delay=delay,
+        )
+        return _filter(new_table(rows.head(max_results).to_dict("records")), open_only, date_from, date_to)
     key = key if key is not None else os.environ.get(f"{source.upper()}_API_KEY", "")
     photo = object_type is not None and object_type.lower().startswith("photo")
     fns: dict[str, Callable[[], list[dict[str, Any]]]] = {
@@ -110,7 +129,10 @@ def search(
         "smithsonian": lambda: _search_smithsonian(query, max_results, photo, key, delay),
         "commons": lambda: _search_commons(query, max_results, photo, delay),
     }
-    out = new_table(fns[source]()[:max_results])
+    return _filter(new_table(fns[source]()[:max_results]), open_only, date_from, date_to)
+
+
+def _filter(out: pd.DataFrame, open_only: bool, date_from: int | None, date_to: int | None) -> pd.DataFrame:
     if open_only:
         out = out[out["reuse"] == "open"]
     if date_from is not None:

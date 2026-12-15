@@ -8,10 +8,13 @@ Dublin Core (``oai_dc``).
 
 from __future__ import annotations
 
+import json
+import os
 import re
 import warnings
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
@@ -73,7 +76,17 @@ def parse_oai(xml: str | bytes) -> OaiPage:
         pages, and the OAI ``error`` if the repository returned one.
 
     """
-    root = ET.fromstring(xml.encode("utf-8") if isinstance(xml, str) else xml)
+    data = xml.encode("utf-8") if isinstance(xml, str) else xml
+    try:
+        root = ET.fromstring(data)
+    except ET.ParseError as e:
+        start = data[:200].decode("utf-8", "replace").strip()
+        hint = (
+            " (the server sent a web page, not OAI-PMH)"
+            if re.match(r"(?is)<!doctype html|<html", start)
+            else ""
+        )
+        raise http.ArchiveError(f"Not an OAI-PMH response{hint}: {e}. It starts: {start[:80]!r}") from None
     err = root.find("oai:error", _NS)
     rows = []
     for rec in root.iter(f"{{{_NS['oai']}}}record"):
@@ -145,6 +158,7 @@ def harvest(
     max_records: int = 1000,
     max_pages: int = 50,
     delay: float = 1.0,
+    checkpoint: str | os.PathLike[str] | None = None,
 ) -> pd.DataFrame:
     """Harvest records from an OAI-PMH repository.
 
@@ -170,6 +184,12 @@ def harvest(
         warning says when the limit stopped the harvest.
     delay
         Seconds between requests.
+    checkpoint
+        A JSON file where the harvest is saved after every page. If the
+        harvest stops (a network error, a closed laptop), calling
+        ``harvest()`` again with the same arguments continues from the last
+        page instead of starting over. ``max_pages`` counts the pages of each
+        call. Delete the file to start a new harvest.
 
     Returns
     -------
@@ -182,6 +202,41 @@ def harvest(
     rx = re.compile(types, re.IGNORECASE) if types else None
     seen_tokens: list[str] = []
     scanned = 0
+    query = {"endpoint": endpoint, "set": set, "from": from_, "until": until, "types": types}
+    state_file = Path(checkpoint).expanduser() if checkpoint is not None else None
+    if state_file is not None and state_file.exists():
+        state = json.loads(state_file.read_text(encoding="utf-8"))
+        if state.get("query") != query:
+            raise ValueError(
+                f"The checkpoint {state_file} belongs to another harvest ({state.get('query')}); "
+                "use another file or delete it."
+            )
+        rows, token, seen_tokens, scanned = (
+            state["rows"],
+            state["token"],
+            state["seen_tokens"],
+            state["scanned"],
+        )
+        if state.get("complete") or len(rows) >= max_records:
+            return new_table(rows).drop_duplicates("photo_id").head(max_records).reset_index(drop=True)
+
+    def save(complete: bool) -> None:
+        if state_file is None:
+            return
+        state_file.parent.mkdir(parents=True, exist_ok=True)
+        tmp = state_file.with_name(state_file.name + ".tmp")
+        state = {
+            "query": query,
+            "token": token,
+            "seen_tokens": seen_tokens,
+            "scanned": scanned,
+            "complete": complete,
+            "saved_at": utc_now(),
+            "rows": rows,
+        }
+        tmp.write_text(json.dumps(state, ensure_ascii=False, default=str), encoding="utf-8")
+        tmp.replace(state_file)
+
     for page_number in range(1, max_pages + 1):
         if token is None:
             url = f"{endpoint}?verb=ListRecords&metadataPrefix=oai_dc"
@@ -203,6 +258,7 @@ def harvest(
             recs = recs[text.str.contains(rx)]
         rows.extend(_row(r, url) for _, r in recs.iterrows())
         token = page.token
+        save(complete=not token)
         if token and token in seen_tokens:
             warnings.warn(
                 f"{endpoint} sent the resumption token {token!r} twice; stopping the harvest.", stacklevel=2

@@ -107,3 +107,44 @@ def test_download_checks_arguments(tmp_path, example):
         aimg.download(example, tmp_path, research_cache=True)
     with pytest.raises(ValueError, match="size"):
         aimg.download(example, tmp_path, size="huge")
+
+
+def test_download_resumes_and_reports_failures(tmp_path, example):
+    sample = example.head(4).assign(image_local=None)
+    data = Path(example["image_local"].iloc[0]).read_bytes()
+    urls = list(sample["image_thumbnail"].fillna(sample["image_url"]))
+    asked = []
+
+    def first_run(url, headers, timeout):
+        asked.append(url)
+        ok = url != urls[3]
+        return aimg.http.Response(url, 200 if ok else 503, data if ok else b"")
+
+    with (
+        aimg.http.use_transport(first_run),
+        pytest.warns(ImageAccessWarning, match="could not be downloaded"),
+    ):
+        out = aimg.download(sample, tmp_path, delay=0)
+    assert out["image_local"].notna().sum() == 3 and not list(tmp_path.glob("*.part"))
+    assert len(pd.read_csv(tmp_path / "manifest.csv")) == 3
+    asked.clear()
+
+    def second_run(url, headers, timeout):
+        asked.append(url)
+        return aimg.http.Response(url, 200, data)
+
+    with aimg.http.use_transport(second_run):
+        again = aimg.download(sample, tmp_path, delay=0)
+    assert asked == [urls[3]]  # only the missing image is requested again
+    assert again["image_local"].notna().all()
+    assert len(pd.read_csv(tmp_path / "manifest.csv")) == 4
+
+
+def test_workers_setting_and_sequential_mode(example):
+    aimg.configure(workers=1)
+    try:
+        assert len(aimg.features(example.head(3))) == 3
+        with pytest.raises(ValueError):
+            aimg.configure(workers=0)
+    finally:
+        aimg.configure(workers=4)

@@ -13,9 +13,11 @@ from __future__ import annotations
 import io
 import math
 import os
+import threading
 import warnings
 from collections import OrderedDict
 from collections.abc import Callable, Iterable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +26,7 @@ import pandas as pd
 from PIL import Image
 
 from . import http
-from ._util import is_missing
+from ._util import is_missing, progress
 from .iiif import iiif_image_url
 
 __all__ = ["ImageAccessWarning", "image_inputs", "read_image"]
@@ -40,6 +42,7 @@ class ImageAccessWarning(UserWarning):
 
 
 _CACHE: OrderedDict[str, np.ndarray] = OrderedDict()
+_CACHE_LOCK = threading.Lock()
 _CACHE_SIZE = 40
 IMAGE_DELAY = 0.5
 
@@ -76,14 +79,16 @@ def read_image(src: ImageSource) -> np.ndarray:
 
     """
     key = os.fspath(src)
-    if key in _CACHE:
-        _CACHE.move_to_end(key)
-        return _CACHE[key]
+    with _CACHE_LOCK:
+        if key in _CACHE:
+            _CACHE.move_to_end(key)
+            return _CACHE[key]
     data = _get_with_fallbacks(key) if key.startswith(("http://", "https://")) else Path(key).read_bytes()
     img = _decode(data)
-    _CACHE[key] = img
-    while len(_CACHE) > _CACHE_SIZE:
-        _CACHE.popitem(last=False)
+    with _CACHE_LOCK:
+        _CACHE[key] = img
+        while len(_CACHE) > _CACHE_SIZE:
+            _CACHE.popitem(last=False)
     return img
 
 
@@ -185,14 +190,31 @@ def measure_rows(
     size: int = 512,
     keep_file: bool = False,
 ) -> pd.DataFrame:
-    """Apply ``fun`` to every image and gather one row per image."""
+    """Apply ``fun`` to every image and gather one row per image, in the order of the input.
+
+    Images are processed by :func:`~archive_image.http.configure`'s
+    ``workers`` at a time.
+    """
+    inputs = image_inputs(x, legal_basis=legal_basis, size=size)
+
+    def run(item: tuple[str, str]) -> tuple[str, str, dict[str, Any] | None, str | None]:
+        pid, src = item
+        try:
+            return pid, src, fun(src), None
+        except Exception as e:  # an unreadable image must not stop a large analysis
+            return pid, src, None, f"{pid} ({type(e).__name__}: {e})"
+
+    workers = min(http._settings.workers, max(1, len(inputs)))
+    if workers > 1:
+        with ThreadPoolExecutor(workers) as pool:
+            results = list(progress(pool.map(run, inputs), total=len(inputs), desc="images"))
+    else:
+        results = [run(i) for i in progress(inputs, total=len(inputs), desc="images")]
     rows = []
     failed: list[str] = []
-    for pid, src in image_inputs(x, legal_basis=legal_basis, size=size):
-        try:
-            res = fun(src)
-        except Exception as e:  # an unreadable image must not stop a large analysis
-            failed.append(f"{pid} ({type(e).__name__}: {e})")
+    for pid, src, res, err in results:
+        if res is None:
+            failed.append(err or pid)
             continue
         row: dict[str, Any] = {"photo_id": pid}
         if keep_file:

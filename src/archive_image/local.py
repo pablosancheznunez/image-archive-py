@@ -5,9 +5,11 @@ from __future__ import annotations
 import csv
 import os
 import re
+import threading
 import warnings
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -15,7 +17,7 @@ import pandas as pd
 from PIL import ExifTags, Image
 
 from . import http
-from ._util import is_missing, str1, strs, to_json, utc_now
+from ._util import is_missing, progress, str1, strs, to_json, utc_now
 from .images import REUSABLE, ImageAccessWarning, ImagesLike, image_inputs
 from .table import COLUMNS, conform, new_table
 
@@ -353,7 +355,12 @@ def download(
     ``legal_basis`` are given; they are then kept apart in
     ``folder/research-cache`` with a notice not to redistribute them. A
     ``manifest.csv`` records every file, its URL, rights, legal basis and
-    attribution.
+    attribution, and grows file by file.
+
+    Images are downloaded ``workers`` at a time (see
+    :func:`~archive_image.http.configure`), each archive at its own pace.
+    Running the same call again resumes an interrupted download: files
+    already in ``folder`` are kept and not requested again.
 
     Returns
     -------
@@ -368,8 +375,8 @@ def download(
     out = conform(table)
     root = Path(folder)
     root.mkdir(parents=True, exist_ok=True)
-    manifest = []
     skipped = 0
+    tasks: list[tuple[Any, str, Path, pd.Series, bool]] = []
     for i, r in out.iterrows():
         first, second = (
             ("image_thumbnail", "image_url") if size == "thumbnail" else ("image_url", "image_thumbnail")
@@ -393,31 +400,52 @@ def download(
         m = re.search(r"\.(jpe?g|png|tiff?)(\?.*)?$", str(url), re.IGNORECASE)
         ext = m.group(1).lower() if m else "jpg"
         dest = sub / (re.sub(r"[^A-Za-z0-9_.-]", "_", str(r["photo_id"])) + "." + ext)
-        if dest.exists():  # downloaded before: reuse it, it is already in the manifest
+        if dest.exists():  # downloaded before (this is how an interrupted download resumes)
             out.at[i, "image_local"] = dest.resolve().as_posix()
             continue
-        res = http.get(str(url), delay=delay)
+        tasks.append((i, str(url), dest, r, reusable))
+
+    mf = root / "manifest.csv"
+    lock = threading.Lock()
+    failed: list[str] = []
+
+    def fetch(task: tuple[Any, str, Path, pd.Series, bool]) -> tuple[Any, Path | None]:
+        i, url, dest, r, reusable = task
+        res = http.get(url, delay=delay)
         if not res.ok:
-            continue
-        dest.write_bytes(res.body)
-        out.at[i, "image_local"] = dest.resolve().as_posix()
-        manifest.append(
-            {
-                "photo_id": r["photo_id"],
-                "file": dest.as_posix(),
-                "url": url,
-                "reuse": r["reuse"],
-                "legal_basis": (r["rights_label"] or "reuse permitted") if reusable else legal_basis,
-                "attribution": r["attribution_text"],
-                "downloaded_at": utc_now(),
-            }
+            with lock:
+                failed.append(str(r["photo_id"]))
+            return i, None
+        part = dest.with_name(dest.name + ".part")
+        part.write_bytes(res.body)
+        part.replace(
+            dest
+        )  # a file appears only once complete, so an interruption leaves nothing half-written
+        entry = {
+            "photo_id": r["photo_id"],
+            "file": dest.as_posix(),
+            "url": url,
+            "reuse": r["reuse"],
+            "legal_basis": (r["rights_label"] or "reuse permitted") if reusable else legal_basis,
+            "attribution": r["attribution_text"],
+            "downloaded_at": utc_now(),
+        }
+        with lock:  # the manifest grows file by file, so it is complete even if the run stops
+            pd.DataFrame([entry]).to_csv(mf, mode="a", header=not mf.exists(), index=False)
+        return i, dest
+
+    workers = min(http._settings.workers, max(1, len(tasks)))
+    with ThreadPoolExecutor(workers) as pool:
+        for i, dest in progress(pool.map(fetch, tasks), total=len(tasks), desc="downloads"):
+            if dest is not None:
+                out.at[i, "image_local"] = dest.resolve().as_posix()
+    if failed:
+        warnings.warn(
+            f"{len(failed)} image(s) could not be downloaded: {', '.join(failed[:5])}"
+            + (" ..." if len(failed) > 5 else ""),
+            ImageAccessWarning,
+            stacklevel=2,
         )
-    if manifest:
-        mf = root / "manifest.csv"
-        new = pd.DataFrame(manifest)
-        if mf.exists():
-            new = pd.concat([pd.read_csv(mf, dtype=str), new], ignore_index=True)
-        new.to_csv(mf, index=False)
     if skipped:
         warnings.warn(
             f"{skipped} image(s) not downloaded because their rights do not allow reuse. "

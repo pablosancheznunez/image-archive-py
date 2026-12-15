@@ -41,8 +41,10 @@ dependencies = [
 [project.optional-dependencies]
 embeddings = ["open_clip_torch>=2.20", "torch>=2.0"]
 parquet = ["pyarrow>=12"]
+plot = ["matplotlib>=3.6"]
+notebook = ["matplotlib>=3.6", "tqdm>=4.60", "ipython>=8"]
 docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.25"]
-dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.17,<0.18", "mypy>=1.8", "pandas-stubs", "types-requests", "pyarrow>=12"]
+dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.17,<0.18", "mypy>=1.8", "pandas-stubs", "types-requests", "pyarrow>=12", "matplotlib>=3.6"]
 
 [project.scripts]
 archive-image = "archive_image.cli:main"
@@ -87,6 +89,7 @@ ignore = ["D105", "D107", "D203", "D213", "RUF001", "RUF002", "RUF003"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["D"]
 "validation/*" = ["D"]
+"notebooks/*" = ["D", "E501"]
 
 [tool.mypy]
 python_version = "3.10"

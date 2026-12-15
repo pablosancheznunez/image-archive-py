@@ -27,6 +27,17 @@ First version.
 - CLIP embeddings with text search, similar images and clusters (`embed()`).
 - Analyses: `composition()`, `representation()`, `openness()`,
   `compare_features()`, `analysis_table()`.
+- Connectors to more archives: `register_source()`, `Connector`, and
+  packages that declare an `archive_image.sources` entry point.
+- Seeing collections: `montage()`, `image_plot()`, `palette_strip()`,
+  `timeline()` and `show_grid()`.
+- Makers linked to Wikidata with scores and reasons (`link_makers()`), and
+  gender, nationality, life dates and ULAN filled from the reviewed links
+  (`fill_makers()`).
+- Large collections: images read, analysed and downloaded several at a time
+  (`configure(workers=)`), progress bars, harvests that resume from a
+  `checkpoint`, and downloads that resume where they stopped.
+- Five notebooks that open in Colab.
 - Export to CSV, TSV, JSON and Parquet with a data dictionary; IIIF manifests
   of selections (`build_manifest()`).
 - Command line interface (`archive-image`).

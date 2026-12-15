@@ -16,7 +16,24 @@ Examples
 
 from __future__ import annotations
 
-from . import analysis, apis, dedup, files, http, iiif, images, local, normalise, oai, policy, table, visual
+from . import (
+    analysis,
+    apis,
+    dedup,
+    files,
+    http,
+    iiif,
+    images,
+    local,
+    normalise,
+    oai,
+    plots,
+    plugins,
+    policy,
+    table,
+    visual,
+    wikidata,
+)
 from ._version import __version__
 from .analysis import (
     Analysis,
@@ -38,6 +55,8 @@ from .images import ImageAccessWarning, read_image
 from .local import download, embedded_metadata, fill_from_embedded, read_folder
 from .normalise import classify_process, classify_rights, parse_dates, processes
 from .oai import harvest, parse_oai
+from .plots import image_plot, montage, palette_strip, show_grid, timeline
+from .plugins import Connector, connectors, register_source
 from .policy import site_policy
 from .table import COLUMNS, combine, conform, measures, new_table, schema
 from .visual import (
@@ -55,12 +74,14 @@ from .visual import (
     vis_harmony,
     vis_saliency,
 )
+from .wikidata import fill_makers, link_makers
 
 __all__ = [
     "COLUMNS",
     "SOURCES",
     "Analysis",
     "ArchiveError",
+    "Connector",
     "Embeddings",
     "ImageAccessWarning",
     "__version__",
@@ -75,6 +96,7 @@ __all__ = [
     "composition",
     "configure",
     "conform",
+    "connectors",
     "decade",
     "dedup",
     "dictionary",
@@ -87,23 +109,30 @@ __all__ = [
     "features",
     "files",
     "fill_from_embedded",
+    "fill_makers",
     "harvest",
     "http",
     "iiif",
     "iiif_image_url",
+    "image_plot",
     "images",
+    "link_makers",
     "local",
     "measures",
+    "montage",
     "new_table",
     "normalise",
     "oai",
     "openness",
+    "palette_strip",
     "parse_dates",
     "parse_manifest",
     "parse_oai",
     "photo",
     "photo_dof",
     "photo_tone",
+    "plots",
+    "plugins",
     "policy",
     "processes",
     "qc",
@@ -115,16 +144,20 @@ __all__ = [
     "read_iiif",
     "read_image",
     "read_table",
+    "register_source",
     "representation",
     "schema",
     "search",
+    "show_grid",
     "site_policy",
     "sources",
     "table",
+    "timeline",
     "vis",
     "vis_balance",
     "vis_clutter",
     "vis_harmony",
     "vis_saliency",
     "visual",
+    "wikidata",
 ]

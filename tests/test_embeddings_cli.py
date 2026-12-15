@@ -57,7 +57,8 @@ def test_cli_schema_sources_and_folder(capsys, tmp_path, example):
     out = tmp_path / "t.csv"
     assert main(["folder", str(folder), "-o", str(out)]) == 0
     assert len(pd.read_csv(out)) == 3
-    assert main(["features", str(out), "-o", str(tmp_path / "f.csv")]) == 0
+    assert main(["--workers", "2", "features", str(out), "-o", str(tmp_path / "f.csv")]) == 0
+    aimg.configure(workers=4)
     assert len(pd.read_csv(tmp_path / "f.csv")) == 3
     assert main(["duplicates", str(out)]) == 0
     assert "photo_id_a" in capsys.readouterr().out

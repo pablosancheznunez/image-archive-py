@@ -300,6 +300,16 @@ def _first(value: Any) -> Any:
     return value
 
 
+def _record(row: Mapping[str, Any]) -> Any:
+    """Keep the original record as JSON text, whatever form it was given in."""
+    value = row.get("source_record")
+    if isinstance(value, (Mapping, list, tuple)):
+        from ._util import to_json
+
+        return to_json(value)
+    return value
+
+
 def new_table(rows: Iterable[Mapping[str, Any]], *, normalise: bool = True) -> pd.DataFrame:
     """Build an image table from records that follow the schema.
 
@@ -320,7 +330,7 @@ def new_table(rows: Iterable[Mapping[str, Any]], *, normalise: bool = True) -> p
         A table with the columns of :data:`COLUMNS`.
 
     """
-    records = [{c: _first(r.get(c)) for c in COLUMNS} for r in rows]
+    records = [{c: _first(r.get(c)) for c in COLUMNS} | {"source_record": _record(r)} for r in rows]
     if not records:
         return empty_table()
     df = pd.DataFrame.from_records(records, columns=list(COLUMNS))
