@@ -293,9 +293,25 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         ),
         (
             "code",
+            "# The World Press Photo region, from the award\n"
+            'wpp["region"] = wpp["award"].str.extract(r"Contest - ([^,]+)", expand=False)\n'
             "measures = aimg.features(wpp, legal_basis=basis)  # in memory only\n"
-            'aimg.compare_features(wpp, measures, by="keywords", variables=["brightness", "colourfulness"]).round(2)',
+            'aimg.compare_features(wpp, measures, by="region", variables=["brightness", "colourfulness"]).round(2)',
         ),
+        (
+            "md",
+            "## What the stories talk about\n\n"
+            "Captions, stories and jury comments are text. `text()` finds the most frequent terms, the words that "
+            "characterise each group (log-likelihood G2) and the share of photographs that mention each theme "
+            "(conflict, migration, protest, climate...). Dictionaries count words; read a sample before "
+            "concluding anything.",
+        ),
+        (
+            "code",
+            'words = aimg.text(wpp, by="region")\n'
+            'words.themes_by_group[["group", "photographs", "conflict", "migration", "protest", "climate", "children"]]',
+        ),
+        ("code", "words.terms.head(15)"),
     ],
     "05_write_a_connector.ipynb": [
         (

@@ -426,6 +426,10 @@ def _qid(name: str, known: Mapping[str, str], what: str) -> str:
     return known[name]
 
 
+def _join_unique(values: pd.Series) -> str | None:
+    return "; ".join(dict.fromkeys(values.dropna().astype(str))) or None
+
+
 def _people(d: pd.DataFrame, extra: Mapping[str, str]) -> pd.DataFrame:
     cols = {
         "p": "wikidata",
@@ -452,11 +456,7 @@ def _people(d: pd.DataFrame, extra: Mapping[str, str]) -> pd.DataFrame:
         d.groupby(keys, dropna=False, sort=False)
         .agg(
             {
-                c: (
-                    (lambda s: "; ".join(dict.fromkeys(s.dropna().astype(str))) or None)
-                    if c in ("citizenship", "citizenship_iso2")
-                    else "first"
-                )
+                c: (_join_unique if c in ("citizenship", "citizenship_iso2") else "first")
                 for c in d.columns
                 if c not in keys
             }

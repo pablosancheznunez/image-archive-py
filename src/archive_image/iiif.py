@@ -10,6 +10,7 @@ selection as a new manifest that points to the original images.
 from __future__ import annotations
 
 import json
+import os
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -20,9 +21,16 @@ import pandas as pd
 
 from . import http
 from ._util import is_missing, num1, plain_text, str1, to_json, utc_now
-from .table import combine, new_table
+from .table import combine, conform, new_table
 
-__all__ = ["build_manifest", "iiif_image_url", "parse_manifest", "read_annotations", "read_iiif"]
+__all__ = [
+    "build_manifest",
+    "iiif_image_url",
+    "iiif_region",
+    "parse_manifest",
+    "read_annotations",
+    "read_iiif",
+]
 
 _PREFER = ("en", "none", "es")
 
@@ -489,3 +497,44 @@ def build_manifest(
     out = Path(path)
     out.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return out.resolve()
+
+
+def iiif_region(
+    table: pd.DataFrame,
+    folder: str | os.PathLike[str],
+    *,
+    region: str = "full",
+    size: str = "!1024,1024",
+    quality: str = "default",
+    research_cache: bool = False,
+    legal_basis: str | None = None,
+    delay: float = 1.0,
+) -> pd.DataFrame:
+    """Download a region of each image at a given size, through the IIIF Image API.
+
+    Useful to study details (a face, an inscription, a corner of a print)
+    without downloading whole images: ``region`` is ``"full"``, ``"square"``,
+    ``"x,y,w,h"`` in pixels or ``"pct:x,y,w,h"`` in percent. The rights gate
+    of :func:`~archive_image.local.download` applies. Returns the table with
+    ``image_local`` pointing to the downloaded regions.
+    """
+    from .local import download
+
+    t = conform(table)
+    has = t["iiif_service"].notna()
+    if not has.any():
+        raise ValueError("No image has a IIIF image service (column iiif_service).")
+    suffix = re.sub(r"[^A-Za-z0-9]+", "_", f"{region} {size}").strip("_")
+    tmp = t.copy()
+    tmp["image_url"] = [
+        iiif_image_url(s, region=region, size=size, quality=quality) if h else None
+        for s, h in zip(t["iiif_service"], has, strict=True)
+    ]
+    tmp["image_thumbnail"] = None
+    tmp["image_local"] = None
+    tmp["photo_id"] = t["photo_id"].astype(str) + "_" + suffix
+    got = download(
+        tmp, folder, size="full", research_cache=research_cache, legal_basis=legal_basis, delay=delay
+    )
+    t["image_local"] = got["image_local"].to_numpy()
+    return t

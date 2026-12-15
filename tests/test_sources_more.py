@@ -450,3 +450,24 @@ def test_bulk_download_streams_and_fails_cleanly(tmp_path, monkeypatch):
     with pytest.raises(aimg.ArchiveError, match="HTTP 500"):
         aimg.bulkfiles._download("https://example.org/bad.csv", tmp_path / "bad.csv")
     assert not (tmp_path / "bad.csv").exists()
+
+
+def test_bulk_nga_joins_its_files(tmp_path):
+    t = aimg.bulk("nga", FIXTURES / "nga")
+    assert len(t) == 2  # the painting in objects.csv is left out
+    r = t.set_index("photo_id").loc["nga:71832"]
+    assert r["title"] == "The Lone Lagoon" and r["photographer"] == "Peter Henry Emerson"
+    assert r["photographer_nationality"] == "British" and r["reuse"] == "open"
+    assert r["image_url"].startswith("https://api.nga.gov/iiif/") and r["photographer_wikidata"].startswith(
+        "Q"
+    )
+    with pytest.raises(FileNotFoundError, match=r"objects\.csv"):
+        aimg.bulk("nga", tmp_path)
+
+
+def test_wpp_story_without_newsletter_invitation():
+    from archive_image.webpages import _wpp_clean
+
+    story = "He trains every day. Are you a photographer and/or passionate about press freedom? Sign up."
+    assert _wpp_clean(story) == "He trains every day."
+    assert _wpp_clean("Are you a photographer? Sign up.") is None and _wpp_clean(None) is None

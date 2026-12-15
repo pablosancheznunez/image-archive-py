@@ -78,6 +78,14 @@
 
 ::: archive_image.example
 
+## Texts, places and reports
+
+::: archive_image.texts
+
+::: archive_image.places
+
+::: archive_image.reports
+
 ## Seeing collections
 
 ::: archive_image.plots

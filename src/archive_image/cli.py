@@ -75,8 +75,8 @@ def build_parser() -> argparse.ArgumentParser:
     o.add_argument("--checkpoint", help="JSON file to save progress to and resume from")
     o.add_argument("--out", "-o")
 
-    b = sub.add_parser("bulk", help="read the photographs of a collection file (met, moma, cma)")
-    b.add_argument("source", choices=["met", "moma", "cma"])
+    b = sub.add_parser("bulk", help="read the photographs of a collection file (met, moma, cma, nga)")
+    b.add_argument("source", choices=["met", "moma", "cma", "nga"])
     b.add_argument("--file", help="a file already downloaded (otherwise it is downloaded once to the cache)")
     b.add_argument("--max", type=int, dest="max_results")
     b.add_argument("--out", "-o")
@@ -120,6 +120,21 @@ def build_parser() -> argparse.ArgumentParser:
         a.add_argument("table", help="an image table (CSV, TSV, JSON or Parquet)")
         a.add_argument("--legal-basis", help="legal basis to analyse images that are not open, in memory")
         a.add_argument("--out", "-o")
+
+    tx = sub.add_parser("text", help="frequent terms, characteristic words and themes of the texts")
+    tx.add_argument("table")
+    tx.add_argument("--by", help="grouping: decade, year or a column such as source")
+    tx.add_argument("--out", "-o", help="folder for the result tables (CSV)")
+
+    pl = sub.add_parser("places", help="add country codes and continents to a table")
+    pl.add_argument("table")
+    pl.add_argument("--out", "-o")
+
+    rp = sub.add_parser("report", help="write a self-contained HTML report of a table")
+    rp.add_argument("table")
+    rp.add_argument("--out", "-o", required=True, help="HTML file to write")
+    rp.add_argument("--title", default="Photographs across archives")
+    rp.add_argument("--features", help="a table of features from 'archive-image features'")
 
     pol = sub.add_parser("policy", help="check robots.txt and text and data mining reservations of a URL")
     pol.add_argument("url")
@@ -204,6 +219,21 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "duplicates": aimg.duplicates,
             }[args.command]
             _write(fn(_read(args.table), legal_basis=args.legal_basis), args.out)
+        elif args.command == "text":
+            result = aimg.text(_read(args.table), by=args.by)
+            if args.out:
+                written = result.save(args.out)
+                print(f"Wrote {len(written)} tables to {args.out}")
+            else:
+                print(result.terms.head(20).to_string(index=False))
+                if not result.keyness.empty:
+                    print()
+                    print(result.keyness.to_string(index=False))
+        elif args.command == "places":
+            _write(aimg.fill_places(_read(args.table)), args.out)
+        elif args.command == "report":
+            feats = _read(args.features) if args.features else None
+            print(aimg.report(_read(args.table), args.out, features=feats, title=args.title))
         elif args.command == "policy":
             for k, v in aimg.site_policy(args.url).to_dict().items():
                 print(f"{k}: {v}")

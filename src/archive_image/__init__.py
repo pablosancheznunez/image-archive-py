@@ -29,10 +29,13 @@ from . import (
     local,
     normalise,
     oai,
+    places,
     plots,
     plugins,
     policy,
+    reports,
     table,
+    texts,
     visual,
     webpages,
     wikidata,
@@ -54,16 +57,19 @@ from .embeddings import Embeddings, embed
 from .example import example, sources
 from .files import dictionary, export, read_table
 from .http import ArchiveError, configure
-from .iiif import build_manifest, iiif_image_url, parse_manifest, read_annotations, read_iiif
+from .iiif import build_manifest, iiif_image_url, iiif_region, parse_manifest, read_annotations, read_iiif
 from .images import ImageAccessWarning, read_image
 from .linked import sparql
 from .local import download, embedded_metadata, fill_from_embedded, read_folder
 from .normalise import classify_process, classify_rights, parse_dates, processes
 from .oai import harvest, parse_oai
+from .places import country_code, fill_places
 from .plots import image_plot, montage, palette_strip, show_grid, timeline
 from .plugins import Connector, connectors, register_source
 from .policy import site_policy
+from .reports import report
 from .table import COLUMNS, combine, conform, measures, new_table, schema
+from .texts import text, themes
 from .visual import (
     features,
     photo,
@@ -108,6 +114,7 @@ __all__ = [
     "configure",
     "conform",
     "connectors",
+    "country_code",
     "decade",
     "dedup",
     "dictionary",
@@ -121,10 +128,12 @@ __all__ = [
     "files",
     "fill_from_embedded",
     "fill_makers",
+    "fill_places",
     "harvest",
     "http",
     "iiif",
     "iiif_image_url",
+    "iiif_region",
     "image_plot",
     "images",
     "link_makers",
@@ -145,6 +154,7 @@ __all__ = [
     "photo",
     "photo_dof",
     "photo_tone",
+    "places",
     "plots",
     "plugins",
     "policy",
@@ -160,6 +170,8 @@ __all__ = [
     "read_table",
     "recipes",
     "register_source",
+    "report",
+    "reports",
     "representation",
     "schema",
     "search",
@@ -168,6 +180,9 @@ __all__ = [
     "sources",
     "sparql",
     "table",
+    "text",
+    "texts",
+    "themes",
     "timeline",
     "vis",
     "vis_balance",

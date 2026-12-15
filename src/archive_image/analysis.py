@@ -7,9 +7,12 @@ they estimate a proportion.
 
 from __future__ import annotations
 
+import json
 import math
+import os
 from dataclasses import dataclass, field, fields
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -55,7 +58,27 @@ class Analysis:
         return "\n".join(lines)
 
     def __dir__(self) -> list[str]:
-        return [*(f.name for f in fields(self)), *self.tables]
+        return [*(f.name for f in fields(self)), "save", *self.tables]
+
+    def save(self, folder: str | os.PathLike[str]) -> list[Path]:
+        """Write each table as CSV, and the notes as JSON, to a folder.
+
+        Files are named after the analysis and the table, such as
+        ``composition_by_period.csv``, ready to attach to a paper as
+        supplementary material. Returns the paths written.
+        """
+        out = Path(folder).expanduser()
+        out.mkdir(parents=True, exist_ok=True)
+        written = []
+        for key, df in self.tables.items():
+            path = out / f"{self.name}_{key}.csv"
+            df.to_csv(path, index=False, lineterminator="\n")
+            written.append(path)
+        notes = out / f"{self.name}_notes.json"
+        notes.write_text(
+            json.dumps(self.notes, indent=2, default=str, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        return [*written, notes]
 
 
 def decade(table: pd.DataFrame) -> pd.Series:

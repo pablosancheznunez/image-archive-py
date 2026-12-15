@@ -9,6 +9,7 @@ photograph a museum holds, not only those a search returns.
 | ``met`` | MetObjects.csv, about 340 MB | Not in the file; use :func:`search` for image links |
 | ``moma`` | Artworks.csv, about 73 MB | Links; most images are in copyright |
 | ``cma`` | data.csv, about 130 MB | Links for CC0 works |
+| ``nga`` | Four open data files of the National Gallery of Art, about 220 MB | IIIF; CC0 for open access |
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from ._util import num1, plain_text, str1, strs, to_json, utc_now, wikidata_id
 from .normalise import parse_cm
 from .table import new_table
 
-__all__ = ["BULK_FILES", "bulk", "normalise_cma_row", "normalise_met_row", "normalise_moma_row"]
+__all__ = ["BULK_FILES", "NGA_FILES", "bulk", "normalise_cma_row", "normalise_met_row", "normalise_moma_row"]
 
 _CC0 = "https://creativecommons.org/publicdomain/zero/1.0/"
 
@@ -50,6 +51,10 @@ BULK_FILES: dict[str, dict[str, str]] = {
         "value": "Photograph",
     },
 }
+
+
+NGA_FILES = ("objects", "published_images", "objects_constituents", "constituents")
+_NGA = "https://github.com/NationalGalleryOfArt/opendata/raw/main/data/{}.csv"
 
 
 def _cache_dir() -> Path:
@@ -86,11 +91,13 @@ def bulk(
     Parameters
     ----------
     source
-        ``"met"``, ``"moma"`` or ``"cma"``.
+        ``"met"``, ``"moma"``, ``"cma"`` or ``"nga"`` (National Gallery of
+        Art, Washington).
     file
-        A file already downloaded. If ``None``, the file is downloaded once to
-        the cache folder (``configure(cache=...)``, or
-        ``~/.cache/archive-image``) and reused afterwards.
+        A file already downloaded (for ``"nga"``, the folder with its four
+        files). If ``None``, the files are downloaded once to the cache
+        folder (``configure(cache=...)``, or ``~/.cache/archive-image``) and
+        reused afterwards.
     max_results
         Maximum number of photographs.
     chunksize
@@ -107,8 +114,10 @@ def bulk(
     >>> moma = aimg.bulk("moma")  # doctest: +SKIP
 
     """
+    if source == "nga":
+        return _bulk_nga(file, max_results)
     if source not in BULK_FILES:
-        raise ValueError(f"source must be one of {', '.join(BULK_FILES)}")
+        raise ValueError(f"source must be one of {', '.join([*BULK_FILES, 'nga'])}")
     spec = BULK_FILES[source]
     path = Path(file).expanduser() if file is not None else _cache_dir() / spec["url"].rsplit("/", 1)[-1]
     if file is None and not path.exists():
@@ -289,3 +298,148 @@ def normalise_cma_row(d: Mapping[str, Any], prov: Mapping[str, Any] | None = Non
         "source_record": to_json(dict(d)),
         **(prov or {}),
     }
+
+
+def _bulk_nga(folder: str | os.PathLike[str] | None, max_results: int | None) -> pd.DataFrame:
+    """Read the photographs of the National Gallery of Art, joining its four open data files."""
+    import warnings
+
+    root = Path(folder).expanduser() if folder is not None else _cache_dir() / "nga"
+    missing = [n for n in NGA_FILES if not (root / f"{n}.csv").exists()]
+    if missing and folder is not None:
+        raise FileNotFoundError(f"{root} lacks {', '.join(f'{m}.csv' for m in missing)}")
+    if missing:
+        warnings.warn(
+            f"Downloading the National Gallery of Art's open data (about 220 MB) to {root}; "
+            "it is reused next time.",
+            stacklevel=3,
+        )
+        for n in missing:
+            _download(_NGA.format(n), root / f"{n}.csv")
+
+    def read(name: str, cols: list[str]) -> pd.DataFrame:
+        return pd.read_csv(
+            root / f"{name}.csv",
+            dtype=str,
+            usecols=lambda c: c in cols,
+            keep_default_na=False,
+            na_values=[""],
+            encoding="utf-8-sig",
+        )
+
+    objects = read(
+        "objects",
+        [
+            "objectid",
+            "uuid",
+            "accessionnum",
+            "title",
+            "displaydate",
+            "beginyear",
+            "endyear",
+            "medium",
+            "dimensions",
+            "inscription",
+            "markings",
+            "attribution",
+            "provenancetext",
+            "creditline",
+            "classification",
+            "subclassification",
+            "departmentabbr",
+            "portfolio",
+            "series",
+            "wikidataid",
+        ],
+    )
+    objects = objects[objects["classification"] == "Photograph"]
+    if max_results is not None:
+        objects = objects.head(max_results)
+    images = read(
+        "published_images",
+        [
+            "depictstmsobjectid",
+            "iiifurl",
+            "iiifthumburl",
+            "viewtype",
+            "openaccess",
+            "assistivetext",
+            "sequence",
+        ],
+    )
+    images = images[images["depictstmsobjectid"].isin(objects["objectid"])]
+    images = images.assign(_primary=images["viewtype"] != "primary").sort_values(["_primary", "sequence"])
+    images = images.drop_duplicates("depictstmsobjectid").set_index("depictstmsobjectid")
+    links = read("objects_constituents", ["objectid", "constituentid", "roletype", "role", "displayorder"])
+    links = links[(links["roletype"] == "artist") & links["objectid"].isin(objects["objectid"])]
+    links = links.assign(_order=pd.to_numeric(links["displayorder"], errors="coerce")).sort_values("_order")
+    people = read(
+        "constituents",
+        [
+            "constituentid",
+            "forwarddisplayname",
+            "ulanid",
+            "wikidataid",
+            "nationality",
+            "beginyear",
+            "endyear",
+            "displaydate",
+            "constituenttype",
+        ],
+    ).set_index("constituentid")
+    makers = links.merge(people, left_on="constituentid", right_index=True, how="left")
+    first = makers.drop_duplicates("objectid").set_index("objectid")
+    prov = {"access_mode": "bulk", "request_url": _NGA.format("objects"), "retrieved_at": utc_now()}
+    rows = []
+    for o in objects.to_dict("records"):
+        oid = o["objectid"]
+        im = images.loc[oid].to_dict() if oid in images.index else {}
+        mk = first.loc[oid].to_dict() if oid in first.index else {}
+        open_ = str(im.get("openaccess")) == "1"
+        service = str1(im.get("iiifurl"))
+        h, w = parse_cm(o.get("dimensions"))
+        rows.append(
+            {
+                "source": "nga",
+                "source_id": oid,
+                "url": f"https://www.nga.gov/collection/art-object-page.{oid}.html",
+                "title": str1(o.get("title")),
+                "photographer": str1(mk.get("forwarddisplayname")) or str1(o.get("attribution")),
+                "photographer_bio": str1(mk.get("displaydate")),
+                "photographer_nationality": None
+                if str(mk.get("nationality")) in ("Unknown", "nan", "None")
+                else str1(mk.get("nationality")),
+                "photographer_birth": num1(mk.get("beginyear")),
+                "photographer_death": num1(mk.get("endyear")),
+                "photographer_ulan": str1(mk.get("ulanid")),
+                "photographer_wikidata": wikidata_id(mk.get("wikidataid")),
+                "role": str1(mk.get("role")),
+                "date_text": str1(o.get("displaydate")),
+                "date_start": num1(o.get("beginyear")),
+                "date_end": num1(o.get("endyear")),
+                "medium": str1(o.get("medium")),
+                "classification": str1(o.get("classification")),
+                "format": str1(o.get("subclassification")),
+                "dimensions": str1(o.get("dimensions")),
+                "height_cm": h,
+                "width_cm": w,
+                "inscriptions": plain_text(strs([o.get("inscription"), o.get("markings")], sep="\n")),
+                "provenance_text": plain_text(o.get("provenancetext")),
+                "description": str1(im.get("assistivetext")),
+                "collection": strs([o.get("portfolio"), o.get("series")]),
+                "institution": "National Gallery of Art",
+                "department": str1(o.get("departmentabbr")),
+                "credit_line": str1(o.get("creditline")),
+                "accession": str1(o.get("accessionnum")),
+                "iiif_service": service,
+                "image_url": f"{service}/full/!1600,1600/0/default.jpg" if service and open_ else None,
+                "image_thumbnail": str1(im.get("iiifthumburl")) if open_ else None,
+                "metadata_rights": "CC0",
+                "rights_text": "CC0 (open access)" if open_ else "In copyright or restricted; see the NGA",
+                "rights_uri": _CC0 if open_ else None,
+                "reuse": "open" if open_ else "restricted",
+                "source_record": to_json({**o, "image": im, "maker": mk}),
+                **prov,
+            }
+        )
+    return new_table(rows)

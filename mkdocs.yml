@@ -26,6 +26,7 @@ nav:
       - Measuring images: measures.md
       - Analysing collections: analysis.md
       - Seeing collections: visualise.md
+      - Texts, places and reports: texts.md
       - Linking makers to Wikidata: makers.md
       - Large collections: scale.md
       - Writing a connector: connectors.md

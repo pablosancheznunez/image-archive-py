@@ -248,13 +248,23 @@ def wpp_parse_detail(html: str) -> dict[str, Any]:
         "agency": _text(doc.find(**_cls("photo-details-new__top-info-photographer-company"))),
         "date_taken": _text(split.find("span")) if split else None,
         "caption": _text(doc.find(**_cls("split-text__title"))),
-        "story": _text(doc.find(**_cls("photo-details-new__content-right-text"))),
+        "story": _wpp_clean(_text(doc.find(**_cls("photo-details-new__content-right-text")))),
         "bio": _text(doc.find(**_cls("photo-details-new__author-text"))),
         "jury": _text(doc.find(**_cls("photo-details-new__jury-text"))),
         "image": (src if str(src).startswith("http") else WPP + str(src)).split("?")[0] if src else None,
         "technical": tech,
     }
     return {k: v for k, v in out.items() if v not in (None, {}, "")}
+
+
+_WPP_PROMO = re.compile(r"\s*Are you a photographer\b.*$", re.IGNORECASE | re.DOTALL)
+
+
+def _wpp_clean(text: str | None) -> str | None:
+    """Remove the newsletter invitation that the site appends to every story."""
+    if not text:
+        return text
+    return _WPP_PROMO.sub("", text).strip() or None
 
 
 def _wpp_label(label: str | None) -> dict[str, Any]:

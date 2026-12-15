@@ -49,8 +49,8 @@ getty = aimg.search("getty", "street")                      # J. Paul Getty Muse
 
 ## Whole collections in one file
 
-The Met, MoMA and the Cleveland Museum of Art publish their whole collection
-as a CSV file. `bulk()` downloads it once to the cache and keeps the
+The Met, MoMA, the Cleveland Museum of Art and the National Gallery of Art
+(Washington) publish their whole collection as CSV files. `bulk()` downloads it once to the cache and keeps the
 photographs: every photograph the museum holds, not only what a search
 returns.
 
@@ -58,6 +58,7 @@ returns.
 moma = aimg.bulk("moma")                  # Artworks.csv, about 73 MB
 met = aimg.bulk("met", max_results=5000)  # MetObjects.csv, about 340 MB
 cma = aimg.bulk("cma", "data.csv")        # a file you already have
+nga = aimg.bulk("nga")                    # National Gallery of Art: four files, joined
 ```
 
 ## Websites without an API

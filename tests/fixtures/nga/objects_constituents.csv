@@ -1,0 +1,17 @@
+objectid,constituentid,displayorder,roletype,role,prefix,suffix,displaydate,beginyear,endyear,country,zipcode
+71832,12,3,owner,current owner,,,1990 -,1990,,United States,20565
+71832,1447,1,donor,donor,,,,,,United States,19034
+71832,1447,2,owner,previous owner,,,- 1990,,1990,,
+71832,1447,4,donor,source,,,,,,United States,19034
+71832,1637,1,owner,previous owner,,,- 1990,,1990,,
+71832,1637,2,donor,donor,,,,,,United States,19034
+71832,1637,3,donor,source,,,,,,United States,19034
+71832,6750,1,artist,artist,,,,,,,
+71836,12,3,owner,current owner,,,1990 -,1990,,United States,20565
+71836,1447,1,donor,donor,,,,,,United States,19034
+71836,1447,1,owner,previous owner,,,- 1990,,1990,,
+71836,1447,4,donor,source,,,,,,United States,19034
+71836,1637,2,donor,donor,,,,,,United States,19034
+71836,1637,2,owner,previous owner,,,- 1990,,1990,,
+71836,1637,3,donor,source,,,,,,United States,19034
+71836,6750,1,artist,artist,,,,,,,
