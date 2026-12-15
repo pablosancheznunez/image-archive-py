@@ -13,7 +13,7 @@ HERE = Path(__file__).parent
 REPO = "pablosancheznunez/archive-image"
 INSTALL = (
     "# On Colab or a fresh environment: install archive-image with the notebook extras.\n"
-    f'%pip install -q "archive-image[notebook] @ git+https://github.com/{REPO}"'
+    '%pip install -q "archive-image[notebook]"'
 )
 SETUP = (
     "import archive_image as aimg\n"

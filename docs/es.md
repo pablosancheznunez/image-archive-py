@@ -9,8 +9,8 @@ comparten esquema y dan los mismos resultados.
 ## Instalación
 
 ```bash
-pip install "archive-image @ git+https://github.com/pablosancheznunez/archive-image"
-pip install "archive-image[notebook,people] @ git+https://github.com/pablosancheznunez/archive-image"  # con gráficos y caras
+pip install archive-image
+pip install "archive-image[notebook,people]"  # con gráficos y caras
 ```
 
 ## Primeros pasos

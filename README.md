@@ -34,13 +34,16 @@ on the same images (see [Validation](#validation)).
 ## Installation
 
 ```bash
-pip install git+https://github.com/pablosancheznunez/archive-image
+pip install archive-image
 # optional extras
-pip install "archive-image[parquet,embeddings] @ git+https://github.com/pablosancheznunez/archive-image"
+pip install "archive-image[notebook,people,parquet,embeddings]"
+# the development version
+pip install git+https://github.com/pablosancheznunez/archive-image
 ```
 
 Python 3.10 or later. The core needs only numpy, pandas, Pillow, requests and Beautiful Soup;
-`[notebook]` adds matplotlib, tqdm and IPython.
+`[notebook]` adds matplotlib, tqdm and IPython; `[people]` OpenCV for faces;
+`[parquet]` pyarrow; `[embeddings]` CLIP.
 
 To start without installing anything, open the
 [notebooks](https://pablosancheznunez.com/archive-image/notebooks/) in Colab:
