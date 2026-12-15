@@ -1,0 +1,531 @@
+{
+ "apikey": "api2demo",
+ "success": true,
+ "requestNumber": 999,
+ "itemsCount": 1,
+ "totalResults": 1,
+ "items": [
+  {
+   "completeness": 6,
+   "country": [
+    "Germany"
+   ],
+   "dataProvider": [
+    "DFF \u2013 German Film Institute & Film Museum"
+   ],
+   "dcCreator": [
+    "Joe D\u2019Souza"
+   ],
+   "dcCreatorLangAware": {
+    "def": [
+     "Joe D\u2019Souza"
+    ]
+   },
+   "dcDescription": [
+    "Nawazuddin Siddiqui in \"Photograph\" (2018)",
+    "Nawazuddin Siddiqui in \"Photograph\" (2018)"
+   ],
+   "dcDescriptionLangAware": {
+    "de": [
+     "Nawazuddin Siddiqui in \"Photograph\" (2018)"
+    ],
+    "en": [
+     "Nawazuddin Siddiqui in \"Photograph\" (2018)"
+    ]
+   },
+   "dcSubjectLangAware": {
+    "zxx": [
+     "Nawazuddin Siddiqui"
+    ]
+   },
+   "dcTitleLangAware": {
+    "zxx": [
+     "Photograph"
+    ]
+   },
+   "dcTypeLangAware": {
+    "def": [
+     "http://data.europeana.eu/concept/48",
+     "http://vocab.getty.edu/aat/300134997",
+     "http://vocab.getty.edu/aat/300046300"
+    ]
+   },
+   "edmConcept": [
+    "http://vocab.getty.edu/aat/300134997",
+    "http://data.europeana.eu/concept/48",
+    "http://vocab.getty.edu/aat/300046300"
+   ],
+   "edmConceptLabel": [
+    {
+     "def": "film stills"
+    },
+    {
+     "def": "Photograph"
+    },
+    {
+     "def": "photographs"
+    },
+    {
+     "def": "Standfoto (Visuelles Werk)"
+    },
+    {
+     "def": "Fotografie"
+    },
+    {
+     "def": "Foto"
+    },
+    {
+     "def": "fotogrammi"
+    },
+    {
+     "def": "Fotografia"
+    },
+    {
+     "def": "fotografie"
+    },
+    {
+     "def": "filmfoto's"
+    },
+    {
+     "def": "Foto"
+    },
+    {
+     "def": "foto's"
+    },
+    {
+     "def": "fotogramas (cine)"
+    },
+    {
+     "def": "Fotograf\u00eda"
+    },
+    {
+     "def": "fotograf\u00edas (obra visual)"
+    },
+    {
+     "def": "\u0424\u043e\u0442\u043e\u0433\u0440\u0430\u0444\u0438\u044f"
+    },
+    {
+     "def": "Valokuva"
+    },
+    {
+     "def": "Fotografia"
+    },
+    {
+     "def": "fotografias (obras visuais)"
+    },
+    {
+     "def": "\u0421\u043d\u0438\u043c\u043a\u0430"
+    },
+    {
+     "def": "Fotografija"
+    },
+    {
+     "def": "Fotografija"
+    },
+    {
+     "def": "Fotoatt\u0113ls"
+    },
+    {
+     "def": "Photographie"
+    },
+    {
+     "def": "photographies"
+    },
+    {
+     "def": "F\u00e9nyk\u00e9p"
+    },
+    {
+     "def": "Fotografia"
+    },
+    {
+     "def": "Fotografija"
+    },
+    {
+     "def": "Grianghraf"
+    },
+    {
+     "def": "Fotografia"
+    },
+    {
+     "def": "Fotografi"
+    },
+    {
+     "def": "Fotografija"
+    },
+    {
+     "def": "\u03a6\u03c9\u03c4\u03bf\u03b3\u03c1\u03b1\u03c6\u03af\u03b1"
+    },
+    {
+     "def": "Foto"
+    },
+    {
+     "def": "Fotografie"
+    },
+    {
+     "def": "Argazki"
+    },
+    {
+     "def": "Fotografia"
+    },
+    {
+     "def": "Fotografi"
+    },
+    {
+     "def": "Fotografie"
+    }
+   ],
+   "edmConceptPrefLabelLangAware": {
+    "de": [
+     "Standfoto (Visuelles Werk)",
+     "Fotografie",
+     "Foto"
+    ],
+    "ru": [
+     "\u0424\u043e\u0442\u043e\u0433\u0440\u0430\u0444\u0438\u044f"
+    ],
+    "fi": [
+     "Valokuva"
+    ],
+    "pt": [
+     "Fotografia",
+     "fotografias (obras visuais)"
+    ],
+    "bg": [
+     "\u0421\u043d\u0438\u043c\u043a\u0430"
+    ],
+    "lt": [
+     "Fotografija"
+    ],
+    "hr": [
+     "Fotografija"
+    ],
+    "lv": [
+     "Fotoatt\u0113ls"
+    ],
+    "fr": [
+     "photographies",
+     "Photographie"
+    ],
+    "hu": [
+     "F\u00e9nyk\u00e9p"
+    ],
+    "sk": [
+     "Fotografia"
+    ],
+    "sl": [
+     "Fotografija"
+    ],
+    "ga": [
+     "Grianghraf"
+    ],
+    "ca": [
+     "Fotografia"
+    ],
+    "sv": [
+     "Fotografi"
+    ],
+    "mt": [
+     "Fotografija"
+    ],
+    "el": [
+     "\u03a6\u03c9\u03c4\u03bf\u03b3\u03c1\u03b1\u03c6\u03af\u03b1"
+    ],
+    "en": [
+     "film stills",
+     "photographs",
+     "Photograph"
+    ],
+    "it": [
+     "fotografie",
+     "fotogrammi",
+     "Fotografia"
+    ],
+    "es": [
+     "fotogramas (cine)",
+     "fotograf\u00edas (obra visual)",
+     "Fotograf\u00eda"
+    ],
+    "et": [
+     "Foto"
+    ],
+    "cs": [
+     "Fotografie"
+    ],
+    "eu": [
+     "Argazki"
+    ],
+    "pl": [
+     "Fotografia"
+    ],
+    "da": [
+     "Fotografi"
+    ],
+    "ro": [
+     "Fotografie"
+    ],
+    "nl": [
+     "foto's",
+     "Foto",
+     "filmfoto's"
+    ]
+   },
+   "edmDatasetName": [
+    "08604_Deutsches_Filminstitut"
+   ],
+   "edmIsShownAt": [
+    "https://www.filmportal.de/node/1582081"
+   ],
+   "edmIsShownBy": [
+    "https://www.filmportal.de/sites/default/files/image/2019-07/fn106830_pic_05.jpg"
+   ],
+   "edmPreview": [
+    "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.filmportal.de%2Fsites%2Fdefault%2Ffiles%2Fimage%2F2019-07%2Ffn106830_pic_05.jpg&type=IMAGE"
+   ],
+   "edmTimespan": [
+    "http://data.europeana.eu/timespan/21",
+    "#2017-10-24"
+   ],
+   "edmTimespanLabel": [
+    {
+     "def": "21. Jahrhundert"
+    },
+    {
+     "def": "XXI \u0432\u0435\u043a"
+    },
+    {
+     "def": "2000-luku"
+    },
+    {
+     "def": "S\u00e9culo XXI"
+    },
+    {
+     "def": "21 \u0432\u0435\u043a"
+    },
+    {
+     "def": "XXI am\u017eius"
+    },
+    {
+     "def": "21. gadsimts"
+    },
+    {
+     "def": "21. stolje\u0107e"
+    },
+    {
+     "def": "XXIe si\u00e8cle"
+    },
+    {
+     "def": "21. sz\u00e1zad"
+    },
+    {
+     "def": "21. storo\u010die"
+    },
+    {
+     "def": "21. stoletje"
+    },
+    {
+     "def": "21\u00fa haois"
+    },
+    {
+     "def": "Segle XXI"
+    },
+    {
+     "def": "2000-talet"
+    },
+    {
+     "def": "21\u03bf\u03c2 \u03b1\u03b9\u03ce\u03bd\u03b1\u03c2"
+    },
+    {
+     "def": "21st century"
+    },
+    {
+     "def": "XXI secolo"
+    },
+    {
+     "def": "Siglo XXI"
+    },
+    {
+     "def": "21. sajand"
+    },
+    {
+     "def": "XXI. mendea"
+    },
+    {
+     "def": "21. stolet\u00ed"
+    },
+    {
+     "def": "XXI wiek"
+    },
+    {
+     "def": "Secolul al XXI-lea"
+    },
+    {
+     "def": "21. \u00e5rhundrede"
+    },
+    {
+     "def": "21e eeuw"
+    },
+    {
+     "def": "http://www.wikidata.org/entity/Q6939"
+    },
+    {
+     "def": "http://data.culture.fr/thesaurus/resource/ark:/67717/T4-46"
+    },
+    {
+     "def": "http://id.loc.gov/authorities/names/sh85139024"
+    },
+    {
+     "def": "http://id.loc.gov/authorities/names/sh2002012478"
+    },
+    {
+     "def": "http://data.bnf.fr/ark:/12148/cb11930812p"
+    },
+    {
+     "def": "http://id.nlm.nih.gov/mesh/D049674"
+    },
+    {
+     "def": "https://www.freebase.com/m/08b43"
+    },
+    {
+     "def": "https://g.co/kg/m/08b43"
+    },
+    {
+     "def": "http://id.nlm.nih.gov/mesh/K01.400.504.984"
+    },
+    {
+     "def": "http://vocab.getty.edu/aat/300404515"
+    },
+    {
+     "def": "http://id.worldcat.org/fast/1159816"
+    },
+    {
+     "def": "http://babelnet.org/rdf/s01157225n"
+    },
+    {
+     "def": "http://dbpedia.org/resource/21st_century"
+    },
+    {
+     "def": "2017-10-24"
+    }
+   ],
+   "edmTimespanLabelLangAware": {
+    "de": [
+     "21. Jahrhundert"
+    ],
+    "ru": [
+     "XXI \u0432\u0435\u043a"
+    ],
+    "fi": [
+     "2000-luku"
+    ],
+    "pt": [
+     "S\u00e9culo XXI"
+    ],
+    "bg": [
+     "21 \u0432\u0435\u043a"
+    ],
+    "lt": [
+     "XXI am\u017eius"
+    ],
+    "lv": [
+     "21. gadsimts"
+    ],
+    "hr": [
+     "21. stolje\u0107e"
+    ],
+    "fr": [
+     "XXIe si\u00e8cle"
+    ],
+    "hu": [
+     "21. sz\u00e1zad"
+    ],
+    "sk": [
+     "21. storo\u010die"
+    ],
+    "sl": [
+     "21. stoletje"
+    ],
+    "ga": [
+     "21\u00fa haois"
+    ],
+    "ca": [
+     "Segle XXI"
+    ],
+    "sv": [
+     "2000-talet"
+    ],
+    "el": [
+     "21\u03bf\u03c2 \u03b1\u03b9\u03ce\u03bd\u03b1\u03c2"
+    ],
+    "en": [
+     "21st century"
+    ],
+    "it": [
+     "XXI secolo"
+    ],
+    "es": [
+     "Siglo XXI"
+    ],
+    "et": [
+     "21. sajand"
+    ],
+    "eu": [
+     "XXI. mendea"
+    ],
+    "cs": [
+     "21. stolet\u00ed"
+    ],
+    "zxx": [
+     "2017-10-24"
+    ],
+    "pl": [
+     "XXI wiek"
+    ],
+    "ro": [
+     "Secolul al XXI-lea"
+    ],
+    "da": [
+     "21. \u00e5rhundrede"
+    ],
+    "nl": [
+     "21e eeuw"
+    ]
+   },
+   "europeanaCollectionName": [
+    "08604_Deutsches_Filminstitut"
+   ],
+   "europeanaCompleteness": 6,
+   "guid": "https://www.europeana.eu/item/08604/_filmportal_de_node_1582081?utm_source=api&utm_medium=api&utm_campaign=api2demo",
+   "id": "/08604/_filmportal_de_node_1582081",
+   "index": 0,
+   "language": [
+    "de"
+   ],
+   "link": "https://api.europeana.eu/record/08604/_filmportal_de_node_1582081.json?wskey=api2demo",
+   "organizations": [
+    "http://data.europeana.eu/organization/4254",
+    "http://data.europeana.eu/organization/1585"
+   ],
+   "previewNoDistribute": false,
+   "provider": [
+    "The European Film Gateway"
+   ],
+   "rights": [
+    "http://rightsstatements.org/vocab/InC/1.0/"
+   ],
+   "score": 21.313482,
+   "timestamp": 1788021152396,
+   "timestamp_created": "2024-04-08T07:22:47.241Z",
+   "timestamp_created_epoch": 1712560967241,
+   "timestamp_update": "2026-07-15T16:54:50.596Z",
+   "timestamp_update_epoch": 1784134490596,
+   "title": [
+    "Photograph",
+    "Photograph"
+   ],
+   "type": "IMAGE",
+   "ugc": [
+    false
+   ]
+  }
+ ]
+}

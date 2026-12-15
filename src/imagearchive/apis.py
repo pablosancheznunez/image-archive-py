@@ -1,0 +1,608 @@
+"""Search the public APIs of museums and aggregators.
+
+| Source          | Collection                                              | Key |
+|-----------------|---------------------------------------------------------|-----|
+| ``met``         | The Metropolitan Museum of Art                          | No  |
+| ``aic``         | Art Institute of Chicago                                | No  |
+| ``cma``         | Cleveland Museum of Art                                 | No  |
+| ``europeana``   | Europeana (thousands of European institutions)          | Free, ``EUROPEANA_API_KEY`` |
+| ``smithsonian`` | Smithsonian Open Access                                 | Free, ``SMITHSONIAN_API_KEY`` |
+| ``commons``     | Wikimedia Commons                                       | No  |
+
+The package never requests API keys on your behalf.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from collections.abc import Callable, Mapping
+from typing import Any
+from urllib.parse import quote
+
+import pandas as pd
+
+from . import http
+from ._util import num1, plain_text, str1, strs, texts_of, to_json, utc_now, wikidata_id
+from .normalise import classify_rights, parse_cm
+from .table import new_table
+
+__all__ = [
+    "SOURCES",
+    "normalise_aic",
+    "normalise_cma",
+    "normalise_commons",
+    "normalise_europeana",
+    "normalise_met",
+    "normalise_smithsonian",
+    "search",
+]
+
+SOURCES = ("met", "aic", "cma", "europeana", "smithsonian", "commons")
+_CC0 = "https://creativecommons.org/publicdomain/zero/1.0/"
+
+
+def _enc(x: Any) -> str:
+    return quote(str(x), safe="")
+
+
+def _prov(mode: str, url: str) -> dict[str, Any]:
+    return {"access_mode": mode, "request_url": http._redact(url), "retrieved_at": utc_now()}
+
+
+def search(
+    source: str,
+    query: str | None = None,
+    *,
+    max_results: int = 100,
+    object_type: str | None = "photograph",
+    open_only: bool = False,
+    date_from: int | None = None,
+    date_to: int | None = None,
+    key: str | None = None,
+    delay: float = 0.5,
+) -> pd.DataFrame:
+    """Search images through an archive's public API.
+
+    Results are returned in the common schema; every record keeps the full
+    original response in ``source_record``.
+
+    Parameters
+    ----------
+    source
+        One of :data:`SOURCES`.
+    query
+        Search terms.
+    max_results
+        Maximum number of records.
+    object_type
+        ``"photograph"`` (the default) restricts the search to photographs
+        where the API allows it; ``None`` searches every type of object with
+        images (paintings, prints, drawings, maps, ...).
+    open_only
+        Keep only images that can be reused freely.
+    date_from, date_to
+        Years to restrict the search to.
+    key
+        API key for sources that need one; otherwise the environment variable
+        ``<SOURCE>_API_KEY`` is used.
+    delay
+        Seconds between requests to the same host.
+
+    Examples
+    --------
+    >>> import imagearchive as ia
+    >>> streets = ia.search("aic", "street", max_results=20)  # doctest: +SKIP
+
+    """
+    if source not in SOURCES:
+        raise ValueError(f"Unknown source {source!r}; choose one of {', '.join(SOURCES)}.")
+    key = key if key is not None else os.environ.get(f"{source.upper()}_API_KEY", "")
+    photo = object_type is not None and object_type.lower().startswith("photo")
+    fns: dict[str, Callable[[], list[dict[str, Any]]]] = {
+        "met": lambda: _search_met(query, max_results, photo, date_from, date_to, delay),
+        "aic": lambda: _search_aic(query, max_results, object_type, delay),
+        "cma": lambda: _search_cma(query, max_results, object_type, open_only, date_from, date_to, delay),
+        "europeana": lambda: _search_europeana(query, max_results, photo, open_only, key, delay),
+        "smithsonian": lambda: _search_smithsonian(query, max_results, photo, key, delay),
+        "commons": lambda: _search_commons(query, max_results, photo, delay),
+    }
+    out = new_table(fns[source]()[:max_results])
+    if open_only:
+        out = out[out["reuse"] == "open"]
+    if date_from is not None:
+        out = out[out["date_end"].isna() | (out["date_end"] >= date_from)]
+    if date_to is not None:
+        out = out[out["date_start"].isna() | (out["date_start"] <= date_to)]
+    return out.reset_index(drop=True)
+
+
+# The Met ---------------------------------------------------------------------
+
+_MET = "https://collectionapi.metmuseum.org/public/collection"
+
+
+def _search_met(
+    query: str | None, n: int, photo: bool, date_from: int | None, date_to: int | None, delay: float
+) -> list[dict[str, Any]]:
+    ids: list[int] = []
+    offset = 0
+    while True:
+        url = f"{_MET}/v1.1/search?hasImages=true&q={_enc(query or '*')}"
+        if photo:
+            url += "&departmentId=19"
+        if date_from is not None:
+            url += f"&dateBegin={date_from}"
+        if date_to is not None:
+            url += f"&dateEnd={date_to}"
+        url += f"&limit=100&offset={offset}"
+        res = http.get_json(url, delay=delay)
+        got = res.get("objectIDs") or []
+        ids.extend(got)
+        offset += 100
+        if not got or len(ids) >= n or offset >= (res.get("total") or 0):
+            break
+    rows = []
+    for oid in ids[:n]:
+        url = f"{_MET}/v1/objects/{oid}"
+        try:
+            obj = http.get_json(url, delay=max(delay, 0.1))
+        except http.ArchiveError:
+            continue
+        rows.append(normalise_met(obj, _prov("api", url)))
+    return rows
+
+
+def normalise_met(obj: Mapping[str, Any], prov: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Turn a record of The Met's API into a row of the schema."""
+    pd_ = bool(obj.get("isPublicDomain"))
+    tags = obj.get("tags") or []
+    h, w = parse_cm(obj.get("dimensions"))
+    death = num1(obj.get("artistEndDate"))
+    return {
+        "source": "met",
+        "source_id": str1(obj.get("objectID")),
+        "url": str1(obj.get("objectURL")),
+        "title": str1(obj.get("title")),
+        "photographer": str1(obj.get("artistDisplayName")),
+        "photographer_wikidata": wikidata_id(obj.get("artistWikidata_URL")),
+        "photographer_ulan": str1(re.sub(r"^.*/", "", str1(obj.get("artistULAN_URL")) or "")),
+        "photographer_nationality": str1(obj.get("artistNationality")),
+        "photographer_gender": str1((obj.get("artistGender") or "").lower()),
+        "photographer_birth": num1(obj.get("artistBeginDate")),
+        "photographer_death": None if death is not None and death >= 9000 else death,
+        "role": str1(obj.get("artistRole")),
+        "date_text": str1(obj.get("objectDate")),
+        "date_start": num1(obj.get("objectBeginDate")),
+        "date_end": num1(obj.get("objectEndDate")),
+        "medium": str1(obj.get("medium")),
+        "classification": str1(obj.get("classification")),
+        "format": str1(obj.get("objectName")),
+        "dimensions": str1(obj.get("dimensions")),
+        "height_cm": h,
+        "width_cm": w,
+        "place_text": strs([obj.get("city"), obj.get("state"), obj.get("country")]),
+        "country": str1(obj.get("country")),
+        "subjects": strs([t.get("term") for t in tags]),
+        "tags_aat": strs([re.sub(r"^.*/", "", t.get("AAT_URL") or "") for t in tags]),
+        "tags_wikidata": strs([wikidata_id(t.get("Wikidata_URL")) for t in tags]),
+        "institution": "The Metropolitan Museum of Art",
+        "collection": str1(obj.get("repository")),
+        "department": str1(obj.get("department")),
+        "credit_line": str1(obj.get("creditLine")),
+        "accession": str1(obj.get("accessionNumber")),
+        "image_url": str1(obj.get("primaryImage")) if pd_ else None,
+        "image_thumbnail": str1(obj.get("primaryImageSmall")) if pd_ else None,
+        "metadata_rights": "CC0",
+        "rights_text": "Public domain (CC0)"
+        if pd_
+        else (str1(obj.get("rightsAndReproduction")) or "In copyright"),
+        "rights_uri": _CC0 if pd_ else None,
+        "reuse": "open" if pd_ else "restricted",
+        "source_record": to_json(obj),
+        **(prov or {}),
+    }
+
+
+# Art Institute of Chicago -------------------------------------------------------
+
+_AIC_FIELDS = (
+    "id,title,artist_title,artist_display,artist_id,date_display,date_start,date_end,medium_display,"
+    "dimensions,place_of_origin,department_title,credit_line,is_public_domain,image_id,subject_titles,"
+    "term_titles,classification_titles,style_titles,theme_titles,copyright_notice,main_reference_number,"
+    "description,short_description,inscriptions,provenance_text,exhibition_history,publication_history,"
+    "latitude,longitude,artwork_type_title,api_link"
+)
+
+
+def _search_aic(query: str | None, n: int, object_type: str | None, delay: float) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    page = 1
+    while True:
+        url = f"https://api.artic.edu/api/v1/artworks/search?q={_enc(query or '')}"
+        if object_type:
+            url += f"&query[term][artwork_type_title.keyword]={_enc(object_type.capitalize())}"
+        url += f"&limit=100&page={page}&fields={_AIC_FIELDS}"
+        res = http.get_json(url, delay=delay)
+        iiif = (res.get("config") or {}).get("iiif_url") or "https://www.artic.edu/iiif/2"
+        data = res.get("data") or []
+        rows.extend(normalise_aic(o, _prov("api", url), iiif=iiif) for o in data)
+        page += 1
+        if not data or len(rows) >= n or page > ((res.get("pagination") or {}).get("total_pages") or 0):
+            break
+    return rows
+
+
+def normalise_aic(
+    obj: Mapping[str, Any], prov: Mapping[str, Any] | None = None, iiif: str = "https://www.artic.edu/iiif/2"
+) -> dict[str, Any]:
+    """Turn a record of the Art Institute of Chicago's API into a row of the schema."""
+    pd_ = bool(obj.get("is_public_domain"))
+    img = str1(obj.get("image_id"))
+    h, w = parse_cm(obj.get("dimensions"))
+    bio = str1(obj.get("artist_display"))
+    nat = None
+    if bio and "\n" in bio:
+        m = re.match(r"^([^,\n(]+)(?=,)", bio.split("\n", 1)[1])
+        nat = str1(m.group(1)) if m else None
+    # The Art Institute serves IIIF images at its recommended width of 843 pixels.
+    small = f"{iiif}/{img}/full/843,/0/default.jpg" if img and pd_ else None
+    return {
+        "source": "aic",
+        "source_id": str1(obj.get("id")),
+        "url": f"https://www.artic.edu/artworks/{obj.get('id')}",
+        "title": str1(obj.get("title")),
+        "photographer": str1(obj.get("artist_title")),
+        "photographer_nationality": nat,
+        "date_text": str1(obj.get("date_display")),
+        "date_start": num1(obj.get("date_start")),
+        "date_end": num1(obj.get("date_end")),
+        "medium": str1(obj.get("medium_display")),
+        "classification": strs(obj.get("classification_titles")),
+        "format": str1(obj.get("artwork_type_title")),
+        "dimensions": str1(obj.get("dimensions")),
+        "height_cm": h,
+        "width_cm": w,
+        "place_text": str1(obj.get("place_of_origin")),
+        "country": str1(obj.get("place_of_origin")),
+        "lat": num1(obj.get("latitude")),
+        "lon": num1(obj.get("longitude")),
+        "description": plain_text(obj.get("description")),
+        "label_text": plain_text(obj.get("short_description")),
+        "inscriptions": plain_text(obj.get("inscriptions")),
+        "provenance_text": plain_text(obj.get("provenance_text")),
+        "exhibitions": plain_text(obj.get("exhibition_history")),
+        "bibliography": plain_text(obj.get("publication_history")),
+        "photographer_bio": bio,
+        "subjects": strs(obj.get("subject_titles")),
+        "keywords": strs([obj.get("theme_titles"), obj.get("style_titles")]),
+        "institution": "Art Institute of Chicago",
+        "department": str1(obj.get("department_title")),
+        "credit_line": str1(obj.get("credit_line")),
+        "accession": str1(obj.get("main_reference_number")),
+        "image_url": small,
+        "image_thumbnail": small,
+        "iiif_service": f"{iiif}/{img}" if img else None,
+        "metadata_rights": "CC0; descriptions CC BY 4.0",
+        "rights_text": "Public domain (CC0)"
+        if pd_
+        else (str1(obj.get("copyright_notice")) or "In copyright"),
+        "rights_uri": _CC0 if pd_ else None,
+        "reuse": "open" if pd_ else "restricted",
+        "source_record": to_json(obj),
+        **(prov or {}),
+    }
+
+
+# Cleveland Museum of Art -----------------------------------------------------------
+
+
+def _search_cma(
+    query: str | None,
+    n: int,
+    object_type: str | None,
+    open_only: bool,
+    date_from: int | None,
+    date_to: int | None,
+    delay: float,
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    skip = 0
+    while True:
+        url = "https://openaccess-api.clevelandart.org/api/artworks/?has_image=1"
+        if object_type:
+            url += f"&type={_enc(object_type.capitalize())}"
+        url += f"&limit=100&skip={skip}"
+        if query:
+            url += f"&q={_enc(query)}"
+        if open_only:
+            url += "&cc0=1"
+        if date_from is not None:
+            url += f"&created_after={date_from}"
+        if date_to is not None:
+            url += f"&created_before={date_to}"
+        res = http.get_json(url, delay=delay)
+        data = res.get("data") or []
+        rows.extend(normalise_cma(o, _prov("api", url)) for o in data)
+        skip += 100
+        if not data or len(rows) >= n or skip >= ((res.get("info") or {}).get("total") or 0):
+            break
+    return rows
+
+
+def normalise_cma(obj: Mapping[str, Any], prov: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Turn a record of the Cleveland Museum of Art's API into a row of the schema."""
+    open_ = str1(obj.get("share_license_status")) == "CC0"
+    creators = obj.get("creators") or []
+    first = creators[0] if creators else {}
+    desc = str1(first.get("description"))
+    nat = None
+    if desc:
+        m = re.search(r"(?<=\()[^,)]+(?=,)", desc)
+        nat = str1(m.group(0)) if m else None
+    meas = obj.get("measurements")
+    meas = str1(meas) if isinstance(meas, (list, dict)) else meas
+    h, w = parse_cm(meas)
+    images = obj.get("images") or {}
+    web = images.get("web") if isinstance(images, Mapping) else None
+    web_url = web.get("url") if isinstance(web, Mapping) else web
+    return {
+        "source": "cma",
+        "source_id": str1(obj.get("id")),
+        "url": str1(obj.get("url")),
+        "title": str1(obj.get("title")),
+        "photographer": str1(re.sub(r"\s*\(.*$", "", desc)) if desc else None,
+        "photographer_nationality": nat,
+        "photographer_birth": num1(first.get("birth_year")),
+        "photographer_death": num1(first.get("death_year")),
+        "role": str1(first.get("role")),
+        "date_text": str1(obj.get("creation_date")),
+        "date_start": num1(obj.get("creation_date_earliest")),
+        "date_end": num1(obj.get("creation_date_latest")),
+        "medium": str1(obj.get("technique")),
+        "classification": str1(obj.get("type")),
+        "dimensions": str1(meas),
+        "height_cm": h,
+        "width_cm": w,
+        "place_text": strs(obj.get("culture")),
+        "description": plain_text(obj.get("description")),
+        "label_text": plain_text(obj.get("tombstone")),
+        "keywords": strs(obj.get("artists_tags")),
+        "story": plain_text(strs([obj.get("artlens_description"), obj.get("wall_description")], sep="\n\n")),
+        "notes": plain_text(
+            strs([obj.get("did_you_know"), obj.get("early_education_description")], sep="\n\n")
+        ),
+        "photographer_bio": plain_text(first.get("biography")),
+        "inscriptions": texts_of(
+            obj.get("inscriptions"), ("inscription", "inscription_translation", "inscription_remark")
+        ),
+        "provenance_text": texts_of(obj.get("provenance")),
+        "exhibitions": texts_of(obj.get("exhibitions")),
+        "bibliography": texts_of(obj.get("citations")),
+        "conservation": texts_of(obj.get("conservation_statement")),
+        "institution": "Cleveland Museum of Art",
+        "collection": str1(obj.get("collection")),
+        "department": str1(obj.get("department")),
+        "credit_line": str1(obj.get("creditline")),
+        "accession": str1(obj.get("accession_number")),
+        "image_url": str1(web_url) if open_ else None,
+        "image_thumbnail": str1(web_url) if open_ else None,
+        "metadata_rights": "CC0",
+        "rights_text": "CC0" if open_ else (str1(obj.get("copyright")) or "Copyrighted"),
+        "rights_uri": _CC0 if open_ else None,
+        "reuse": "open" if open_ else "restricted",
+        "source_record": to_json(obj),
+        **(prov or {}),
+    }
+
+
+# Europeana --------------------------------------------------------------------------
+
+
+def _search_europeana(
+    query: str | None, n: int, photo: bool, open_only: bool, key: str, delay: float
+) -> list[dict[str, Any]]:
+    if not key:
+        raise ValueError(
+            "Europeana needs a free API key: request one from Europeana and set the "
+            "environment variable EUROPEANA_API_KEY (or pass key=...)."
+        )
+    rows: list[dict[str, Any]] = []
+    start = 1
+    while True:
+        url = (
+            f"https://api.europeana.eu/record/v2/search.json?wskey={_enc(key)}&query={_enc(query or '*')}"
+            "&qf=TYPE:IMAGE"
+        )
+        if photo:
+            url += f"&qf={_enc('what:photograph')}"
+        if open_only:
+            url += "&reusability=open"
+        url += f"&profile=rich&rows=100&start={start}"
+        res = http.get_json(url, delay=delay)
+        items = res.get("items") or []
+        rows.extend(normalise_europeana(o, _prov("api", url)) for o in items)
+        start += 100
+        if not items or len(rows) >= n or start > (res.get("totalResults") or 0) or start > 1000:
+            break
+    return rows
+
+
+def normalise_europeana(obj: Mapping[str, Any], prov: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Turn a record of Europeana's Search API into a row of the schema."""
+    rights = str1(obj.get("rights"))
+
+    def lang_aware(x: Any) -> str | None:
+        if isinstance(x, Mapping):
+            return str1(x.get("en") or x.get("def") or next(iter(x.values()), None))
+        return str1(x)
+
+    concepts = obj.get("edmConceptPrefLabelLangAware") or {}
+    return {
+        "source": "europeana",
+        "source_id": str1(obj.get("id")),
+        "url": str1(re.sub(r"\?.*$", "", str1(obj.get("guid")) or "")),
+        "title": str1(obj.get("title")),
+        "photographer": str1(obj.get("dcCreator")),
+        "date_text": str1(obj.get("year") or obj.get("edmTimespanLabel")),
+        "description": plain_text(strs(obj.get("dcDescription"), sep="\n\n")),
+        "notes": plain_text(strs((obj.get("dcDescriptionLangAware") or {}).get("en"), sep="\n\n")),
+        "place_text": lang_aware(obj.get("edmPlaceLabelLangAware")),
+        "country": str1(obj.get("country")),
+        "lat": num1(obj.get("edmPlaceLatitude")),
+        "lon": num1(obj.get("edmPlaceLongitude")),
+        "subjects": strs(
+            concepts.get("en")
+            if isinstance(concepts, Mapping) and concepts.get("en")
+            else obj.get("edmConceptLabel")
+        ),
+        "language": str1(obj.get("language")),
+        "institution": str1(obj.get("dataProvider")),
+        "collection": str1(obj.get("provider")),
+        "image_url": str1(obj.get("edmIsShownBy")),
+        "image_thumbnail": str1(obj.get("edmPreview")),
+        "metadata_rights": "CC0",
+        "rights_text": rights,
+        "rights_uri": rights,
+        "source_record": to_json(obj),
+        **(prov or {}),
+    }
+
+
+# Smithsonian ------------------------------------------------------------------------
+
+
+def _search_smithsonian(
+    query: str | None, n: int, photo: bool, key: str, delay: float
+) -> list[dict[str, Any]]:
+    if not key:
+        import warnings
+
+        warnings.warn(
+            "No SMITHSONIAN_API_KEY found; using api.data.gov's DEMO_KEY, which has a low hourly "
+            "limit. Get a free key at api.data.gov.",
+            stacklevel=3,
+        )
+        key = "DEMO_KEY"
+    rows: list[dict[str, Any]] = []
+    start = 0
+    while True:
+        q = f'{query or ("photograph" if photo else "*")} AND online_media_type:"Images"'
+        url = f"https://api.si.edu/openaccess/api/v1.0/search?api_key={_enc(key)}&q={_enc(q)}&rows=100&start={start}"
+        res = http.get_json(url, delay=max(delay, 1.0))
+        got = (res.get("response") or {}).get("rows") or []
+        rows.extend(normalise_smithsonian(o, _prov("api", url)) for o in got)
+        start += 100
+        if not got or len(rows) >= n or start >= ((res.get("response") or {}).get("rowCount") or 0):
+            break
+    return rows
+
+
+def normalise_smithsonian(obj: Mapping[str, Any], prov: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Turn a record of Smithsonian Open Access into a row of the schema."""
+    content = obj.get("content") or {}
+    ft = content.get("freetext") or {}
+    dn = content.get("descriptiveNonRepeating") or {}
+    ix = content.get("indexedStructured") or {}
+
+    def lab(fld: str, pattern: str = ".") -> str | None:
+        rx = re.compile(pattern, re.IGNORECASE)
+        vals = [v.get("content") or "" for v in ft.get(fld) or [] if rx.search(v.get("label") or "")]
+        return plain_text("\n".join(vals)) if vals else None
+
+    media = (dn.get("online_media") or {}).get("media") or []
+    imgs = [m for m in media if m.get("type") == "Images"]
+    img = imgs[0] if imgs else {}
+    open_ = str1((img.get("usage") or {}).get("access")) == "CC0" or (
+        str1((dn.get("metadata_usage") or {}).get("access")) == "CC0" and bool(img)
+    )
+    return {
+        "source": "smithsonian",
+        "source_id": str1(obj.get("id")),
+        "url": str1(dn.get("record_link")) or str1(dn.get("guid")),
+        "title": str1(obj.get("title")),
+        "photographer": lab("name", "artist|photographer|maker|creator|author"),
+        "date_text": lab("date"),
+        "medium": lab("physicalDescription", "medium|physical"),
+        "dimensions": lab("physicalDescription", "dimension|measurement"),
+        "description": lab("notes", "description|summary|label"),
+        "notes": lab("notes", "^(?!.*(description|summary|location)).*$"),
+        "subjects": strs([ix.get("topic"), ix.get("object_type")]),
+        "place_text": strs(ix.get("place")),
+        "institution": str1(dn.get("data_source")),
+        "collection": lab("setName"),
+        "credit_line": lab("creditLine"),
+        "accession": lab("identifier"),
+        "format": lab("objectType"),
+        "image_url": f"{img['content']}&max=1600" if open_ and img.get("content") else None,
+        "image_thumbnail": str1(img.get("thumbnail")) if open_ else None,
+        "metadata_rights": "CC0",
+        "rights_text": lab("objectRights") or ("CC0" if open_ else "See the record"),
+        "rights_uri": _CC0 if open_ else None,
+        "reuse": "open" if open_ else "unknown",
+        "source_record": to_json(obj),
+        **(prov or {}),
+    }
+
+
+# Wikimedia Commons --------------------------------------------------------------------
+
+
+def _search_commons(query: str | None, n: int, photo: bool, delay: float) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    offset = 0
+    terms = f"filetype:bitmap {query or ('photograph' if photo else '')}".strip()
+    while True:
+        url = (
+            "https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search"
+            f"&gsrnamespace=6&gsrlimit=50&gsroffset={offset}&gsrsearch={_enc(terms)}"
+            "&prop=imageinfo&iiprop=url|extmetadata|size|mime&iiurlwidth=1024"
+        )
+        res = http.get_json(url, delay=delay)
+        pages = (res.get("query") or {}).get("pages") or {}
+        items = (
+            sorted(pages.values(), key=lambda p: p.get("index", 0)) if isinstance(pages, Mapping) else pages
+        )
+        rows.extend(normalise_commons(p, _prov("api", url)) for p in items)
+        cont = (res.get("continue") or {}).get("gsroffset")
+        if cont is None or len(rows) >= n:
+            break
+        offset = int(cont)
+    return rows
+
+
+def normalise_commons(obj: Mapping[str, Any], prov: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Turn a page of the Wikimedia Commons API into a row of the schema."""
+    ii = (obj.get("imageinfo") or [{}])[0]
+    em = ii.get("extmetadata") or {}
+
+    def meta(k: str) -> str | None:
+        return plain_text((em.get(k) or {}).get("value"))
+
+    lic_url = str1((em.get("LicenseUrl") or {}).get("value"))
+    lic = meta("LicenseShortName")
+    rights_src = lic_url or lic
+    title = re.sub(r"\.[A-Za-z0-9]+$", "", re.sub(r"^File:", "", str1(obj.get("title")) or ""))
+    cats = str1((em.get("Categories") or {}).get("value")) or ""
+    return {
+        "source": "commons",
+        "source_id": str1(obj.get("pageid")),
+        "url": str1(ii.get("descriptionurl")),
+        "title": meta("ObjectName") or title or None,
+        "photographer": meta("Artist"),
+        "date_text": meta("DateTimeOriginal") or meta("DateTime"),
+        "description": meta("ImageDescription"),
+        "subjects": strs(cats.split("|")),
+        "credit_line": meta("Credit"),
+        "lat": num1((em.get("GPSLatitude") or {}).get("value")),
+        "lon": num1((em.get("GPSLongitude") or {}).get("value")),
+        "institution": "Wikimedia Commons",
+        "image_url": str1(ii.get("thumburl")) or str1(ii.get("url")),
+        "image_thumbnail": str1(ii.get("thumburl")),
+        "metadata_rights": "CC0 (structured data); descriptions as the file",
+        "rights_text": strs([lic, meta("UsageTerms")]),
+        "rights_uri": rights_src,
+        "reuse": classify_rights([rights_src])["reuse"].iloc[0],
+        "source_record": to_json(obj),
+        **(prov or {}),
+    }

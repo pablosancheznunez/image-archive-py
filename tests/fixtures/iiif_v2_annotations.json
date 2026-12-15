@@ -1,0 +1,17 @@
+{
+ "@context": "http://iiif.io/api/presentation/2/context.json",
+ "@id": "https://example.org/iiif2/album/list/p1",
+ "@type": "sc:AnnotationList",
+ "resources": [
+  {
+   "@type": "oa:Annotation",
+   "motivation": "sc:painting",
+   "resource": {
+    "@type": "cnt:ContentAsText",
+    "chars": "Cairo, 1872",
+    "format": "text/plain"
+   },
+   "on": "https://example.org/iiif2/album/canvas/p1#xywh=10,800,400,60"
+  }
+ ]
+}

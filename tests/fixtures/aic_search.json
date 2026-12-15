@@ -1,0 +1,111 @@
+{
+ "preference": null,
+ "pagination": {
+  "total": 25028,
+  "limit": 2,
+  "offset": 0,
+  "total_pages": 1,
+  "current_page": 1
+ },
+ "data": [
+  {
+   "_score": 48.106915,
+   "id": 27047,
+   "title": "\"A Scene in York\" - York Minster from Lop Lane",
+   "main_reference_number": "1967.146",
+   "date_start": 1845,
+   "date_end": 1845,
+   "date_display": "July 28, 1845",
+   "place_of_origin": "England",
+   "dimensions": "Image: 16.2 \u00d7 20.4 cm (6 7/16 \u00d7 8 1/16 in.); Paper: 18.6 \u00d7 22.5 cm (7 3/8 \u00d7 8 7/8 in.)",
+   "medium_display": "Salted paper print",
+   "credit_line": "Purchased with funds provided by Mr. and Mrs. Everett Kovler",
+   "is_public_domain": true,
+   "artwork_type_title": "Photograph",
+   "department_title": "Photography and Media",
+   "artist_id": 36875,
+   "artist_title": "William Henry Fox Talbot",
+   "term_titles": [
+    "salted paper print",
+    "paper (fiber product)",
+    "Collected by Hugh Edwards",
+    "19th century",
+    "photographic process",
+    "photography",
+    "photograph",
+    "cityscapes",
+    "street scenes",
+    "street",
+    "England"
+   ],
+   "classification_titles": [
+    "salted paper print",
+    "photographic process",
+    "photography",
+    "photograph"
+   ],
+   "subject_titles": [
+    "Collected by Hugh Edwards",
+    "cityscapes",
+    "street scenes",
+    "street",
+    "England"
+   ],
+   "image_id": "fc3f4dd3-ca6f-ebb8-10ee-44da8c5e8d92",
+   "copyright_notice": null
+  },
+  {
+   "_score": 45.010067,
+   "id": 212391,
+   "title": "Greetings from Amarillo: Tall in Texas",
+   "main_reference_number": "2011.253.1-10",
+   "date_start": 1971,
+   "date_end": 1971,
+   "date_display": "1971",
+   "place_of_origin": "United States",
+   "dimensions": "Image/paper: 9 \u00d7 14 cm (3 9/16 \u00d7 5 9/16 in.)",
+   "medium_display": "Set of ten postcards",
+   "credit_line": "Gift of the artist",
+   "copyright_notice": "\u00a9 1971 Stephen Shore.",
+   "artwork_type_title": "Photograph",
+   "department_title": "Photography and Media",
+   "artist_id": 36659,
+   "artist_title": "Stephen Shore",
+   "term_titles": [
+    "street",
+    "20th Century",
+    "photograph",
+    "theater",
+    "Texas",
+    "cityscapes",
+    "car",
+    "photography"
+   ],
+   "classification_titles": [
+    "photograph",
+    "photography"
+   ],
+   "subject_titles": [
+    "street",
+    "theater",
+    "Texas",
+    "cityscapes",
+    "car"
+   ],
+   "image_id": "bb2717a6-0f79-2226-b91f-0947521350d1",
+   "is_public_domain": false
+  }
+ ],
+ "info": {
+  "license_text": "The `description` field in this response is licensed under a Creative Commons Attribution 4.0 Generic License (CC-By) and the Terms and Conditions of artic.edu. All other data in this response is licensed under a Creative Commons Zero (CC0) 1.0 designation and the Terms and Conditions of artic.edu.",
+  "license_links": [
+   "https://creativecommons.org/publicdomain/zero/1.0/",
+   "https://www.artic.edu/terms"
+  ],
+  "version": "1.16"
+ },
+ "config": {
+  "iiif_url": "https://www.artic.edu/iiif/2",
+  "website_url": "https://www.artic.edu"
+ }
+}

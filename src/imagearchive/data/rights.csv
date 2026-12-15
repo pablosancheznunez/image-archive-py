@@ -1,0 +1,26 @@
+pattern,rights_label,reuse
+creativecommons.org/publicdomain/zero,CC0 1.0,open
+^cc0$|\bcc0\b|cc-zero,CC0 1.0,open
+creativecommons.org/publicdomain/mark,Public Domain Mark,open
+public domain|dominio p[uú]blico|domaine public|gemeinfrei|publiek domein,Public domain,open
+rightsstatements.org/vocab/noc-us,No Copyright - United States,open
+rightsstatements.org/vocab/noc-nc,No Copyright - Non-Commercial Use Only,non_commercial
+rightsstatements.org/vocab/noc-oklr,No Copyright - Other Known Legal Restrictions,restricted
+rightsstatements.org/vocab/noc-cr,No Copyright - Contractual Restrictions,restricted
+rightsstatements.org/vocab/inc-edu,In Copyright - Educational Use Permitted,restricted
+rightsstatements.org/vocab/inc-nc,In Copyright - Non-Commercial Use Permitted,non_commercial
+rightsstatements.org/vocab/inc-ow-eu,In Copyright - EU Orphan Work,restricted
+rightsstatements.org/vocab/inc-ruu,In Copyright - Rights-holder(s) Unlocatable,restricted
+rightsstatements.org/vocab/inc,In Copyright,restricted
+rightsstatements.org/vocab/cne,Copyright Not Evaluated,unknown
+rightsstatements.org/vocab/und,Copyright Undetermined,unknown
+rightsstatements.org/vocab/nkc,No Known Copyright,open
+creativecommons.org/licenses/by-nc,CC BY-NC,non_commercial
+creativecommons.org/licenses/by-sa,CC BY-SA,attribution
+creativecommons.org/licenses/by-nd,CC BY-ND,attribution
+creativecommons.org/licenses/by/,CC BY,attribution
+\bcc[ -]by[ -]nc\b,CC BY-NC,non_commercial
+\bcc[ -]by[ -]sa\b,CC BY-SA,attribution
+\bcc[ -]by\b,CC BY,attribution
+no known copyright restrictions|sin restricciones de derechos conocidas,No known copyright restrictions,open
+©|\(c\)|copyright|all rights reserved|todos los derechos reservados|copyrighted,In copyright,restricted

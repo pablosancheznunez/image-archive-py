@@ -1,0 +1,1 @@
+--8<-- "validation/README.md"

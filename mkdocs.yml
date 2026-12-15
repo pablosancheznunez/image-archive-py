@@ -1,0 +1,52 @@
+site_name: imagearchive
+site_description: Images across digital archives - access, harmonisation, rights and analysis
+site_url: https://pablosancheznunez.github.io/imagearchive/
+repo_url: https://github.com/pablosancheznunez/imagearchive
+repo_name: pablosancheznunez/imagearchive
+edit_uri: edit/main/docs/
+copyright: Pablo Sánchez-Núñez, MIT License
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+    - search.suggest
+  palette:
+    - scheme: default
+      toggle: {icon: material/brightness-7, name: Dark mode}
+    - scheme: slate
+      toggle: {icon: material/brightness-4, name: Light mode}
+
+nav:
+  - Home: index.md
+  - Guide:
+      - Getting images: access.md
+      - Rights and responsible use: rights.md
+      - Measuring images: measures.md
+      - Analysing collections: analysis.md
+      - Command line: cli.md
+  - Validation against R: validation.md
+  - Reference: reference.md
+  - Changelog: changelog.md
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: numpy
+            show_source: false
+            show_root_heading: true
+            members_order: source
+            heading_level: 3
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.snippets: {base_path: ["."], check_paths: true}

@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use imagearchive, please cite it as below."
+type: software
+title: "imagearchive: Images across digital archives: access, harmonisation, rights and analysis"
+version: 0.1.0
+authors:
+  - family-names: "Sánchez-Núñez"
+    given-names: "Pablo"
+    orcid: "https://orcid.org/0000-0001-7845-9506"
+url: "https://pablosancheznunez.github.io/imagearchive/"
+repository-code: "https://github.com/pablosancheznunez/imagearchive"
+license: MIT
+keywords:
+  - cultural heritage
+  - digital archives
+  - museums
+  - IIIF
+  - OAI-PMH
+  - photography
+  - image analysis
+  - open access
+  - Python
+abstract: >-
+  A Python package that brings images from IIIF manifests, OAI-PMH
+  repositories, museum and aggregator APIs and local folders into one schema
+  shared with the R package photoarchive; makes rights explicit and analyses
+  images that are not open only with a stated legal basis and in memory; and
+  measures tone, colour, composition, quality, visual communication and
+  photographic technique, finds duplicates across archives and describes the
+  composition, representation and openness of collections.
+references:
+  - type: software
+    title: "photoarchive: Photographs Across Digital Archives: Access, Harmonisation and Analysis"
+    authors:
+      - family-names: "Sánchez-Núñez"
+        given-names: "Pablo"
+    repository-code: "https://github.com/pablosancheznunez/photoarchive"

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">
+  <responseDate>2026-11-02T10:00:00Z</responseDate>
+  <request verb="ListRecords" metadataPrefix="oai_dc">https://example.org/oai</request>
+  <ListRecords>
+    <record>
+      <header><identifier>oai:example.org:1</identifier><datestamp>2026-01-01</datestamp></header>
+      <metadata>
+        <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+          <dc:title>Plaza Mayor, Madrid (synthetic)</dc:title>
+          <dc:creator>Ana Example</dc:creator>
+          <dc:subject>Squares</dc:subject>
+          <dc:subject>Madrid</dc:subject>
+          <dc:description>A synthetic record of a glass plate negative.</dc:description>
+          <dc:publisher>Example Library</dc:publisher>
+          <dc:date>1920s</dc:date>
+          <dc:type>Fotografía</dc:type>
+          <dc:format>Negativo de vidrio</dc:format>
+          <dc:identifier>https://example.org/record/1</dc:identifier>
+          <dc:identifier>https://example.org/images/1.jpg</dc:identifier>
+          <dc:coverage>Madrid, Spain</dc:coverage>
+          <dc:rights>http://rightsstatements.org/vocab/NoC-US/1.0/</dc:rights>
+        </oai_dc:dc>
+      </metadata>
+    </record>
+    <record>
+      <header><identifier>oai:example.org:2</identifier><datestamp>2026-01-01</datestamp></header>
+      <metadata>
+        <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+          <dc:title>A book (synthetic)</dc:title>
+          <dc:type>Text</dc:type>
+        </oai_dc:dc>
+      </metadata>
+    </record>
+    <record>
+      <header status="deleted"><identifier>oai:example.org:3</identifier><datestamp>2026-01-01</datestamp></header>
+    </record>
+    <resumptionToken completeListSize="4">token-page-2</resumptionToken>
+  </ListRecords>
+</OAI-PMH>

@@ -1,0 +1,28 @@
+id,en,es,aat,colour,patterns
+daguerreotype,Daguerreotype,Daguerrotipo,300127181,bw,daguerr
+ambrotype,Ambrotype,Ambrotipo,300127186,bw,ambrot
+tintype,Tintype,Ferrotipo,300134759,bw,tintype|ferrotyp|ferrotip|melainotype
+salted_paper,Salted paper print,Papel salado,300127149,bw,salted paper|salt print|salt paper|papel salado|papier sal|calotyp
+albumen,Albumen print,Albúmina,300127121,bw,albumen|alb[uú]min|albuminé|albuminado
+cyanotype,Cyanotype,Cianotipo,300134811,toned,cyanot|cianotip|blueprint
+platinum,Platinum print,Platinotipia,300127145,bw,platinum|platinotyp|platino
+palladium,Palladium print,Paladio,300134677,bw,palladium|paladio
+carbon,Carbon print,Impresión al carbón,300127138,bw,carbon print|carbon transfer|al carb[oó]n|pigmentdruck
+woodburytype,Woodburytype,Woodburytipia,300154389,bw,woodbury
+collotype,Collotype,Colotipia,300154355,bw,collotyp|colotip|lichtdruck|phototyp
+photogravure,Photogravure,Fotograbado,300154382,bw,photogravure|fotograbado|heliograv|heliograbado
+gum_bichromate,Gum bichromate print,Goma bicromatada,300134949,toned,gum bichromate|gum print|goma bicromat
+bromoil,Bromoil print,Bromóleo,300138324,bw,bromoil|bromóleo|bromoleo
+printing_out_paper,Printing-out paper print,Papel de ennegrecimiento directo,300127375,bw,printing.out paper|p\.o\.p\.|aristotyp|citrate print
+gelatin_silver,Gelatin silver print,Gelatina de plata,300128695,bw,gelatin.silver|gelatin silver|silver gelatin|gelatina de plata|plata en gelatina|gélatino|silbergelatine|gelatinezilver|bromide print|chloride print|baryt
+carbro,Carbro print,Carbro,300456888,colour,carbro
+autochrome,Autochrome,Autocromo,300138292,colour,autochrom|autocrom
+dye_transfer,Dye transfer print,Transferencia de colorantes,300162562,colour,dye transfer|dye imbibition|transferencia de colorantes
+chromogenic,Chromogenic print,Cromógeno,,colour,chromogenic|c-print|c print|type-c|type c print|cromog|chromogen|ektacolor|color coupler|colour coupler
+silver_dye_bleach,Silver dye bleach print,Blanqueo de colorantes,,colour,silver dye bleach|dye destruction|cibachrome|ilfochrome|cibacrom
+instant,Instant print (diffusion transfer),Instantánea (difusión),300134877,colour,polaroid|instant|diffusion transfer|instantánea|polacolor|fujifilm instax
+inkjet,Inkjet print,Impresión de inyección de tinta,300265621,colour,inkjet|ink.jet|inyecci[oó]n de tinta|pigment print|archival pigment|giclée|giclee|epson ultrachrome
+digital,Digital image,Imagen digital,300215302,colour,digital file|born.digital|digital photograph|digital image|fotografía digital|archivo digital
+lantern_slide,Lantern slide,Diapositiva de linterna,300134977,bw,lantern slide|linterna m[aá]gica|glass slide
+glass_negative,Glass plate negative,Negativo de vidrio,300393160,bw,glass plate negative|glass negative|negativo de vidrio|placa de vidrio|dry plate
+film_negative,Gelatin silver negative,Negativo de gelatina de plata,300128688,bw,film negative|acetate negative|nitrate negative|negativo de pel[ií]cula|gelatin silver negative

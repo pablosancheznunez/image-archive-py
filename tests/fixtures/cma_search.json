@@ -1,0 +1,197 @@
+{
+ "info": {
+  "total": 1,
+  "parameters": {
+   "skip": 0,
+   "limit": 1,
+   "type": "Photograph",
+   "q": "street",
+   "select": "accession_number,accession_number_sortable,cover_accession_number,department,classification_type,collection,gallery,department",
+   "classification_type": "Photograph",
+   "search": "street"
+  }
+ },
+ "data": [
+  {
+   "id": 455642,
+   "accession_number": "2022.78",
+   "share_license_status": "CC0",
+   "tombstone": "Street Life in London: Street Advertising, 1876\u201377. John Thomson (Scottish, 1837\u20131921). Woodburytype. The Cleveland Museum of Art, Gift of Sharon & Del Zogg in honor of Wendy Watriss and Frederick C. Baldwin (1929-2021), co-founders of Fotofest, Houston, Texas, 2022.78",
+   "current_location": null,
+   "title": "Street Advertising",
+   "series": "Street Life in London",
+   "creation_date": "1876\u201377",
+   "creation_date_earliest": 1876,
+   "creation_date_latest": 1877,
+   "artists_tags": [
+    "male"
+   ],
+   "culture": [
+    "England, 19th century"
+   ],
+   "technique": "woodburytype",
+   "support_materials": [],
+   "department": "Photography",
+   "collection": "PH - British 19th Century",
+   "type": "Photograph",
+   "dimensions": {},
+   "state_of_the_work": null,
+   "edition_of_the_work": null,
+   "copyright": null,
+   "inscriptions": [],
+   "exhibitions": {
+    "current": [],
+    "legacy": []
+   },
+   "provenance": [
+    {
+     "description": "(John Cleary Gallery, Houston, TX)",
+     "citations": [],
+     "footnotes": [],
+     "date": "2006",
+     "sortorder": 1
+    },
+    {
+     "description": "Del Zogg, Concord, NC, given to The Cleveland Museum of Art",
+     "citations": [],
+     "footnotes": [],
+     "date": "2006-2022",
+     "sortorder": 2
+    },
+    {
+     "description": "The Cleveland Museum of Art, Cleveland, OH",
+     "citations": [],
+     "footnotes": [],
+     "date": "June 6, 2022-",
+     "sortorder": 3
+    }
+   ],
+   "find_spot": null,
+   "related_works": [],
+   "former_accession_numbers": [],
+   "did_you_know": "Mme. Tussaud\u2019s wax museum in London was founded in 1835.",
+   "early_education_description": null,
+   "artlens_description": null,
+   "description": "The poster being pasted up by the two men in the late 1870s is an ad for Mme. Tussaud\u2019s London, a museum of wax figures that is still in business today. The image was part of John Thomson\u2019s publication <em>Street Life in London</em>, a group of essays and photographsthat was one of the first published compilations of social documentary photographs. It holds a place of honor in the histories of photography, the book, ethnology, and sociology.",
+   "external_resources": {
+    "wikidata": [
+     "https://www.wikidata.org/wiki/Q117247275"
+    ],
+    "internet_archive": [
+     "https://archive.org/details/clevelandart-2022.78-street-advertising"
+    ]
+   },
+   "citations": [],
+   "url": "https://clevelandart.org/art/2022.78",
+   "images": {
+    "annotation": null,
+    "web": {
+     "url": "https://openaccess-cdn.clevelandart.org/2022.78/2022.78_web.jpg",
+     "width": "701",
+     "height": "900",
+     "filesize": "307444",
+     "filename": "2022.78_web.jpg"
+    },
+    "print": {
+     "url": "https://openaccess-cdn.clevelandart.org/2022.78/2022.78_print.jpg",
+     "width": "2649",
+     "height": "3400",
+     "filesize": "2783827",
+     "filename": "2022.78_print.jpg"
+    },
+    "full": {
+     "url": "https://openaccess-cdn.clevelandart.org/2022.78/2022.78_full.tif",
+     "width": "6963",
+     "height": "8938",
+     "filesize": "186739920",
+     "filename": "2022.78_full.tif"
+    }
+   },
+   "alternate_images": [
+    {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/2022.78/2022.78_alt0_web.jpg",
+      "width": "706",
+      "height": "900",
+      "filesize": "220177"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/2022.78/2022.78_alt0_print.jpg",
+      "width": "2668",
+      "height": "3400",
+      "filesize": "2873531"
+     },
+     "full": {
+      "url": "https://openaccess-cdn.clevelandart.org/2022.78/2022.78_alt0_full.tif",
+      "width": "9632",
+      "height": "12276",
+      "filesize": "354756916"
+     },
+     "date_created": "2022-07-08T15:24:36",
+     "annotation": ""
+    },
+    {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/2022.78/2022.78_alt1_web.jpg",
+      "width": "706",
+      "height": "900",
+      "filesize": "181350"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/2022.78/2022.78_alt1_print.jpg",
+      "width": "2668",
+      "height": "3400",
+      "filesize": "2718090"
+     },
+     "full": {
+      "url": "https://openaccess-cdn.clevelandart.org/2022.78/2022.78_alt1_full.tif",
+      "width": "9632",
+      "height": "12276",
+      "filesize": "354754712"
+     },
+     "date_created": "2022-07-08T15:24:51",
+     "annotation": ""
+    }
+   ],
+   "creditline": "Gift of Sharon & Del Zogg in honor of Wendy Watriss and Frederick C. Baldwin (1929-2021), co-founders of Fotofest, Houston, Texas",
+   "image_credit": null,
+   "sketchfab_id": null,
+   "sketchfab_url": null,
+   "gallery_donor_text": null,
+   "athena_id": 455642,
+   "creators": [
+    {
+     "id": 20005,
+     "description": "John Thomson (Scottish, 1837\u20131921)",
+     "extent": null,
+     "qualifier": null,
+     "role": "artist",
+     "biography": "John Thomson British, b. Scotland, 1837-1921 John Thomson studied chemistry at the University of Edinburgh in his native city. While best known for his views of street life in London, Thomson spent his early photographic career in the Far East. Between 1863-73, based at a studio in Singapore, he photographed India, Ceylon (now Sri Lanka), Thailand, Cambodia, and Vietnam. He spent two years photographing China, an ambitious project for which he traveled more than 5,500 miles. Returning to England, Thomson used his experiences, and his 2,000 negatives, to write and publish Illustrations of China and Its People (1873-74), a monumental four-volume work containing 200 collotype illustrations with descriptive text. In 1877 he collaborated with journalist Adolph Smith to publish Street Life in London, one of the first books to combine text with photographic illustrations (36 Woodburytype plates of London's poor) to document sociological case histories. In 1886 Thomson was appointed instructor of photography to the Royal Geographic Society, where he was a Fellow until his death. He became official photographer to Queen Victoria in 1881 and in 1910 received the same appointment under King George V. T.W.F.",
+     "name_in_original_language": null,
+     "birth_year": "1837",
+     "death_year": "1921",
+     "use_in_caption": true,
+     "include_extent": false,
+     "weight": 1
+    }
+   ],
+   "legal_status": "accessioned",
+   "accession_date": "2022-06-06T00:00:00-04:00",
+   "sortable_date": 1876,
+   "date_added_to_oa": null,
+   "date_text": "1876\u201377",
+   "collapse_artists": false,
+   "on_loan": false,
+   "recently_acquired": false,
+   "record_type": "object",
+   "conservation_statement": null,
+   "has_conservation_images": false,
+   "cover_accession_number": null,
+   "is_nazi_era_provenance": false,
+   "impression": null,
+   "alternate_titles": [],
+   "is_highlight": false,
+   "updated_at": "2026-07-16 11:12:41.516000"
+  }
+ ]
+}

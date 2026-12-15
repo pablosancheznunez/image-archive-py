@@ -1,0 +1,10 @@
+id,name,modes,key,key_variable,images,metadata_rights,image_rights,status,verified,notes
+met,The Metropolitan Museum of Art,api,no,,Department of Photographs (any department with department_id),CC0,CC0 for public-domain works,available,2026-12-15,Search at /v1.1/search; one request per object record.
+aic,Art Institute of Chicago,api,no,,Artworks of a given type (Photograph by default),CC0 (descriptions CC BY),CC0 for public-domain works,available,2026-12-15,Images through IIIF; clients identify themselves with the AIC-User-Agent header.
+cma,Cleveland Museum of Art,api,no,,Artworks of a given type (Photograph by default),CC0,CC0 or copyrighted; stated per record,available,2026-12-15,Open Access API.
+europeana,Europeana,api,yes,EUROPEANA_API_KEY,Images (photographs by default),CC0,Per record (RightsStatements.org or Creative Commons),available,2026-12-15,Free key from Europeana; the package never requests one for you.
+smithsonian,Smithsonian Open Access,api,yes,SMITHSONIAN_API_KEY,Records with images across Smithsonian units,CC0,CC0 in Open Access,available,2026-12-15,Falls back to api.data.gov's DEMO_KEY (low hourly limit).
+commons,Wikimedia Commons,api,no,,Image files with their licences and descriptions,CC0 (structured data),Per file (public domain or Creative Commons),available,2026-12-15,Any Commons search.
+iiif,Any IIIF manifest or collection,iiif,no,,Any IIIF-published images,As stated by the publisher,As stated in the manifest,available,2026-12-15,"Library of Congress, Gallica, Bodleian, Wellcome, Art Institute of Chicago, Europeana and many more."
+oai,Any OAI-PMH repository,oai,no,,Records in Dublin Core (filtered by type),As stated by the repository,As stated in dc:rights,available,2026-12-15,"Hispana, Gallica, Europeana and institutional repositories."
+local,Local folder,local,no,,Your own images,As declared,As declared,available,2026-12-15,"Images you hold, with EXIF, IPTC and XMP metadata and an optional CSV of descriptions."

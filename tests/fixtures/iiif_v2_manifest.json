@@ -1,0 +1,87 @@
+{
+ "@context": "http://iiif.io/api/presentation/2/context.json",
+ "@id": "https://example.org/iiif2/album/manifest",
+ "@type": "sc:Manifest",
+ "label": "Travel album (synthetic)",
+ "description": "Two albumen prints in an album.",
+ "metadata": [
+  {
+   "label": "Creator",
+   "value": "Ben Sample"
+  },
+  {
+   "label": "Date",
+   "value": "1870s"
+  },
+  {
+   "label": "Technique",
+   "value": [
+    {
+     "@value": "Albumen print",
+     "@language": "en"
+    },
+    {
+     "@value": "Albúmina",
+     "@language": "es"
+    }
+   ]
+  }
+ ],
+ "attribution": "Example Library",
+ "license": "http://rightsstatements.org/vocab/NoC-US/1.0/",
+ "sequences": [
+  {
+   "@type": "sc:Sequence",
+   "canvases": [
+    {
+     "@id": "https://example.org/iiif2/album/canvas/p1",
+     "@type": "sc:Canvas",
+     "label": "f. 1",
+     "width": 1200,
+     "height": 900,
+     "images": [
+      {
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "resource": {
+        "@id": "https://example.org/iiif2/p1/full/full/0/default.jpg",
+        "@type": "dctypes:Image",
+        "service": {
+         "@context": "http://iiif.io/api/image/2/context.json",
+         "@id": "https://example.org/iiif2/p1",
+         "profile": "http://iiif.io/api/image/2/level1.json"
+        }
+       },
+       "on": "https://example.org/iiif2/album/canvas/p1"
+      }
+     ],
+     "otherContent": [
+      {
+       "@id": "https://example.org/iiif2/album/list/p1",
+       "@type": "sc:AnnotationList"
+      }
+     ]
+    },
+    {
+     "@id": "https://example.org/iiif2/album/canvas/p2",
+     "@type": "sc:Canvas",
+     "label": "f. 2",
+     "width": 1200,
+     "height": 900,
+     "images": [
+      {
+       "@type": "oa:Annotation",
+       "resource": {
+        "@id": "https://example.org/iiif2/p2/full/full/0/default.jpg",
+        "service": {
+         "@id": "https://example.org/iiif2/p2/info.json"
+        }
+       },
+       "on": "https://example.org/iiif2/album/canvas/p2"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

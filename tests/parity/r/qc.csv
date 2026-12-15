@@ -1,0 +1,8 @@
+"photo_id","qc_focus","qc_tenengrad","qc_motion_ratio","qc_blur","qc_motion","qc_clip_low_pct","qc_clip_high_pct","qc_clip_channel_pct","qc_underexposed","qc_overexposed"
+"aic-125577.png",66.81,469.554,1.47,FALSE,FALSE,0,0,43.032,FALSE,FALSE
+"aic-145681.png",38.656,319.973,1.89,FALSE,FALSE,0,0,0.145,FALSE,FALSE
+"aic-66702.png",4.958,151.206,2.21,TRUE,FALSE,0,0,0,FALSE,FALSE
+"cma-154825.png",5.716,89.32,1.97,TRUE,FALSE,0,0,0,FALSE,FALSE
+"cma-680650.png",33.434,266.374,1.47,FALSE,FALSE,0,0,0.008,FALSE,FALSE
+"met-265967.png",27.011,269.428,1.91,FALSE,FALSE,0,0.025,2.128,FALSE,FALSE
+"zz-mirror-met-265967.png",27.011,269.428,1.91,FALSE,FALSE,0,0.025,2.128,FALSE,FALSE

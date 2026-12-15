@@ -1,0 +1,23 @@
+"text","start","end","precision"
+"1936",1936,1936,"year"
+"ca. 1936",1934,1938,"approximate"
+"c.1936",1934,1938,"approximate"
+"1930s",1930,1939,"decade"
+"1876-77",1876,1877,"range"
+"1919/20",1919,1920,"range"
+"July 28, 1845",1845,1845,"year"
+"before 1900",1890,1900,"approximate"
+"after 1945",1945,1955,"approximate"
+"19th century",1800,1899,"century"
+"early 20th century",1900,1949,"century"
+"mid 19th century",1825,1875,"century"
+"late 19th century",1850,1899,"century"
+"s. XIX",1800,1899,"century"
+"siglo XX",1900,1999,"century"
+"XIXe siècle",1800,1899,"century"
+"1850-1860",1850,1860,"range"
+"n.d.",,,
+"1936?",1934,1938,"approximate"
+"hacia 1920",1918,1922,"approximate"
+"",,,
+,,,

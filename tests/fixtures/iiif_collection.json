@@ -1,0 +1,30 @@
+{
+ "@context": "http://iiif.io/api/presentation/3/context.json",
+ "id": "https://example.org/iiif/collection.json",
+ "type": "Collection",
+ "label": {
+  "en": [
+   "Synthetic collection"
+  ]
+ },
+ "items": [
+  {
+   "id": "https://example.org/iiif/photo1/manifest.json",
+   "type": "Manifest",
+   "label": {
+    "en": [
+     "Street market at dawn (synthetic)"
+    ]
+   }
+  },
+  {
+   "id": "https://example.org/iiif2/album/manifest",
+   "type": "Manifest",
+   "label": {
+    "en": [
+     "Travel album (synthetic)"
+    ]
+   }
+  }
+ ]
+}

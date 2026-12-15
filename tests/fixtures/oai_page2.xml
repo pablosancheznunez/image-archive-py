@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">
+  <ListRecords>
+    <record>
+      <header><identifier>oai:example.org:4</identifier><datestamp>2026-01-01</datestamp></header>
+      <metadata>
+        <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+          <dc:title>Harbour at night (synthetic)</dc:title>
+          <dc:creator>Ben Sample</dc:creator>
+          <dc:date>1955</dc:date>
+          <dc:type>Image</dc:type>
+          <dc:format>Gelatin silver print</dc:format>
+          <dc:identifier>https://example.org/record/4</dc:identifier>
+          <dc:rights>In copyright</dc:rights>
+        </oai_dc:dc>
+      </metadata>
+    </record>
+    <resumptionToken completeListSize="4"></resumptionToken>
+  </ListRecords>
+</OAI-PMH>

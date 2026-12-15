@@ -1,0 +1,169 @@
+{
+ "@context": "http://iiif.io/api/presentation/3/context.json",
+ "id": "https://example.org/iiif/photo1/manifest.json",
+ "type": "Manifest",
+ "label": {
+  "en": [
+   "Street market at dawn (synthetic)"
+  ]
+ },
+ "summary": {
+  "en": [
+   "A synthetic manifest used to test photoarchive."
+  ]
+ },
+ "metadata": [
+  {
+   "label": {
+    "en": [
+     "Photographer"
+    ]
+   },
+   "value": {
+    "none": [
+     "Ana Example"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Date"
+    ]
+   },
+   "value": {
+    "en": [
+     "ca. 1936"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Medium"
+    ]
+   },
+   "value": {
+    "en": [
+     "Gelatin silver print"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Place"
+    ]
+   },
+   "value": {
+    "en": [
+     "Lisbon, Portugal"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Inscription"
+    ]
+   },
+   "value": {
+    "en": [
+     "Signed lower right"
+    ]
+   }
+  },
+  {
+   "label": {
+    "en": [
+     "Shelfmark"
+    ]
+   },
+   "value": {
+    "none": [
+     "PH 123"
+    ]
+   }
+  }
+ ],
+ "rights": "http://creativecommons.org/publicdomain/zero/1.0/",
+ "requiredStatement": {
+  "label": {
+   "en": [
+    "Attribution"
+   ]
+  },
+  "value": {
+   "en": [
+    "Courtesy of the Example Archive"
+   ]
+  }
+ },
+ "provider": [
+  {
+   "id": "https://example.org",
+   "type": "Agent",
+   "label": {
+    "en": [
+     "Example Archive"
+    ]
+   }
+  }
+ ],
+ "homepage": [
+  {
+   "id": "https://example.org/photo1",
+   "type": "Text",
+   "label": {
+    "en": [
+     "Record"
+    ]
+   }
+  }
+ ],
+ "items": [
+  {
+   "id": "https://example.org/iiif/photo1/canvas/1",
+   "type": "Canvas",
+   "label": {
+    "en": [
+     "Recto"
+    ]
+   },
+   "width": 3000,
+   "height": 2000,
+   "items": [
+    {
+     "id": "https://example.org/iiif/photo1/page/1",
+     "type": "AnnotationPage",
+     "items": [
+      {
+       "id": "https://example.org/iiif/photo1/anno/1",
+       "type": "Annotation",
+       "motivation": "painting",
+       "body": {
+        "id": "https://example.org/iiif/img1/full/max/0/default.jpg",
+        "type": "Image",
+        "format": "image/jpeg",
+        "service": [
+         {
+          "id": "https://example.org/iiif/img1",
+          "type": "ImageService3",
+          "profile": "level1"
+         }
+        ]
+       },
+       "target": "https://example.org/iiif/photo1/canvas/1"
+      }
+     ]
+    }
+   ],
+   "annotations": [
+    {
+     "id": "https://example.org/iiif/photo1/annotations/1",
+     "type": "AnnotationPage"
+    }
+   ]
+  }
+ ]
+}
