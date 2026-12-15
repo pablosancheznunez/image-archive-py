@@ -187,22 +187,31 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             'photos.groupby("source").size()',
         ),
         ("code", "pairs = aimg.duplicates(photos)\npairs.head(20)"),
-        ("md", "## Looking at the pairs\n\nA montage of every image that has a copy in another archive."),
-        (
-            "code",
-            'ids = set(pairs["photo_id_a"]) | set(pairs["photo_id_b"])\n'
-            'copies = photos[photos["photo_id"].isin(ids)]\n'
-            'aimg.montage(copies, sort_by="title", columns=8, thumb=110) if len(copies) else "No copies found"',
-        ),
         (
             "md",
-            "## What the archives say about the same image\n\nDates, titles and rights for the same "
-            "photograph often disagree.",
+            "## Looking at the pairs\n\nEach row shows one pair, closest first. `distance` counts the bits (of 64) "
+            "in which the two hashes differ: 0 to 4 is almost always the same photograph; values near the "
+            "threshold (8 by default), above all after a flip or rotation, can be different photographs with "
+            "a similar layout, such as dark studio portraits. Check those by eye, or pass a lower `threshold`.",
+        ),
+        (
+            "code",
+            'order = pairs.sort_values("distance")\n'
+            'by_id = photos.set_index("photo_id")\n'
+            'side_by_side = by_id.loc[[i for a, b in zip(order["photo_id_a"], order["photo_id_b"], strict=True) for i in (a, b)]]\n'
+            'aimg.montage(side_by_side.reset_index(), columns=2, thumb=150) if len(order) else "No copies found"',
+        ),
+        ("code", 'close = pairs[pairs["distance"] <= 4]\nclose'),
+        (
+            "md",
+            "## What the archives say about the same image\n\nDates, titles, processes and rights for the "
+            "same photograph often disagree. Here are the records of each close pair.",
         ),
         (
             "code",
             'cols = ["photo_id", "title", "date_text", "process", "rights_label"]\n'
-            'copies[cols].sort_values("title")',
+            'for a, b in zip(close["photo_id_a"], close["photo_id_b"], strict=True):\n'
+            "    display(by_id.loc[[a, b], cols[1:]])",
         ),
     ],
     "05_write_a_connector.ipynb": [
