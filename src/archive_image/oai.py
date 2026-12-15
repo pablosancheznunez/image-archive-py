@@ -24,9 +24,18 @@ from . import http
 from ._util import is_missing, str1, to_json, utc_now
 from .table import new_table
 
-__all__ = ["DEFAULT_TYPES", "OaiPage", "harvest", "parse_oai"]
+__all__ = ["DEFAULT_TYPES", "ENDPOINTS", "OaiPage", "harvest", "parse_oai"]
 
 DEFAULT_TYPES = r"photo|fotogr|image|imagen|still|picture|bild"
+
+ENDPOINTS = {
+    "bvpb": "https://bvpb.mcu.es/oai/oai.cmd",
+}
+"""Named OAI-PMH interfaces, usable as ``harvest("bvpb")``.
+
+``bvpb``: Biblioteca Virtual del Patrimonio Bibliográfico (Spain), mostly books
+and manuscripts.
+"""
 """Records whose type or format matches this expression are kept by default."""
 
 _NS = {
@@ -169,7 +178,7 @@ def harvest(
     Parameters
     ----------
     endpoint
-        Base URL of the OAI-PMH interface.
+        Base URL of the OAI-PMH interface, or a name in :data:`ENDPOINTS`.
     set
         Optional set to harvest.
     from_, until
@@ -197,6 +206,7 @@ def harvest(
         An image table.
 
     """
+    endpoint = ENDPOINTS.get(endpoint, endpoint)
     rows: list[dict[str, Any]] = []
     token: str | None = None
     rx = re.compile(types, re.IGNORECASE) if types else None

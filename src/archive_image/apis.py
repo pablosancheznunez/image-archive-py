@@ -10,11 +10,22 @@
 | ``commons``     | Wikimedia Commons                                       | No  |
 | ``getty``       | J. Paul Getty Museum (Linked Art and IIIF); titles, then makers | No |
 | ``getty_images``| Getty Images editorial: metadata | Customer key, ``GETTY_IMAGES_API_KEY`` |
+| ``rijksmuseum`` | Rijksmuseum, Amsterdam (Linked Art data services)        | No  |
+| ``internet_archive`` | Internet Archive images                            | No  |
+| ``dpla``        | Digital Public Library of America (includes NYPL)       | Free, ``DPLA_API_KEY`` |
 
 ``getty_images`` uses Getty Images' own API, under its terms; the site forbids
 automated reading. It returns metadata and watermarked thumbnails only, marked
 ``restricted``: analysing the images needs a legal basis and, depending on your
 agreement with Getty Images, its permission.
+
+Some archives are left out on purpose. The Library of Congress and the
+Biblioteca Nacional de España answer automated requests with a challenge or a
+block page, and the API hosts of Trove and Flickr disallow automated agents in
+their robots.txt; their data can reach you through Europeana or DPLA, or
+through their own tools under their terms. Spanish collections aggregated by
+Hispana are in ``europeana``; the BVPB has an OAI-PMH interface
+(``harvest("bvpb")``), mostly of books and manuscripts.
 
 The package never requests API keys on your behalf.
 """
@@ -40,15 +51,30 @@ __all__ = [
     "normalise_aic",
     "normalise_cma",
     "normalise_commons",
+    "normalise_dpla",
     "normalise_europeana",
     "normalise_getty",
     "normalise_getty_images",
+    "normalise_internet_archive",
     "normalise_met",
+    "normalise_rijksmuseum",
     "normalise_smithsonian",
     "search",
 ]
 
-SOURCES = ("met", "aic", "cma", "europeana", "smithsonian", "commons", "getty", "getty_images")
+SOURCES = (
+    "met",
+    "aic",
+    "cma",
+    "europeana",
+    "smithsonian",
+    "commons",
+    "getty",
+    "getty_images",
+    "rijksmuseum",
+    "internet_archive",
+    "dpla",
+)
 _CC0 = "https://creativecommons.org/publicdomain/zero/1.0/"
 RETRY_SECONDS = 5.0
 """Seconds to wait before asking a busy MediaWiki server again (doubled on the second try)."""
@@ -139,6 +165,11 @@ def search(
         "commons": lambda: _search_commons(query, max_results, photo, delay),
         "getty": lambda: _search_getty(query, max_results, photo, delay),
         "getty_images": lambda: _search_getty_images(query, max_results, key, date_from, date_to, delay),
+        "rijksmuseum": lambda: _search_rijksmuseum(query, max_results, photo, delay),
+        "internet_archive": lambda: _search_internet_archive(
+            query, max_results, photo, date_from, date_to, delay
+        ),
+        "dpla": lambda: _search_dpla(query, max_results, photo, key, date_from, date_to, delay),
     }
     return _filter(new_table(fns[source]()[:max_results]), open_only, date_from, date_to)
 
@@ -867,6 +898,298 @@ def normalise_getty(obj: Mapping[str, Any], prov: Mapping[str, Any] | None = Non
         "metadata_rights": "CC0",
         "rights_text": rights or "See the record",
         "rights_uri": rights_uri,
+        "source_record": to_json(obj),
+        **(prov or {}),
+    }
+
+
+# Internet Archive -------------------------------------------------------------------
+
+IA_SEARCH = "https://archive.org/advancedsearch.php"
+_IA_FIELDS = (
+    "identifier",
+    "title",
+    "creator",
+    "date",
+    "year",
+    "description",
+    "subject",
+    "licenseurl",
+    "rights",
+    "collection",
+    "contributor",
+)
+
+
+def _search_internet_archive(
+    query: str | None, n: int, photo: bool, date_from: int | None, date_to: int | None, delay: float
+) -> list[dict[str, Any]]:
+    q = f"({query}) AND mediatype:image" if query else "mediatype:image"
+    if photo:
+        q += " AND (subject:photograph* OR title:photograph* OR description:photograph*)"
+    if date_from or date_to:
+        q += f" AND year:[{int(date_from or 0)} TO {int(date_to or 9999)}]"
+    fields = "".join(f"&fl%5B%5D={f}" for f in _IA_FIELDS)
+    rows: list[dict[str, Any]] = []
+    page = 1
+    while len(rows) < n:
+        url = f"{IA_SEARCH}?q={_enc(q)}{fields}&rows={min(100, n)}&page={page}&output=json"
+        res = http.get_json(url, delay=delay).get("response") or {}
+        docs = res.get("docs") or []
+        rows.extend(normalise_internet_archive(d, _prov("api", url)) for d in docs)
+        if not docs or page * min(100, n) >= int(res.get("numFound") or 0):
+            break
+        page += 1
+    return rows
+
+
+def normalise_internet_archive(
+    obj: Mapping[str, Any], prov: Mapping[str, Any] | None = None
+) -> dict[str, Any]:
+    """Turn a document of the Internet Archive's advanced search into a row of the schema."""
+    ident = str1(obj.get("identifier"))
+    rights = str1(obj.get("licenseurl")) or str1(plain_text(obj.get("rights")))
+    year = num1(obj.get("year"))
+    date = str1(obj.get("date"))
+    contributor = strs(obj.get("contributor"))
+    return {
+        "source": "internet_archive",
+        "source_id": ident,
+        "url": f"https://archive.org/details/{ident}",
+        "title": str1(obj.get("title")),
+        "photographer": strs(obj.get("creator")),
+        "date_text": date[:10] if date else (str(int(year)) if year else None),
+        "date_start": year,
+        "date_end": year,
+        "description": plain_text(strs(obj.get("description"), sep="\n")),
+        "subjects": strs(obj.get("subject")),
+        "institution": contributor or "Internet Archive",
+        "collection": strs(obj.get("collection")),
+        "image_thumbnail": f"https://archive.org/services/img/{ident}",
+        "iiif_manifest": f"https://iiif.archive.org/iiif/3/{ident}/manifest.json",
+        "metadata_rights": "Internet Archive terms of use",
+        "rights_text": rights,
+        "rights_uri": rights if rights and rights.startswith("http") else None,
+        "reuse": classify_rights([rights])["reuse"].iloc[0],
+        "source_record": to_json(obj),
+        **(prov or {}),
+    }
+
+
+# Rijksmuseum (Linked Art) ------------------------------------------------------------------
+
+RIJKS_SEARCH = "https://data.rijksmuseum.nl/search/collection"
+_EN, _NL = "300388277", "300388256"
+
+
+def _search_rijksmuseum(query: str | None, n: int, photo: bool, delay: float) -> list[dict[str, Any]]:
+    url = f"{RIJKS_SEARCH}?imageAvailable=true"
+    if photo:
+        url += "&type=photograph"
+    if query:
+        url += f"&title={_enc(query)}"
+    rows: list[dict[str, Any]] = []
+    next_url: str | None = url
+    while next_url and len(rows) < n:
+        page = http.get_json(next_url, delay=delay)
+        for item in page.get("orderedItems") or []:
+            if len(rows) >= n:
+                break
+            obj_url = str(item.get("id"))
+            obj = http.get_json(obj_url, delay=delay, headers={"Accept": "application/ld+json"})
+            rows.append(normalise_rijksmuseum(obj, _prov("api", obj_url)))
+        next_url = (page.get("next") or {}).get("id")
+    return rows
+
+
+def _lang_of(x: Mapping[str, Any]) -> str:
+    return next((str(lg.get("id", "")).rsplit("/", 1)[-1] for lg in x.get("language") or []), "")
+
+
+def _pick(items: list[Mapping[str, Any]]) -> str | None:
+    """Return the English text among language variants, else the Dutch, else the first."""
+    texts = [(_lang_of(i), str1(i.get("content"))) for i in items if str1(i.get("content"))]
+    for want in (_EN, _NL, ""):
+        for lang, t in texts:
+            if lang == want or want == "":
+                return t
+    return None
+
+
+def _notation(x: Mapping[str, Any]) -> str | None:
+    n = x.get("notation")
+    items = n if isinstance(n, list) else [n] if isinstance(n, Mapping) else []
+    by = {str(i.get("@language")): str1(i.get("@value")) for i in items}
+    return by.get("en") or by.get("nl") or next(iter(by.values()), None)
+
+
+def _classes(x: Mapping[str, Any]) -> set[str]:
+    out: set[str] = set()
+    for c in x.get("classified_as") or []:
+        for ref in [c, *(c.get("equivalent") or [])]:
+            out.add(str(ref.get("id", "")).rsplit("/", 1)[-1])
+    return out
+
+
+def normalise_rijksmuseum(obj: Mapping[str, Any], prov: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Turn a Rijksmuseum object (Linked Art, from data.rijksmuseum.nl) into a row of the schema."""
+    names = [i for i in obj.get("identified_by") or [] if i.get("type") == "Name"]
+    ids = [i for i in obj.get("identified_by") or [] if i.get("type") == "Identifier"]
+    accession = next((str1(i.get("content")) for i in ids if "300312355" in _classes(i)), None)
+    prod = obj.get("produced_by") or {}
+    spans = prod.get("timespan")
+    span = (spans[0] if spans else {}) if isinstance(spans, list) else (spans or {})
+    begin, end = str(span.get("begin_of_the_begin") or ""), str(span.get("end_of_the_end") or "")
+    maker, place, roles = None, None, []
+    for part in prod.get("part") or []:
+        role = next((_notation(t) for t in part.get("technique") or []), None)
+        who = [r for r in part.get("referred_to_by") or [] if "300435417" in _classes(r)]
+        name = _pick(who)
+        if not name:
+            name = next((str1(p.get("_label")) for p in part.get("carried_out_by") or []), None)
+        if name:
+            name = re.sub(r"\s*\([^)]*\)\s*$", "", name)
+        roles.append(role)
+        if maker is None or (role or "").startswith("photographer"):
+            maker = name or maker
+        if place is None or (role or "").startswith("photographer"):
+            place = next((_notation(p) for p in part.get("took_place_at") or []), place)
+    image = page = rights = None
+    for subj in obj.get("subject_of") or []:
+        for carrier in subj.get("digitally_carried_by") or []:
+            for ap in carrier.get("access_point") or []:
+                link = str(ap.get("id", ""))
+                if "iiif" in link and image is None:
+                    image = link
+                    rights = next(
+                        (
+                            str1(r.get("content"))
+                            for r in carrier.get("referred_to_by") or []
+                            if r.get("_label") == "Copyright"
+                        ),
+                        rights,
+                    )
+                elif "rijksmuseum.nl" in link and "/object/" in link and page is None:
+                    page = link
+    service = re.sub(r"/full/[^/]+/\d+/default\.\w+$", "", image) if image else None
+    texts = [r for r in obj.get("referred_to_by") or [] if _lang_of(r) in (_EN, "")]
+    notes = [str1(r.get("content")) for r in texts]
+    credit = next((t for t in notes if t and re.match(r"(On loan|Gift|Purchase|Bequest|Transfer)", t)), None)
+    dims: dict[str, float] = {}
+    for d in obj.get("dimension") or []:
+        kind = next((_notation(c) for c in d.get("classified_as") or []), None)
+        scope = next((str1(n.get("content")) for n in d.get("identified_by") or []), None)
+        value = num1(d.get("value"))
+        unit = str((d.get("unit") or {}).get("id", ""))
+        if (
+            kind in ("height", "width")
+            and value is not None
+            and scope in ("beeld", "image", None)
+            and kind not in dims
+        ):
+            dims[kind] = value / 10 if unit.endswith("300379097") else value  # millimetres
+    reuse = classify_rights([rights]).iloc[0]
+    year0, year1 = num1(begin[:4]) if begin else None, num1(end[:4]) if end else None
+    return {
+        "source": "rijksmuseum",
+        "source_id": str1(obj.get("id")),
+        "url": page or str1(obj.get("id")),
+        "title": _pick(names),
+        "photographer": maker,
+        "role": strs([r for r in roles if r]),
+        "date_text": _pick(span.get("identified_by") or []),
+        "date_start": year0,
+        "date_end": year1,
+        "medium": strs([_notation(m) for m in obj.get("made_of") or []]),
+        "process": strs([_notation(t) for t in prod.get("technique") or []]),
+        "classification": "photograph" if "300046300" in _classes(obj) else None,
+        "height_cm": dims.get("height"),
+        "width_cm": dims.get("width"),
+        "place_text": place,
+        "description": strs([t for t in notes if t and t != credit], sep="\n"),
+        "institution": "Rijksmuseum",
+        "credit_line": credit,
+        "accession": accession,
+        "image_url": image if reuse["reuse"] == "open" else None,
+        "image_thumbnail": f"{service}/full/400,/0/default.jpg" if service else None,
+        "iiif_service": service,
+        "metadata_rights": "CC0",
+        "rights_text": reuse["label"] or rights,
+        "rights_uri": rights,
+        "reuse": reuse["reuse"],
+        "source_record": to_json(obj),
+        **(prov or {}),
+    }
+
+
+# DPLA --------------------------------------------------------------------------------------
+
+DPLA_API = "https://api.dp.la/v2/items"
+
+
+def _search_dpla(
+    query: str | None, n: int, photo: bool, key: str, date_from: int | None, date_to: int | None, delay: float
+) -> list[dict[str, Any]]:
+    if not key:
+        raise http.ArchiveError(
+            "dpla needs a free API key (DPLA_API_KEY or key=); request one as described at https://pro.dp.la/developers."
+        )
+    rows: list[dict[str, Any]] = []
+    page = 1
+    while len(rows) < n:
+        url = f"{DPLA_API}?api_key={key}&page_size={min(100, n)}&page={page}&sourceResource.type=image"
+        if query:
+            url += f"&q={_enc(query)}"
+        if photo:
+            url += "&sourceResource.format=photograph*"
+        if date_from:
+            url += f"&sourceResource.date.after={int(date_from)}"
+        if date_to:
+            url += f"&sourceResource.date.before={int(date_to)}"
+        res = http.get_json(url, delay=delay)
+        docs = res.get("docs") or []
+        rows.extend(normalise_dpla(d, _prov("api", url)) for d in docs)
+        if not docs or page * min(100, n) >= int(res.get("count") or 0):
+            break
+        page += 1
+    return rows
+
+
+def _names(x: Any) -> list[str]:
+    items = x if isinstance(x, list) else [x]
+    return [str(i.get("name")) if isinstance(i, Mapping) else str(i) for i in items if i]
+
+
+def normalise_dpla(obj: Mapping[str, Any], prov: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Turn an item of the Digital Public Library of America's API into a row of the schema."""
+    sr = obj.get("sourceResource") or {}
+    dates = sr.get("date") or []
+    date = (dates[0] if isinstance(dates, list) and dates else dates) or {}
+    rights = str1(obj.get("rights")) or strs(sr.get("rights"))
+    reuse = classify_rights([rights]).iloc[0]
+    provider = _names(obj.get("dataProvider"))
+    return {
+        "source": "dpla",
+        "source_id": str1(obj.get("id")),
+        "url": str1(obj.get("isShownAt")),
+        "title": strs(sr.get("title")),
+        "photographer": strs(sr.get("creator")),
+        "date_text": str1(date.get("displayDate")) if isinstance(date, Mapping) else str1(date),
+        "date_start": num1(str(date.get("begin") or "")[:4]) if isinstance(date, Mapping) else None,
+        "date_end": num1(str(date.get("end") or "")[:4]) if isinstance(date, Mapping) else None,
+        "format": strs(sr.get("format")),
+        "description": strs(sr.get("description"), sep="\n"),
+        "subjects": strs(_names(sr.get("subject"))),
+        "place_text": strs(_names(sr.get("spatial"))),
+        "language": strs(_names(sr.get("language"))),
+        "institution": strs(provider) or strs(_names(obj.get("provider"))),
+        "collection": strs(_names(sr.get("collection")) if sr.get("collection") else None),
+        "accession": strs(sr.get("identifier")),
+        "image_thumbnail": str1(obj.get("object")),
+        "metadata_rights": "CC0",
+        "rights_text": reuse["label"] or rights,
+        "rights_uri": rights if rights and rights.startswith("http") else None,
+        "reuse": reuse["reuse"],
         "source_record": to_json(obj),
         **(prov or {}),
     }
