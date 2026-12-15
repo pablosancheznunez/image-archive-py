@@ -122,3 +122,38 @@ def test_build_manifest_needs_images(tmp_path, example):
     empty = example.head(1).assign(iiif_service=None, image_url=None)
     with pytest.raises(ValueError, match="No image"):
         aimg.build_manifest(empty, tmp_path / "x.json", id="https://x", label="x")
+
+
+def test_maker_lines_and_other_date_labels():
+    m = {
+        "@context": "http://iiif.io/api/presentation/2/context.json",
+        "@id": "https://x.org/m",
+        "label": "A scene",
+        "metadata": [
+            {"label": "Artist / Maker", "value": "William Henry Fox Talbot\nEnglish, 1800-1877"},
+            {"label": "Publication/creation", "value": "London : [1845]"},
+        ],
+        "sequences": [
+            {
+                "canvases": [
+                    {
+                        "@id": "https://x.org/c1",
+                        "images": [
+                            {
+                                "resource": {
+                                    "@id": "https://x.org/i.jpg",
+                                    "service": {"@id": "https://x.org/iiif/i"},
+                                }
+                            }
+                        ],
+                    }
+                ]
+            }
+        ],
+    }
+    r = aimg.parse_manifest(m).iloc[0]
+    assert r["photographer"] == "William Henry Fox Talbot"
+    assert r["photographer_bio"].endswith("1800-1877")
+    assert r["date_start"] == 1845
+    nav = {**m, "metadata": [], "navDate": "1951-01-01T00:00:00Z"}
+    assert aimg.parse_manifest(nav).iloc[0]["date_start"] == 1951

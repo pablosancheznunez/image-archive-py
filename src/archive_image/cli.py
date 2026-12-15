@@ -68,6 +68,7 @@ def build_parser() -> argparse.ArgumentParser:
     o.add_argument("--until")
     o.add_argument("--all-types", action="store_true", help="keep every record, not only images")
     o.add_argument("--max", type=int, default=1000, dest="max_records")
+    o.add_argument("--max-pages", type=int, default=50)
     o.add_argument("--out", "-o")
 
     f = sub.add_parser("folder", help="read a folder of images")
@@ -127,6 +128,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 until=args.until,
                 types=None if args.all_types else aimg.oai.DEFAULT_TYPES,
                 max_records=args.max_records,
+                max_pages=args.max_pages,
             )
             _write(df, args.out)
         elif args.command == "folder":

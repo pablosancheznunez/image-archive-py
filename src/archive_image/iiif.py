@@ -221,14 +221,19 @@ def parse_manifest(doc: Mapping[str, Any], url: str | None = None) -> pd.DataFra
         cmd = cv.metadata + md
         title = f"{label} - {cv.label}" if len(canvases) > 1 and cv.label else label
         svc = cv.service
+        maker = _pick(cmd, "creator|artist|photographer|author|autor|fotógrafo|auteur|maker|contributor")
+        # Museums often add nationality and life dates on further lines ("Name\nEnglish, 1800-1877").
+        maker_name, _, maker_bio = (maker or "").partition("\n")
         rows.append(
             {
                 "source": "iiif",
                 "source_id": cv.id or f"{manifest_id}#{i}",
                 "url": homepage or manifest_id,
                 "title": title,
-                "photographer": _pick(cmd, "creator|artist|photographer|author|autor|fotógrafo|auteur|maker"),
-                "date_text": _pick(cmd, "^date|created|fecha|datum|^year|año"),
+                "photographer": maker_name.strip() or None,
+                "photographer_bio": maker if maker_bio.strip() else None,
+                "date_text": _pick(cmd, "^date|creat|publication|issued|fecha|datum|^year|año")
+                or str1(doc.get("navDate")),
                 "medium": _pick(cmd, "medium|technique|técnica|material|format|physical"),
                 "place_text": _pick(cmd, "place|location|lugar|spatial|coverage|country|país"),
                 "subjects": _pick(cmd, "subject|tema|keyword|genre"),

@@ -180,3 +180,47 @@ def test_duplicates_find_transformed_copies(tmp_path, example_files):
     assert d["distance"].dtype == "int64" and (d["distance"] <= 8).all()
     assert len(aimg.duplicates(files[:1])) == 0
     assert isinstance(aimg.duplicates(files, threshold=0), pd.DataFrame)
+
+
+def test_refused_iiif_size_falls_back_to_other_forms(example):
+    data = Path(example["image_local"].iloc[0]).read_bytes()
+    row = example.head(1).assign(
+        image_local=None,
+        iiif_service="https://www.artic.edu/iiif/2/abc",
+        image_thumbnail=None,
+        image_url=None,
+    )
+    asked = []
+
+    def transport(url, headers, timeout):
+        asked.append(url)
+        ok = url.endswith("/full/843,/0/default.jpg")
+        return aimg.http.Response(url, 200 if ok else 403, data if ok else b"Forbidden")
+
+    with aimg.http.use_transport(transport):
+        out = aimg.features(row)
+    assert len(out) == 1
+    assert asked[0].endswith("/full/!512,512/0/default.jpg") and asked[-1].endswith(
+        "/full/843,/0/default.jpg"
+    )
+
+
+def test_server_errors_do_not_try_every_form(example):
+    row = example.head(1).assign(image_local=None, iiif_service="https://iiif.example.org/x")
+    asked = []
+
+    def transport(url, headers, timeout):
+        asked.append(url)
+        return aimg.http.Response(url, 500, b"")
+
+    with aimg.http.use_transport(transport), pytest.warns(ImageAccessWarning, match="could not be read"):
+        assert len(aimg.features(row)) == 0
+    assert len(set(asked)) == 1
+
+
+def test_combined_measures_warn_once(example):
+    closed = example.head(2).assign(reuse="restricted", image_local=None)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        aimg.vis(closed)
+    assert sum("not open" in str(w.message) for w in caught) == 1

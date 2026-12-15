@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import re
+import time
 from collections.abc import Callable, Mapping
 from typing import Any
 from urllib.parse import quote
@@ -40,6 +41,8 @@ __all__ = [
 
 SOURCES = ("met", "aic", "cma", "europeana", "smithsonian", "commons")
 _CC0 = "https://creativecommons.org/publicdomain/zero/1.0/"
+RETRY_SECONDS = 5.0
+"""Seconds to wait before asking a busy MediaWiki server again (doubled on the second try)."""
 
 
 def _enc(x: Any) -> str:
@@ -484,18 +487,36 @@ def _search_smithsonian(
             stacklevel=3,
         )
         key = "DEMO_KEY"
+    # Photographs with images are catalogued in the art and design category (SAAM, NPG, Freer|Sackler,
+    # Hirshhorn...); the general search returns mostly records of objects without images.
+    endpoint = "category/art_design/search" if photo else "search"
     rows: list[dict[str, Any]] = []
     start = 0
-    while True:
-        q = f'{query or ("photograph" if photo else "*")} AND online_media_type:"Images"'
-        url = f"https://api.si.edu/openaccess/api/v1.0/search?api_key={_enc(key)}&q={_enc(q)}&rows=100&start={start}"
+    for _ in range(_SMITHSONIAN_MAX_PAGES):
+        q = f"{query or ('photograph' if photo else '*')} AND online_media_type:Images"
+        url = (
+            f"https://api.si.edu/openaccess/api/v1.0/{endpoint}?api_key={_enc(key)}&q={_enc(q)}"
+            f"&rows=100&start={start}"
+        )
         res = http.get_json(url, delay=max(delay, 1.0))
+        if isinstance(res, Mapping) and res.get("error"):
+            err = res["error"]
+            raise http.ArchiveError(f"Smithsonian answered {err.get('code', '')}: {err.get('message', '')}")
         got = (res.get("response") or {}).get("rows") or []
-        rows.extend(normalise_smithsonian(o, _prov("api", url)) for o in got)
+        rows.extend(normalise_smithsonian(o, _prov("api", url)) for o in got if _smithsonian_has_image(o))
         start += 100
         if not got or len(rows) >= n or start >= ((res.get("response") or {}).get("rowCount") or 0):
             break
     return rows
+
+
+_SMITHSONIAN_MAX_PAGES = 10
+
+
+def _smithsonian_has_image(obj: Mapping[str, Any]) -> bool:
+    dn = (obj.get("content") or {}).get("descriptiveNonRepeating") or {}
+    media = (dn.get("online_media") or {}).get("media") or []
+    return any(m.get("type") == "Images" for m in media)
 
 
 def normalise_smithsonian(obj: Mapping[str, Any], prov: Mapping[str, Any] | None = None) -> dict[str, Any]:
@@ -548,6 +569,24 @@ def normalise_smithsonian(obj: Mapping[str, Any], prov: Mapping[str, Any] | None
 # Wikimedia Commons --------------------------------------------------------------------
 
 
+_MEDIAWIKI_BUSY = ("maxlag", "cirrussearch-too-busy-error", "ratelimited", "readonly")
+
+
+def _mediawiki_json(url: str, delay: float, attempts: int = 3) -> Any:
+    """Read the MediaWiki API, which reports errors with HTTP 200 in the JSON body."""
+    for attempt in range(attempts):
+        res = http.get_json(url, delay=delay)
+        err = res.get("error") if isinstance(res, Mapping) else None
+        if not err:
+            return res
+        code = str(err.get("code", "error"))
+        if code in _MEDIAWIKI_BUSY and attempt < attempts - 1:
+            time.sleep(RETRY_SECONDS * (attempt + 1))
+            continue
+        raise http.ArchiveError(f"Wikimedia Commons answered {code}: {err.get('info', '')}".strip())
+    raise AssertionError("unreachable")  # pragma: no cover
+
+
 def _search_commons(query: str | None, n: int, photo: bool, delay: float) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     offset = 0
@@ -556,9 +595,9 @@ def _search_commons(query: str | None, n: int, photo: bool, delay: float) -> lis
         url = (
             "https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search"
             f"&gsrnamespace=6&gsrlimit=50&gsroffset={offset}&gsrsearch={_enc(terms)}"
-            "&prop=imageinfo&iiprop=url|extmetadata|size|mime&iiurlwidth=1024"
+            "&prop=imageinfo&iiprop=url|extmetadata|size|mime&iiurlwidth=1024&maxlag=5"
         )
-        res = http.get_json(url, delay=delay)
+        res = _mediawiki_json(url, delay)
         pages = (res.get("query") or {}).get("pages") or {}
         items = (
             sorted(pages.values(), key=lambda p: p.get("index", 0)) if isinstance(pages, Mapping) else pages

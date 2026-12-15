@@ -146,7 +146,7 @@ def test_europeana_needs_a_key_and_reads_items(monkeypatch):
 def test_smithsonian_uses_demo_key_with_warning(monkeypatch):
     monkeypatch.delenv("SMITHSONIAN_API_KEY", raising=False)
     with (
-        aimg.http.use_transport({"https://api.si.edu/openaccess/api/v1.0/search": SMITHSONIAN}),
+        aimg.http.use_transport({"https://api.si.edu/openaccess/api/v1.0/": SMITHSONIAN}),
         pytest.warns(UserWarning, match="DEMO_KEY"),
     ):
         t = aimg.search("smithsonian", "street", delay=0)
@@ -162,3 +162,42 @@ def test_commons_search():
     assert r["photographer"] == "Ann Example" and r["description"] == "A harbour"
     assert r["reuse"] == "open" and r["date_start"] == 1905
     assert r["image_thumbnail"].endswith("thumb/a.jpg")
+
+
+def test_commons_retries_when_busy_and_reports_errors(monkeypatch):
+    monkeypatch.setattr(apis, "RETRY_SECONDS", 0)
+    busy = {"error": {"code": "cirrussearch-too-busy-error", "info": "Search is currently too busy."}}
+    answers = [busy, COMMONS]
+
+    def transport(url, headers, timeout):
+        return aimg.http.Response(url, 200, json.dumps(answers.pop(0)).encode())
+
+    with aimg.http.use_transport(transport):
+        assert len(aimg.search("commons", "harbour", delay=0)) == 1
+    bad = {"error": {"code": "badvalue", "info": "Unrecognised value"}}
+    with (
+        aimg.http.use_transport({"https://commons.wikimedia.org/w/api.php": bad}),
+        pytest.raises(aimg.ArchiveError, match="badvalue"),
+    ):
+        aimg.search("commons", "harbour", delay=0)
+
+
+def test_smithsonian_skips_records_without_images_and_reports_errors():
+    no_image = json.loads(json.dumps(SMITHSONIAN))
+    del no_image["response"]["rows"][0]["content"]["descriptiveNonRepeating"]["online_media"]
+    seen = []
+
+    def transport(url, headers, timeout):
+        seen.append(url)
+        return aimg.http.Response(url, 200, json.dumps(no_image).encode())
+
+    with aimg.http.use_transport(transport):
+        assert len(aimg.search("smithsonian", "street", key="k", delay=0)) == 0
+        aimg.search("smithsonian", "street", key="k", delay=0, object_type=None)
+    assert "/category/art_design/search?" in seen[0] and "/v1.0/search?" in seen[-1]
+    limit = {"error": {"code": "OVER_RATE_LIMIT", "message": "Too many requests"}}
+    with (
+        aimg.http.use_transport({"https://api.si.edu/": limit}),
+        pytest.raises(aimg.ArchiveError, match="OVER_RATE_LIMIT"),
+    ):
+        aimg.search("smithsonian", "street", key="k", delay=0)

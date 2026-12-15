@@ -71,3 +71,13 @@ def test_harvest_stops_on_repeated_token():
     with aimg.http.use_transport(responses), pytest.warns(UserWarning, match="token"):
         t = aimg.harvest(ENDPOINT, types=None, delay=0)
     assert len(t) == 2
+
+
+def test_harvest_stops_after_max_pages():
+    responses = {
+        f"{ENDPOINT}?verb=ListRecords&metadataPrefix=oai_dc": load_text("oai_listrecords.xml"),
+        f"{ENDPOINT}?verb=ListRecords&resumptionToken=token-page-2": load_text("oai_page2.xml"),
+    }
+    with aimg.http.use_transport(responses), pytest.warns(UserWarning, match="Stopped after 1 pages"):
+        t = aimg.harvest(ENDPOINT, types="no-such-type", max_pages=1, delay=0)
+    assert len(t) == 0

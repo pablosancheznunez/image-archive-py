@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import io
 import math
+import warnings
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -318,9 +320,27 @@ def qc(
     technical assessment against a standard such as FADGI or ISO 19264-1,
     which needs a colour target measured with its reference values.
     """
-    a = qc_focus(x, blur_ratio=blur_ratio, legal_basis=legal_basis)
-    b = qc_exposure(x, clip_threshold=clip_threshold, legal_basis=legal_basis)
-    return a.merge(b, on="photo_id", how="inner", sort=False)
+    return _combine(
+        lambda: qc_focus(x, blur_ratio=blur_ratio, legal_basis=legal_basis),
+        lambda: qc_exposure(x, clip_threshold=clip_threshold, legal_basis=legal_basis),
+    )
+
+
+def _combine(*parts: Callable[[], pd.DataFrame]) -> pd.DataFrame:
+    """Join several tables of measures, giving each distinct warning of the parts only once."""
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        tables = [part() for part in parts]
+    seen: set[tuple[type[Warning], str]] = set()
+    for w in caught:
+        key = (w.category, str(w.message))
+        if key not in seen:
+            seen.add(key)
+            warnings.warn(w.message, stacklevel=3)
+    out = tables[0]
+    for t in tables[1:]:
+        out = out.merge(t, on="photo_id", how="inner", sort=False)
+    return out
 
 
 DUBLIN_CORE = {
@@ -552,14 +572,12 @@ def vis_harmony(x: ImagesLike, *, tolerance: float = 25, legal_basis: str | None
 
 def vis(x: ImagesLike, *, legal_basis: str | None = None) -> pd.DataFrame:
     """Run :func:`vis_saliency`, :func:`vis_balance`, :func:`vis_clutter` and :func:`vis_harmony`."""
-    out = vis_saliency(x, legal_basis=legal_basis)
-    for t in (
-        vis_balance(x, legal_basis=legal_basis),
-        vis_clutter(x, legal_basis=legal_basis),
-        vis_harmony(x, legal_basis=legal_basis),
-    ):
-        out = out.merge(t, on="photo_id", how="inner", sort=False)
-    return out
+    return _combine(
+        lambda: vis_saliency(x, legal_basis=legal_basis),
+        lambda: vis_balance(x, legal_basis=legal_basis),
+        lambda: vis_clutter(x, legal_basis=legal_basis),
+        lambda: vis_harmony(x, legal_basis=legal_basis),
+    )
 
 
 # Photographic technique -----------------------------------------------------------------
@@ -642,6 +660,7 @@ def photo_dof(x: ImagesLike, *, legal_basis: str | None = None) -> pd.DataFrame:
 
 def photo(x: ImagesLike, *, legal_basis: str | None = None) -> pd.DataFrame:
     """Run :func:`photo_tone` and :func:`photo_dof`."""
-    return photo_tone(x, legal_basis=legal_basis).merge(
-        photo_dof(x, legal_basis=legal_basis), on="photo_id", how="inner", sort=False
+    return _combine(
+        lambda: photo_tone(x, legal_basis=legal_basis),
+        lambda: photo_dof(x, legal_basis=legal_basis),
     )

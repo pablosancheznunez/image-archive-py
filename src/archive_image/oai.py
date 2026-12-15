@@ -143,6 +143,7 @@ def harvest(
     until: str | None = None,
     types: str | None = DEFAULT_TYPES,
     max_records: int = 1000,
+    max_pages: int = 50,
     delay: float = 1.0,
 ) -> pd.DataFrame:
     """Harvest records from an OAI-PMH repository.
@@ -163,6 +164,10 @@ def harvest(
         Regular expression applied to type and format, or ``None`` to keep all.
     max_records
         Maximum number of records returned.
+    max_pages
+        Maximum number of pages requested. With a ``types`` filter, a
+        repository with few images could otherwise be read to the end; a
+        warning says when the limit stopped the harvest.
     delay
         Seconds between requests.
 
@@ -176,7 +181,8 @@ def harvest(
     token: str | None = None
     rx = re.compile(types, re.IGNORECASE) if types else None
     seen_tokens: list[str] = []
-    while True:
+    scanned = 0
+    for page_number in range(1, max_pages + 1):
         if token is None:
             url = f"{endpoint}?verb=ListRecords&metadataPrefix=oai_dc"
             if set:
@@ -191,6 +197,7 @@ def harvest(
         if page.error and not page.error.startswith("noRecordsMatch"):
             raise http.ArchiveError(f"OAI-PMH error from {endpoint}: {page.error}")
         recs = page.records
+        scanned += len(recs)
         if rx is not None and len(recs):
             text = recs["type"].fillna("") + " " + recs["format"].fillna("")
             recs = recs[text.str.contains(rx)]
@@ -203,6 +210,12 @@ def harvest(
             break
         if not token or len(rows) >= max_records:
             break
+        if page_number == max_pages:
+            warnings.warn(
+                f"Stopped after {max_pages} pages ({scanned} records read, {len(rows)} kept) of {endpoint}; "
+                "raise max_pages, narrow the harvest with set= or from_=, or pass types=None.",
+                stacklevel=2,
+            )
         seen_tokens.append(token)
     out = new_table(rows)
     return out.drop_duplicates("photo_id").head(max_records).reset_index(drop=True)

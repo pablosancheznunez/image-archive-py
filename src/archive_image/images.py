@@ -79,10 +79,7 @@ def read_image(src: ImageSource) -> np.ndarray:
     if key in _CACHE:
         _CACHE.move_to_end(key)
         return _CACHE[key]
-    if key.startswith(("http://", "https://")):
-        data = http.get_bytes(key, delay=IMAGE_DELAY)
-    else:
-        data = Path(key).read_bytes()
+    data = _get_with_fallbacks(key) if key.startswith(("http://", "https://")) else Path(key).read_bytes()
     img = _decode(data)
     _CACHE[key] = img
     while len(_CACHE) > _CACHE_SIZE:
@@ -90,9 +87,43 @@ def read_image(src: ImageSource) -> np.ndarray:
     return img
 
 
+def _get_with_fallbacks(url: str) -> bytes:
+    """Download an image; if the server refuses it, try the other forms recorded for it."""
+    tried = [url, *_FALLBACKS.get(url, [])]
+    last: http.ArchiveError | None = None
+    for u in tried:
+        res = http.get(u, delay=IMAGE_DELAY)
+        if res.ok:
+            return res.body
+        last = http.ArchiveError(f"HTTP {res.status} for {http._redact(u)}" if res.status else f"{res.error}")
+        if res.status not in (400, 401, 403, 404, 406, 501):  # only a refused size is worth another form
+            break
+    assert last is not None
+    raise last
+
+
 def clear_cache() -> None:
     """Forget the images kept in memory."""
     _CACHE.clear()
+    _FALLBACKS.clear()
+
+
+# Other forms of the same image, tried when a server refuses the first one (some IIIF servers,
+# such as the Art Institute of Chicago's, only serve a few sizes).
+_FALLBACKS: dict[str, list[str]] = {}
+
+
+def _remote_candidates(r: pd.Series, size: int) -> list[str]:
+    out: list[str] = []
+    svc = r.get("iiif_service")
+    if not is_missing(svc):
+        out += [iiif_image_url(svc, size=f"!{size},{size}"), iiif_image_url(svc, size=f"{size},")]
+    for col in ("image_thumbnail", "image_url"):
+        if not is_missing(r.get(col)):
+            out.append(str(r[col]))
+    if not is_missing(svc) and "artic.edu/iiif" in str(svc):
+        out.append(iiif_image_url(svc, size="843,"))  # the size the Art Institute serves to everyone
+    return [u for u in dict.fromkeys(out) if u]
 
 
 def image_inputs(x: ImagesLike, *, legal_basis: str | None = None, size: int = 512) -> list[tuple[str, str]]:
@@ -122,15 +153,13 @@ def image_inputs(x: ImagesLike, *, legal_basis: str | None = None, size: int = 5
         if not is_missing(local) and Path(str(local)).exists():
             out.append((str(r["photo_id"]), str(local)))
             continue
-        if not is_missing(r.get("iiif_service")):
-            remote = iiif_image_url(r["iiif_service"], size=f"!{size},{size}")
-        elif not is_missing(r.get("image_thumbnail")):
-            remote = r["image_thumbnail"]
-        else:
-            remote = r.get("image_url")
-        if is_missing(remote):
+        candidates = _remote_candidates(r, size)
+        if not candidates:
             none += 1
             continue
+        remote = candidates[0]
+        if len(candidates) > 1:
+            _FALLBACKS[remote] = candidates[1:]
         if r.get("reuse") not in REUSABLE and legal_basis is None:
             blocked += 1
             continue
