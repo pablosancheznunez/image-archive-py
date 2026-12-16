@@ -56,3 +56,20 @@ file was downloaded (`retrieved_at`).
 `duplicates()` compares every pair of images, but packs each hash into a
 64-bit integer and compares one image with all the others at once: 2,000
 images (two million pairs) take about a minute with `robust=True`.
+
+## SQL on large tables
+
+A study that brings together hundreds of thousands of records is easier to
+query with SQL. With `pip install "image-archives[duckdb]"`:
+
+```python
+ia.sql("SELECT institution, count(*) AS n FROM photos GROUP BY 1", photos=photos)
+ia.sql("SELECT decade, avg(colourfulness) FROM 'measures/*.parquet' GROUP BY 1")
+ia.to_duckdb("study.duckdb", photos=photos, measures=measures)        # one file for the study
+ia.sql("SELECT * FROM photos JOIN measures USING (photo_id) WHERE reuse = ?",
+       database="study.duckdb", params=["open"])
+```
+
+DuckDB reads Parquet files (`ia.export(..., format="parquet")`) without
+loading them into memory. Values given by users go in `params`, never pasted
+into the query.

@@ -65,6 +65,22 @@ for in `place_text` otherwise. Historical names (Ceylon, Persia, Prussia,
 the Soviet Union) are mapped to today's country, which is what most
 comparisons need; keep `place_text` when the historical name matters.
 
+## Coordinates
+
+```python
+located = ia.geocode(photos)                    # lat and lon from the place's Wikidata item or its name
+located[["place_text", "lat", "lon", "geo_source", "geo_match"]]
+```
+
+Records that name a Wikidata place take its coordinates; the others are
+searched in Wikidata by `place_text` ("Kamagasaki (Osaka)" tries the whole
+text, then "Kamagasaki", then "Osaka"), each distinct place once.
+`geo_source` says where the coordinates come from and `geo_match` which place
+was found: check it, since "Paris" may be Paris, Texas. With
+`nominatim="https://..."`, a Nominatim server of your own is tried when
+Wikidata finds nothing (the public OpenStreetMap server's policy forbids bulk
+geocoding). `explore()` then draws the map.
+
 ## Regions of images
 
 `iiif_region()` downloads a part of each image through the IIIF Image API,

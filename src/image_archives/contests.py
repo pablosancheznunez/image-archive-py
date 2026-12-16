@@ -95,6 +95,7 @@ _ALIASES = {
     r"^vii( photo( agency)?)?$": "VII Photo",
     r"^noor( images)?$": "NOOR",
     r"^panos( pictures)?$": "Panos Pictures",
+    r"^(an? )?(freelance|freelancer|independent)\b": "Independent",
     r"^bloomberg( news)?$": "Bloomberg",
     r"^anadolu( agency)?$": "Anadolu Agency",
     r"^xinhua( news agency)?$": "Xinhua",
@@ -162,7 +163,8 @@ _MAGAZINE = re.compile(
 _PAPER = re.compile(
     r"\b(times|post|news|herald|journal|tribune|chronicle|gazette|star|globe|sun|daily|inquirer|press|"
     r"nyheter|politiken|dagens|zeitung|el pa[ií]s|le monde|guardian|observer|oregonian|register|record|"
-    r"courier|dispatch|bee|examiner|republic|sentinel|plain dealer)\b",
+    r"courier|dispatch|bee|examiner|republic|sentinel|plain dealer|courant|monitor|american|mercury|ledger|"
+    r"traveller|traveler|shimbun|rep[uú]blica|newspapers?|today|clarion|telegram|enquirer|bulletin)\b",
     re.I,
 )
 
@@ -327,6 +329,10 @@ def _pulitzer(contest: str, delay: float) -> pd.DataFrame:
 
 def _split_spot(text: str) -> tuple[str | None, str | None, str | None]:
     """Split ``"Rocco Morabito, Jacksonville Journal, for his photograph..."``."""
+    staff = re.match(r"(?i)((?:the )?(?:photo(?:graphy)? )?staff) of (?:the )?([^,]+),\s*(.*)$", text)
+    if staff:  # "Photo staff of the Oakland Tribune, California, for ..."
+        rest = re.sub(r"^[^,]*?,\s*(?=(?:for|of)\b)", "", staff.group(3))
+        return "staff", staff.group(2).strip(), rest or None
     m = re.match(r"(.+?),\s*(.+?),\s*((?:for|of)\b.*)$", text)
     if m:
         return m.group(1), m.group(2), m.group(3)

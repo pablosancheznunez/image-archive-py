@@ -22,6 +22,7 @@ from . import (
     bulkfiles,
     coding,
     contests,
+    database,
     dedup,
     files,
     http,
@@ -72,6 +73,7 @@ from .coding import (
     reliability,
 )
 from .contests import CONTESTS, contest_summary, normalise_outlet, outlet_type, winners, winners_from_table
+from .database import sql, to_duckdb
 from .dedup import duplicates
 from .embeddings import Embeddings, embed
 from .example import example, sources
@@ -96,7 +98,7 @@ from .normalise import classify_process, classify_rights, parse_dates, processes
 from .oai import harvest, parse_oai
 from .packages import package
 from .people import photo_people
-from .places import country_code, fill_places
+from .places import country_code, fill_places, geocode
 from .plots import image_plot, montage, palette_strip, show_grid, timeline
 from .plugins import Connector, connectors, register_source
 from .policy import site_policy
@@ -189,6 +191,7 @@ __all__ = [
     "country_code",
     "cramers_v",
     "credit_line",
+    "database",
     "date_model",
     "decade",
     "dedup",
@@ -210,6 +213,7 @@ __all__ = [
     "fill_from_embedded",
     "fill_makers",
     "fill_places",
+    "geocode",
     "harvest",
     "http",
     "iiif",
@@ -281,6 +285,7 @@ __all__ = [
     "site_policy",
     "sources",
     "sparql",
+    "sql",
     "stats",
     "stratified_sample",
     "table",
@@ -289,6 +294,7 @@ __all__ = [
     "texts",
     "themes",
     "timeline",
+    "to_duckdb",
     "vis",
     "vis_balance",
     "vis_clutter",

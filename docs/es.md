@@ -47,11 +47,16 @@ Getty AAT, lugar, derechos (`reuse`: `open`, `attribution`,
 | Cualquier repositorio OAI-PMH (bibliotecas digitales) | `ia.harvest(url, set="fotografia")` |
 | World Press Photo y webs con schema.org u Open Graph | `ia.web("world_press_photo", years=[2025], contact=..., legal_basis=...)` |
 | Premiados (World Press Photo, IPA, Pulitzer, Premio Nacional de Fotografía...) y agencias (Magnum, AP, AFP...) | `ia.awards("premio_nacional_fotografia")`, `ia.members("magnum")` |
+| Rijksmuseum, Internet Archive, DPLA | `ia.search("rijksmuseum", "Ed van der Elsken")` |
+| Biblioteca Virtual del Patrimonio Bibliográfico | `ia.harvest("bvpb", set=...)` |
+| Ganadores de World Press Photo, los Pulitzer de fotografía y Pictures of the Year | `ia.winners("pulitzer_feature_photography")` |
 | Una carpeta propia, con EXIF y un CSV de metadatos | `ia.read_folder("carpeta")` |
 
 Las fotografías de Magnum, Getty Images o IPA no se pueden descargar: no
-tienen API pública y sus condiciones lo prohíben. Sí se obtienen sus
+tienen API pública abierta y sus condiciones lo prohíben. Sí se obtienen sus
 fotógrafos y premiados desde Wikidata, para buscarlos después en los museos.
+Quien tenga clave de cliente de Getty Images puede buscar metadatos con su
+API: `ia.search("getty_images", ..., key=...)`.
 
 ## Derechos y uso responsable
 
@@ -87,7 +92,60 @@ ia.openness(fotos).public_domain_gap                   # dominio público no mar
 ia.compare_features(fotos, medidas, by="source", ci="bootstrap")
 ia.text(fotos, by="source", lang=["es", "en"])         # palabras frecuentes, características y temas
 ia.fill_places(fotos)                                  # país y continente
+ia.geocode(fotos)                                      # coordenadas desde Wikidata
 ia.link_makers(fotos)                                  # autores enlazados a Wikidata, con puntuación
+```
+
+## Concursos de fotoperiodismo
+
+```python
+import pandas as pd
+premios = pd.concat([ia.winners(c) for c in ("pulitzer_photography", "pulitzer_feature_photography",
+                                             "pulitzer_breaking_news_photography")])
+ia.contest_summary(premios, by="decade")   # concentración entre medios, agencias, premios a plantillas
+```
+
+## Codificar y medir la fiabilidad
+
+```python
+libro = ia.codebook({"escena": {"question": "¿Qué escena se ve?",
+                                "categories": ["conflicto", "protesta", "vida cotidiana", "otra"]}})
+muestra = ia.stratified_sample(fotos, by="decade", n=200)       # con pesos de diseño
+ia.coding_sheet(muestra, libro, "codificador_a.csv", coder="A")
+codigos = ia.read_codes(["codificador_a.csv", "codificador_b.csv"], book=libro)
+ia.reliability(codigos, book=libro)                             # alfa de Krippendorff con intervalo
+```
+
+## Estadística
+
+```python
+ia.mann_kendall(serie)              # tendencia y pendiente de Sen
+ia.change_points(serie)             # periodos, elegidos por BIC
+ia.cramers_v(x, y); ia.cohens_d(a, b); ia.adjust_pvalues(p, "holm")
+ia.regress("color ~ decada + C(fuente)", datos, cluster="fuente")   # con "image-archives[stats]"
+```
+
+## Escribir el artículo
+
+```python
+print(ia.methods_text(fotos, sample=muestra, reliability=fiab, language="es"))  # sección de métodos
+ia.bibliography(fotos, uses=["reliability", "trend"], file="referencias.bib")
+ia.quarto_project("articulo", title="Un siglo de procesos", language="es")
+```
+
+## Leer lo que muestran las imágenes
+
+```python
+ia.ocr(fotos, lang="spa")                   # texto en las imágenes
+ia.describe(fotos, legal_basis=base)        # descripción con un modelo; no adivina rasgos personales
+ia.tag(fotos)                               # etiquetas con CLIP
+```
+
+## Colecciones grandes
+
+```python
+ia.to_duckdb("estudio.duckdb", fotos=fotos, medidas=medidas)
+ia.sql("SELECT institution, count(*) FROM fotos GROUP BY 1", database="estudio.duckdb")
 ```
 
 ## Compartir los resultados

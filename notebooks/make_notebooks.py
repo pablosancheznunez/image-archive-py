@@ -408,6 +408,148 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             ")",
         ),
     ],
+    "08_a_study_of_photojournalism_contests.ipynb": [
+        (
+            "md",
+            "# A study of photojournalism contests\n\n{badge}\n\n"
+            "A complete study, from data to manuscript: who wins the Pulitzer Prizes for photography and "
+            "Pictures of the Year, how concentrated the prizes are among outlets and agencies, whether that "
+            "changed over time, and what the World Press Photo winners show, coded with a codebook by two "
+            "coders and checked for reliability. Every step writes what an article needs: the sample, the "
+            "tests, the reliability and the methods section with its references.",
+        ),
+        ("code", INSTALL.replace("[notebook]", "[notebook,stats]")),
+        ("code", SETUP),
+        (
+            "md",
+            "## 1. The awards\n\n`winners()` reads the list of winners of each contest, one row per award, with "
+            "the photographer, the outlet and the citation. The Pulitzer lists come from Wikipedia's tables, "
+            "Pictures of the Year from its own archive.",
+        ),
+        ("code", "ia.CONTESTS"),
+        (
+            "code",
+            "import pandas as pd\n\n"
+            'pulitzer = pd.concat([ia.winners(c) for c in ("pulitzer_photography", "pulitzer_feature_photography",\n'
+            '                                               "pulitzer_breaking_news_photography")], ignore_index=True)\n'
+            'poy = ia.winners("pictures_of_the_year", years=range(2020, 2024))  # the years poy.org lists\n'
+            'pulitzer.groupby("contest")["year"].agg(["min", "max", "size"])',
+        ),
+        (
+            "md",
+            "## 2. Who wins?\n\n`contest_summary()` measures concentration among outlets (Herfindahl-Hirschman "
+            "index, 0-10,000), the share of the leading outlet, of agencies, of awards to a whole staff, and of "
+            "photographers who win more than once.",
+        ),
+        (
+            "code",
+            'by_decade = ia.contest_summary(pulitzer, by="decade")\n'
+            'by_decade[["contest", "decade", "awards", "hhi_outlets", "agency_share", "staff_share", "repeat_share"]]',
+        ),
+        ("code", 'ia.contest_summary(poy, by="category").sort_values("awards", ascending=False).head(10)'),
+        (
+            "md",
+            "## 3. Did it change?\n\nThe share of awards that go to news agencies, year by year: Mann-Kendall test "
+            "for a monotonic trend (with Sen's slope) and change points chosen by BIC.",
+        ),
+        (
+            "code",
+            'yearly = (pulitzer.assign(agency=pulitzer["outlet_type"].eq("agency"))\n'
+            '          .groupby("year")["agency"].mean())\n'
+            "ia.mann_kendall(yearly)",
+        ),
+        ("code", "ia.change_points(yearly, max_points=2, min_size=8)"),
+        (
+            "code",
+            "# Is the type of outlet associated with the category? Cramer's V with Bergsma's correction\n"
+            'recent = pulitzer[pulitzer["year"] >= 1968]\n'
+            'ia.cramers_v(recent["contest"], recent["outlet_type"].fillna("unknown"))',
+        ),
+        (
+            "md",
+            "## 4. The World Press Photo winners\n\nThe contest's site gives the winning photographs since 2022. "
+            "They are in copyright: `web()` checks robots.txt and text and data mining reservations, identifies "
+            "you, and the images are analysed only with a legal basis, in memory.",
+        ),
+        (
+            "code",
+            'basis = "Text and data mining for scientific research (EU Directive 2019/790, art. 3)"\n'
+            'wpp = ia.web("world_press_photo", years=[2023, 2024, 2025],\n'
+            '             contact="https://github.com/pablosancheznunez/image-archives", legal_basis=basis)\n'
+            'wpp["region"] = wpp["award"].str.extract(r"Contest - ([^,]+)", expand=False)\n'
+            'wpp.groupby("region").size()',
+        ),
+        (
+            "md",
+            "## 5. A sample to code\n\nA stratified sample by region, with the same number per region so that "
+            "small regions can be compared; `weight` restores the population's proportions in estimates.",
+        ),
+        (
+            "code",
+            'sample = ia.stratified_sample(wpp, by="region", n=36, allocation="equal", minimum=3)\n'
+            'ia.representativeness(sample, wpp, "region", weight="weight")',
+        ),
+        (
+            "md",
+            "## 6. A codebook\n\nEach variable has a definition and values. The same codebook makes the coding "
+            "sheets, checks the codes and writes the prompt for a model.",
+        ),
+        (
+            "code",
+            "book = ia.codebook({\n"
+            '    "scene": {"question": "What kind of scene is mainly shown?",\n'
+            '              "categories": ["conflict", "protest", "disaster", "migration", "daily life",\n'
+            '                             "portrait", "nature", "other"]},\n'
+            '    "people": {"question": "How many people are clearly visible?",\n'
+            '               "categories": ["none", "one", "two to five", "more than five"], "level": "ordinal"},\n'
+            '    "victim": {"question": "Is someone shown injured, dead or grieving?", "categories": ["yes", "no"]},\n'
+            '    "distance": {"question": "Shot scale of the main subject",\n'
+            '                 "categories": {"close": "head and shoulders or closer", "medium": "waist up to full body",\n'
+            '                                "wide": "people small in their surroundings"}, "level": "ordinal"},\n'
+            '}, title="World Press Photo winners", version="1")\n'
+            "book.to_frame()",
+        ),
+        (
+            "code",
+            "# One sheet per coder, in a different order each; CSV opens in Excel or LibreOffice (.xlsx needs openpyxl)\n"
+            'ia.coding_sheet(sample, book, "coding/coder_a.csv", coder="A", seed=1)\n'
+            'ia.coding_sheet(sample, book, "coding/coder_b.csv", coder="B", seed=2)',
+        ),
+        (
+            "md",
+            "## 7. Reliability\n\nOnce both sheets are filled in, `read_codes()` reads them, checks every value "
+            "against the codebook, and `reliability()` gives Krippendorff's alpha with a bootstrap interval "
+            "for each variable (0.80 or more: reliable; 0.667 to 0.80: tentative).",
+        ),
+        (
+            "code",
+            'codes = ia.read_codes(["coding/coder_a.csv", "coding/coder_b.csv"], book=book)\n'
+            "rel = ia.reliability(codes, book=book)\n"
+            "rel",
+        ),
+        (
+            "md",
+            "Optionally, a model can code the same images as a third coder; `compare_coders()` says how far it "
+            'agrees with the people. It needs `pip install "image-archives[models]"` and an Anthropic key, and '
+            "is a check, not a replacement for the coders.",
+        ),
+        (
+            "code",
+            "# model = ia.code_model(sample, book, legal_basis=basis)\n"
+            '# ia.compare_coders(pd.concat([codes, model]), candidate="claude-opus-5-5", reference=["A", "B"])',
+        ),
+        (
+            "md",
+            "## 8. Methods and references\n\n`methods_text()` writes the methods section from what was done: "
+            "sources, dates, sample, reliability, rights. `bibliography()` writes the BibTeX for the methods "
+            "and for every source.",
+        ),
+        ("code", "print(ia.methods_text(wpp, sample=sample, reliability=rel, width=90))"),
+        (
+            "code",
+            'print(ia.bibliography(wpp, uses=["reliability", "trend", "change_points", "effect_sizes"])[:1200])',
+        ),
+    ],
     "05_write_a_connector.ipynb": [
         (
             "md",

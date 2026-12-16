@@ -6,6 +6,43 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Photojournalism contests: `winners()` for World Press Photo (contest
+  archive 1955-2021 and the current site), the Pulitzer Prizes for
+  photography (1942 onwards) and Pictures of the Year International
+  (2020-2023); outlets standardised and classified (`normalise_outlet()`,
+  `outlet_type()`); `contest_summary()` (concentration among outlets,
+  agencies, staff awards, repeat winners). Getty Images editorial through its
+  official API with a customer key (`search("getty_images")`).
+- Content analysis: `codebook()`, `coding_sheet()`, `label_studio()`,
+  `read_codes()` (checked against the codebook), `krippendorff_alpha()`,
+  `reliability()` (alpha with bootstrap intervals, kappa, agreement),
+  `code_clip()` and `code_model()` (Claude) as coders, `compare_coders()`.
+- Sampling and statistics: `stratified_sample()` with design weights,
+  `representativeness()`, `diversity()`, `mann_kendall()`, `change_points()`,
+  `cohens_d()`, `cramers_v()`, `adjust_pvalues()`, `regress()` and
+  `mixed_model()` (extra `stats`).
+- Writing: `methods_text()` (English and Spanish, with citations),
+  `bibliography()`, `figure_style()`, `save_figure()`, `plate()`,
+  `credit_line()`, `permissions()`, `quarto_project()`.
+- Reading images: `ocr()`, `describe()`, `tag()`, `detect_objects()`,
+  `date_model()`, `circulation()` (extras `ocr`, `models`).
+- Sources: Rijksmuseum (Linked Art), Internet Archive, DPLA; OAI-PMH
+  endpoints by name (`harvest("bvpb")`).
+- `geocode()`: coordinates from the place's Wikidata item or its name, with
+  the match recorded for review; optionally a Nominatim server of one's own.
+- `sql()` and `to_duckdb()`: SQL on tables, Parquet files and DuckDB
+  databases (extra `duckdb`).
+- Documentation pages on contests, reading images, coding, statistics and
+  writing articles; the Spanish guide covers them; notebook 08, a study of
+  photojournalism contests from the winners to the methods section.
+
+### Fixed
+
+- Pulitzer outlets: freelancers are `Independent`, staff awards keep their
+  newspaper, and more newspaper names are recognised.
+
 ### Changed
 
 - The package is now called **image-archives** (import `image_archives`,

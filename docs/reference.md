@@ -96,6 +96,38 @@
     options:
       members: [montage, image_plot, palette_strip, timeline, show_grid]
 
+## Contests
+
+::: image_archives.contests
+    options:
+      members: [CONTESTS, winners, winners_from_table, contest_summary, normalise_outlet, outlet_type]
+
+## Reading images
+
+::: image_archives.vision
+    options:
+      members: [ocr, describe, tag, detect_objects, date_model, DateModel, circulation]
+
+## Coding and reliability
+
+::: image_archives.coding
+    options:
+      members: [Variable, Codebook, codebook, coding_sheet, label_studio, read_codes, code_clip, code_model, claude_asker, krippendorff_alpha, reliability, compare_coders]
+
+## Sampling and statistics
+
+::: image_archives.stats
+
+## Writing
+
+::: image_archives.manuscript
+    options:
+      members: [methods_text, bibliography, figure_style, save_figure, credit_line, Plate, plate, permissions, quarto_project]
+
+## Large collections
+
+::: image_archives.database
+
 ## Makers
 
 ::: image_archives.wikidata

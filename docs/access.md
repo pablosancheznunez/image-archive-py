@@ -45,7 +45,13 @@ aic = ia.search("aic", "portrait", open_only=True, date_from=1850, date_to=1900)
 paintings = ia.search("cma", "harbour", object_type=None)   # any kind of object, not only photographs
 eu = ia.search("europeana", "fotografía", key="...")      # or EUROPEANA_API_KEY
 getty = ia.search("getty", "carleton watkins")          # J. Paul Getty Museum: titles, then photographers
+rijks = ia.search("rijksmuseum", "Ed van der Elsken")   # Rijksmuseum: Linked Art records, English or Dutch
+books = ia.search("internet_archive", "daguerreotype")  # Internet Archive: thumbnails and IIIF manifests
+dpla = ia.search("dpla", "lantern slide")               # Digital Public Library of America (DPLA_API_KEY)
 ```
+
+Repositories can also be named: `ia.harvest("bvpb", set=...)` harvests the
+Biblioteca Virtual del Patrimonio Bibliográfico (Spain).
 
 ## Whole collections in one file
 
@@ -61,6 +67,13 @@ cma = ia.bulk("cma", "data.csv")        # a file you already have
 nga = ia.bulk("nga")                    # National Gallery of Art: four files, joined
 nga = ia.bulk("nga", update=True)       # download again if the museum has changed it
 ```
+
+## Photojournalism contests
+
+`winners()` gives one row per award of the World Press Photo contest, the
+Pulitzer Prizes for photography and Pictures of the Year International, with
+photographer, outlet, type of outlet and citation; see
+[Photojournalism contests](contests.md).
 
 ## Websites without an API
 
@@ -111,8 +124,11 @@ report it.
 | Archive | Status |
 |---|---|
 | **Magnum Photos** | No public API, and its terms do not allow automated access. Its members are available through `members("magnum")`, and the work of many of them is in open museum collections (The Met, MoMA, the Getty). |
-| **Getty Images** | A commercial image bank; its API is for licensed customers. Not to be confused with the J. Paul Getty Museum (`search("getty", ...)`). |
+| **Getty Images** | A commercial image bank: its site is not read. Customers with an API key can search editorial metadata with `search("getty_images", ..., key=...)`. Not to be confused with the J. Paul Getty Museum (`search("getty", ...)`). |
 | **International Photography Awards (IPA)** | No API; winners recorded in Wikidata through `awards("international_photography_awards")`. |
+| **Library of Congress** | Its API answers automated clients with a Cloudflare challenge; not bypassed. Many of its photographs are in Wikimedia Commons and DPLA. |
+| **Biblioteca Nacional de España (BNE)** | Its catalogue blocks automated clients (HTTP 403). The BNE's Biblioteca Digital Hispánica can be read with IIIF manifests when you have them. |
+| **Trove, Flickr** | Their robots.txt disallow automated agents. |
 
 Archives with an access agreement can be added with a
 [connector](connectors.md).

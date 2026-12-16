@@ -29,6 +29,11 @@ nav:
       - Texts, places and reports: texts.md
       - Sharing data and results: share.md
       - Linking makers to Wikidata: makers.md
+      - Photojournalism contests: contests.md
+      - Reading what images show: vision.md
+      - Codebooks and reliability: coding.md
+      - Sampling and statistics: statistics.md
+      - Writing articles: writing.md
       - Large collections: scale.md
       - Writing a connector: connectors.md
       - Notebooks: notebooks.md

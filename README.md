@@ -27,13 +27,19 @@ on the same images (see [Validation](#validation)).
 
 | Step | Functions |
 | --- | --- |
-| **Access** | `read_iiif()` (IIIF Presentation 2 and 3, collections and annotations), `harvest()` (OAI-PMH, resumable), `search()` (The Met, Art Institute of Chicago, Cleveland Museum of Art, J. Paul Getty Museum, Europeana, Smithsonian, Wikimedia Commons, and any archive added with a [connector](https://pablosancheznunez.com/image-archives/connectors/)), `bulk()` (whole collection files of The Met, MoMA, Cleveland and the National Gallery of Art), `web()` (World Press Photo and any site with schema.org or Open Graph, with robots.txt and TDM checks), `awards()` and `members()` (award winners and agency photographers, such as IPA or Magnum, from Wikidata), `read_folder()` (local images with EXIF and a metadata CSV), `iiif_region()` (details of images) |
+| **Access** | `read_iiif()` (IIIF Presentation 2 and 3, collections and annotations), `harvest()` (OAI-PMH, resumable), `search()` (The Met, Art Institute of Chicago, Cleveland Museum of Art, J. Paul Getty Museum, Europeana, Smithsonian, Wikimedia Commons, Rijksmuseum, Internet Archive, DPLA, and any archive added with a [connector](https://pablosancheznunez.com/image-archives/connectors/)), `bulk()` (whole collection files of The Met, MoMA, Cleveland and the National Gallery of Art), `web()` (World Press Photo and any site with schema.org or Open Graph, with robots.txt and TDM checks), `awards()` and `members()` (award winners and agency photographers, such as IPA or Magnum, from Wikidata), `read_folder()` (local images with EXIF and a metadata CSV), `iiif_region()` (details of images) |
 | **Harmonise** | One schema (`schema()`); dates such as *ca. 1936*, *1930s* or *s. XIX* parsed to year ranges; 27 photographic processes linked to the Getty AAT; rights statements classified as open, attribution, non-commercial, restricted or unknown |
 | **Respect rights** | Images that are not open are analysed only with an explicit `legal_basis`, and only in memory; robots.txt and TDM reservations (`site_policy()`); polite, identified requests |
 | **Measure images** | `features()` (tone, colour, palette, sharpness, composition), `qc()` (focus, motion blur, clipping), `vis()` (saliency, balance, clutter, colour harmony), `photo()` (tonal key, zones, depth of field), `duplicates()` (perceptual hashes across rotations, mirrors, crops and margins, verified pixel by pixel), `photo_people()` (faces detected, never identified, and shot scale), `embed()` (CLIP embeddings: search by text, similar images, clusters) |
 | **Link makers** | `link_makers()` proposes a Wikidata person for every maker, with a score and reasons; `fill_makers()` adds gender, nationality, life dates and ULAN from the reviewed links |
 | **See** | `montage()` and `image_plot()` (collections ordered by date or by any measure), `palette_strip()`, `timeline()`, `show_grid()` |
-| **Analyse** | `composition()`, `representation()` (with Wilson confidence intervals), `openness()` (including public-domain works that are not marked open), `compare_features()`, `analysis_table()`, `text()` (frequent terms, characteristic words and themes of captions, stories and jury comments), `fill_places()` (countries and continents) |
+| **Analyse** | `composition()`, `representation()` (with Wilson confidence intervals), `openness()` (including public-domain works that are not marked open), `compare_features()`, `analysis_table()`, `text()` (frequent terms, characteristic words and themes of captions, stories and jury comments), `fill_places()` (countries and continents), `geocode()` (coordinates from Wikidata) |
+| **Contests** | `winners()` (World Press Photo, the Pulitzer Prizes for photography since 1942, Pictures of the Year International), with outlets standardised and classified; `contest_summary()` (concentration among outlets, agencies, staff awards, repeat winners) |
+| **Read images** | `ocr()`, `describe()` (a vision-language model, told not to guess personal traits), `tag()` (CLIP, zero-shot), `detect_objects()`, `date_model()` (dating from embeddings, cross-validated), `circulation()` (the same photograph across archives) |
+| **Code** | `codebook()`, `coding_sheet()` and `label_studio()` for coders, `read_codes()` checked against the codebook, `reliability()` (Krippendorff's alpha with bootstrap intervals, kappa), `code_model()` and `compare_coders()` to test a model against people |
+| **Statistics** | `stratified_sample()` with design weights, `representativeness()`, `diversity()`, `mann_kendall()`, `change_points()`, `cohens_d()`, `cramers_v()`, `adjust_pvalues()`, `regress()` and `mixed_model()` |
+| **Write** | `methods_text()` (the methods section, in English or Spanish, with citations), `bibliography()` (BibTeX for methods and sources), `figure_style()`, `save_figure()`, `plate()`, `credit_line()`, `permissions()`, `quarto_project()` |
+| **Scale** | resumable harvests, a disk cache, parallel measures, and `sql()` / `to_duckdb()` to query large tables and Parquet files with DuckDB |
 | **Share** | `package()` writes a data package to deposit (Frictionless, RO-Crate and a datasheet); `explore()` an interactive map of a collection; `report()` a self-contained HTML report; `export()` to CSV, TSV, JSON or Parquet with a data dictionary; `.save()` writes any analysis as CSV; `build_manifest()` writes a IIIF manifest of a selection |
 
 ## Installation
@@ -48,7 +54,9 @@ pip install git+https://github.com/pablosancheznunez/image-archives
 
 Python 3.10 or later. The core needs only numpy, pandas, Pillow, requests and Beautiful Soup;
 `[notebook]` adds matplotlib, tqdm and IPython; `[people]` OpenCV for faces;
-`[parquet]` pyarrow; `[embeddings]` CLIP.
+`[parquet]` pyarrow; `[embeddings]` CLIP; `[stats]` statsmodels; `[models]` the
+Anthropic SDK for `describe()` and `code_model()`; `[ocr]` pytesseract (with
+Tesseract installed); `[duckdb]` DuckDB.
 
 To start without installing anything, open the
 [notebooks](https://pablosancheznunez.com/image-archives/notebooks/) in Colab:

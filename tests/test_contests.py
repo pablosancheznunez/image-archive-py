@@ -243,3 +243,18 @@ def test_getty_images_api(monkeypatch):
     )
     assert r["keywords"] == "flood; climate" and r["date_start"] == 2022 and "5000 x 3000" in r["notes"]
     assert pd.isna(r["image_url"]) and r["image_thumbnail"].endswith("t.jpg")
+
+
+def test_freelancers_staff_and_more_newspapers():
+    from image_archives.contests import _split_spot, outlet_type
+
+    assert _split_spot(
+        "Photo staff of the Oakland Tribune, California, for photographs of the earthquake"
+    ) == (
+        "staff",
+        "Oakland Tribune",
+        "for photographs of the earthquake",
+    )
+    assert outlet_type("a freelance photographer of Beverly Hills, California") == "independent"
+    for paper in ["Hartford Courant", "Mainichi Shimbun", "USA Today", "The Clarion-Ledger", "La República"]:
+        assert outlet_type(paper) == "newspaper", paper
