@@ -15,7 +15,7 @@ Most archives can be added without changing image-archives:
 - IIIF manifests, OAI-PMH repositories and local folders already work.
 - Archives with their own API can be added as a connector, in your own code
   or as a separate package (`image-archives-<archive>`). See
-  [Writing a connector](https://pablosancheznunez.com/image-archives/connectors/).
+  [Writing a connector](https://pablosancheznunez.com/image-archives-py/connectors/).
 
 A connector may become a built-in source when the archive is large, open and
 stable. Open an issue first.
@@ -31,7 +31,7 @@ examples of the text that should match.
 ## Development
 
 ```bash
-git clone https://github.com/pablosancheznunez/image-archives
+git clone https://github.com/pablosancheznunez/image-archives-py
 cd image-archives
 python -m venv .venv && . .venv/bin/activate   # .venv\Scripts\activate on Windows
 pip install -e ".[dev]"

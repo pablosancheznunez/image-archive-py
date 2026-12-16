@@ -25,7 +25,7 @@ from PIL import Image, ImageEnhance, ImageOps
 import image_archives as ia
 
 HERE = Path(__file__).parent
-CONTACT = "https://github.com/pablosancheznunez/image-archives"
+CONTACT = "https://github.com/pablosancheznunez/image-archives-py"
 
 
 def crop(im: Image.Image, f: float) -> Image.Image:

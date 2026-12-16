@@ -19,7 +19,7 @@ from pathlib import Path
 
 import image_archives as ia
 
-CONTACT = "https://github.com/pablosancheznunez/image-archives"
+CONTACT = "https://github.com/pablosancheznunez/image-archives-py"
 
 
 def main(report: str | None = None) -> int:

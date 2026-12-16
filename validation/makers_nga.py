@@ -25,7 +25,7 @@ import pandas as pd
 import image_archives as ia
 
 HERE = Path(__file__).parent
-CONTACT = "https://github.com/pablosancheznunez/image-archives"
+CONTACT = "https://github.com/pablosancheznunez/image-archives-py"
 
 
 def reference(folder: Path, n: int) -> pd.DataFrame:

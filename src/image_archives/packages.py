@@ -334,7 +334,7 @@ def package(
             "@type": "SoftwareApplication",
             "name": "image-archives",
             "version": __version__,
-            "url": "https://github.com/pablosancheznunez/image-archives",
+            "url": "https://github.com/pablosancheznunez/image-archives-py",
         },
         {
             "@id": "#making",

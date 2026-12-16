@@ -56,11 +56,11 @@ dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.17,<0.18", "mypy>=1.8", "panda
 image-archives = "image_archives.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/pablosancheznunez/image-archives"
-Documentation = "https://pablosancheznunez.com/image-archives/"
-Source = "https://github.com/pablosancheznunez/image-archives"
-Issues = "https://github.com/pablosancheznunez/image-archives/issues"
-Changelog = "https://github.com/pablosancheznunez/image-archives/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/pablosancheznunez/image-archives-py"
+Documentation = "https://pablosancheznunez.com/image-archives-py/"
+Source = "https://github.com/pablosancheznunez/image-archives-py"
+Issues = "https://github.com/pablosancheznunez/image-archives-py/issues"
+Changelog = "https://github.com/pablosancheznunez/image-archives-py/blob/main/CHANGELOG.md"
 "Author ORCID" = "https://orcid.org/0000-0001-7845-9506"
 
 [tool.hatch.version]

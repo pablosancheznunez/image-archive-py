@@ -3,7 +3,7 @@ name: Release
 # Publishes to PyPI when a GitHub release is published. PyPI must first
 # trust this workflow (trusted publishing): on pypi.org, add a pending
 # publisher for project "image-archives", owner "pablosancheznunez",
-# repository "image-archives", workflow "release.yml", environment "pypi".
+# repository "image-archives-py", workflow "release.yml", environment "pypi".
 # Zenodo archives every GitHub release and mints a DOI once the repository
 # is switched on at zenodo.org/account/settings/github; .zenodo.json gives
 # the metadata.

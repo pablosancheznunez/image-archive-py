@@ -54,7 +54,7 @@ METHOD_REFERENCES: dict[str, str] = {
   version = {{{__version__}}},
   year = {{2026}},
   doi = {{10.5281/zenodo.25274619}},
-  url = {{https://pablosancheznunez.com/image-archives/}}
+  url = {{https://pablosancheznunez.com/image-archives-py/}}
 }}""",
     "krippendorff2004": """@book{krippendorff2004,
   author = {Krippendorff, Klaus},
@@ -749,7 +749,7 @@ def quarto_project(
     *,
     title: str = "Untitled study",
     author: str = "Author",
-    contact: str = "https://pablosancheznunez.com/image-archives/",
+    contact: str = "https://pablosancheznunez.com/image-archives-py/",
     language: str = "en",
     uses: Sequence[str] = (),
 ) -> Path:

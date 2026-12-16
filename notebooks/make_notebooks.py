@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).parent
-REPO = "pablosancheznunez/image-archives"
+REPO = "pablosancheznunez/image-archives-py"
 INSTALL = (
     "# On Colab or a fresh environment: install image-archives with the notebook extras.\n"
     '%pip install -q "image-archives[notebook]"'
@@ -294,7 +294,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             'basis = "Text and data mining for scientific research (EU Directive 2019/790, art. 3)"\n'
             "# contact: your e-mail or web page (required)\n"
             'wpp = ia.web("world_press_photo", years=[2025], max_results=12,\n'
-            '               contact="https://github.com/pablosancheznunez/image-archives", legal_basis=basis)\n'
+            '               contact="https://github.com/pablosancheznunez/image-archives-py", legal_basis=basis)\n'
             'wpp[["title", "photographer", "award", "country", "camera"]]',
         ),
         (
@@ -476,7 +476,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             "code",
             'basis = "Text and data mining for scientific research (EU Directive 2019/790, art. 3)"\n'
             'wpp = ia.web("world_press_photo", years=[2023, 2024, 2025],\n'
-            '             contact="https://github.com/pablosancheznunez/image-archives", legal_basis=basis)\n'
+            '             contact="https://github.com/pablosancheznunez/image-archives-py", legal_basis=basis)\n'
             'wpp["region"] = wpp["award"].str.extract(r"Contest - (.+?)(?: - (?:Singles|Stories|Long-Term Projects|Open Format))?$",\n'
             "                                     expand=False)\n"
             'wpp.groupby("region").size()',

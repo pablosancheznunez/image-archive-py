@@ -118,7 +118,7 @@ def configure(
 def user_agent(contact: str | None = None) -> str:
     """Return the user agent sent with every request."""
     who = contact if contact is not None else _settings.contact
-    base = f"image-archives/{__version__} (https://github.com/pablosancheznunez/image-archives"
+    base = f"image-archives/{__version__} (https://github.com/pablosancheznunez/image-archives-py"
     return base + (f"; {who})" if who else ")")
 
 

@@ -26,7 +26,7 @@ import pandas as pd
 
 import image_archives as ia
 
-CONTACT = "https://github.com/pablosancheznunez/image-archives"
+CONTACT = "https://github.com/pablosancheznunez/image-archives-py"
 GETTY_MANIFEST = "https://media.getty.edu/iiif/manifest/3/86799362-7307-44e9-a4c1-e6fead097465"
 OAI = "https://digital.library.illinois.edu/oai-pmh"
 BASIS = "Text and data mining for scientific research (EU Directive 2019/790, art. 3)"
