@@ -1,0 +1,27 @@
+name: Vision check
+
+# Runs object detection, CLIP tags, visual dating and OCR on real, openly
+# licensed photographs (validation/vision_check.py). Started by hand from the
+# Actions tab: it downloads models of several hundred megabytes.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+      - run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e ".[embeddings,ocr]"
+      - run: python validation/vision_check.py vision_report.md
+      - if: always()
+        run: cat vision_report.md >> "$GITHUB_STEP_SUMMARY" || true

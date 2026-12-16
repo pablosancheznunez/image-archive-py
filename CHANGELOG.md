@@ -4,6 +4,22 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Credits naming several outlets ("Panos Pictures, for NPR", "for The New
+  York Times") give the news organisation; names with "agency" are agencies.
+- `ocr()` finds Tesseract in its usual install folders or `TESSERACT_CMD`,
+  and says which languages are installed when one is missing.
+- Notebooks: the World Press Photo region no longer includes the format and
+  keeps "West, Central, and South Asia" whole.
+
+### Added
+
+- `validation/vision_check.py` and the "Vision check" workflow run object
+  detection, CLIP tags, visual dating and OCR on real open photographs.
+
 ## [0.2.1] - 2026-12-16
 
 - The package description no longer presents it as the companion of photoarchive.

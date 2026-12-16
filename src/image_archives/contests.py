@@ -105,7 +105,7 @@ _ALIASES = {
     r"^bildbyr[aå]n$": "Bildbyrån",
     r"^efe$|^agencia efe$": "Agencia EFE",
     r"^mti$|^magyar t[aá]virati iroda$": "MTI",
-    r"^tass$|^itar[- ]tass$": "TASS",
+    r"^tass( agency)?$|^itar[- ]tass$": "TASS",
     r"^ria novosti$|^novosti( press agency)?$|^apn$": "RIA Novosti",
     r"^ansa$": "ANSA",
     r"^anp$": "ANP",
@@ -169,12 +169,11 @@ _PAPER = re.compile(
 )
 
 
-def normalise_outlet(name: Any) -> str | None:
-    """Return a standard name for a newspaper, magazine or agency (``"AP"`` -> ``"Associated Press"``)."""
-    text = str1(name)
-    if text is None:
-        return None
+def _one_outlet(text: str) -> str | None:
     text = re.sub(r"\s+", " ", text).strip(" .,;")
+    text = re.sub(r"(?i)^for\s+", "", text)  # "for The New York Times": on assignment
+    if not text:
+        return None
     low = text.lower()
     for rx, std in _ALIASES.items():
         if re.search(rx, low):
@@ -182,16 +181,10 @@ def normalise_outlet(name: Any) -> str | None:
     return text
 
 
-def outlet_type(name: Any) -> str | None:
-    """Classify an outlet by type.
-
-    ``agency`` (news or photo agency), ``collective``, ``magazine``, ``newspaper``,
-    ``independent`` or ``other`` (broadcasters, online media, publishers).
-    """
-    std = normalise_outlet(name)
-    if std is None:
-        return None
-    if std in _AGENCIES:
+def _one_type(std: str) -> str:
+    if std in _AGENCIES or re.search(
+        r"(?i)\b(news agency|press agency|agency|agencia|agence|agentur)\b", std
+    ):
         return "agency"
     if std in _COLLECTIVES:
         return "collective"
@@ -202,6 +195,35 @@ def outlet_type(name: Any) -> str | None:
     if _PAPER.search(std):
         return "newspaper"
     return "other"
+
+
+def normalise_outlet(name: Any) -> str | None:
+    """Return a standard name for a newspaper, magazine or agency (``"AP"`` -> ``"Associated Press"``).
+
+    Credits that name several, such as ``"Panos Pictures, for NPR"`` or
+    ``"Pulitzer Center, New Zealand Geographic"``, give the first that is a
+    news organisation (agency, collective, newspaper or magazine), else the
+    first named; ``"for ..."`` (on assignment) counts as the outlet itself.
+    """
+    text = str1(name)
+    if text is None:
+        return None
+    parts = [o for o in (_one_outlet(p) for p in re.split(r",\s*", text)) if o]
+    if not parts:
+        return None
+    if len(parts) == 1:
+        return parts[0]
+    return next((o for o in parts if _one_type(o) != "other"), parts[0])
+
+
+def outlet_type(name: Any) -> str | None:
+    """Classify an outlet by type.
+
+    ``agency`` (news or photo agency), ``collective``, ``magazine``, ``newspaper``,
+    ``independent`` or ``other`` (broadcasters, online media, publishers).
+    """
+    std = normalise_outlet(name)
+    return None if std is None else _one_type(std)
 
 
 def _frame(rows: list[dict[str, Any]]) -> pd.DataFrame:

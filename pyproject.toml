@@ -108,6 +108,7 @@ ignore = ["D105", "D107", "D203", "D213", "RUF001", "RUF002", "RUF003"]
 "tests/test_manuscript.py" = ["D", "E501"]
 "tests/test_vision.py" = ["D", "E501"]
 "tests/test_database_places.py" = ["D", "E501"]
+"tests/test_vision_tesseract.py" = ["D"]
 "tests/test_sources_new.py" = ["D", "E501"]
 "tests/test_contests.py" = ["D", "E501"]  # fixtures copy the structure of real pages
 "tests/test_coding.py" = ["D", "E501"]

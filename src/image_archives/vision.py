@@ -81,6 +81,42 @@ SCENES = (
 
 # OCR -------------------------------------------------------------------------------------------
 
+_TESSERACT_PLACES = (
+    r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+    r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
+    "~/AppData/Local/Programs/Tesseract-OCR/tesseract.exe",
+    "/opt/homebrew/bin/tesseract",
+    "/usr/local/bin/tesseract",
+    "/usr/bin/tesseract",
+)
+
+
+def _tesseract(pytesseract: Any, lang: str) -> None:
+    """Point pytesseract at the Tesseract program and check the languages."""
+    import os
+    import shutil
+    from pathlib import Path
+
+    cmd = os.environ.get("TESSERACT_CMD") or shutil.which("tesseract")
+    if not cmd:
+        cmd = next(
+            (str(Path(c).expanduser()) for c in _TESSERACT_PLACES if Path(c).expanduser().is_file()), None
+        )
+    if not cmd:
+        raise RuntimeError(
+            "ocr() needs the Tesseract program: install it "
+            "(Windows: winget install UB-Mannheim.TesseractOCR; macOS: brew install tesseract; "
+            "Linux: apt install tesseract-ocr) or set TESSERACT_CMD to its path."
+        )
+    pytesseract.pytesseract.tesseract_cmd = cmd
+    have = set(pytesseract.get_languages(config=""))
+    missing = [code for code in lang.split("+") if code not in have]
+    if missing:
+        raise ValueError(
+            f"Tesseract has no data for {', '.join(missing)}; installed: {', '.join(sorted(have))}. "
+            "Add the traineddata files (https://github.com/tesseract-ocr/tessdata) to its tessdata folder."
+        )
+
 
 def ocr(
     x: ImagesLike,
@@ -93,6 +129,8 @@ def ocr(
     """Read the text in images with Tesseract.
 
     Needs the Tesseract program and ``pip install "image-archives[ocr]"``.
+    The program is looked for on the PATH, in ``TESSERACT_CMD`` and in the
+    usual install folders.
     ``lang`` takes Tesseract codes, joined with ``+`` (``"eng+spa"``).
     Returns ``photo_id``, ``text`` (words with confidence of at least
     ``min_confidence``, in reading order), ``words`` and ``confidence``
@@ -104,6 +142,7 @@ def ocr(
         raise ImportError('ocr() needs: pip install "image-archives[ocr]" and the Tesseract program') from e
     from PIL import Image
 
+    _tesseract(pytesseract, lang)
     rows = []
     for pid, src in image_inputs(x, legal_basis=legal_basis, size=size):
         img = Image.fromarray((np.clip(read_image(src), 0, 1) * 255).astype(np.uint8))

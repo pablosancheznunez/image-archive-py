@@ -258,3 +258,15 @@ def test_freelancers_staff_and_more_newspapers():
     assert outlet_type("a freelance photographer of Beverly Hills, California") == "independent"
     for paper in ["Hartford Courant", "Mainichi Shimbun", "USA Today", "The Clarion-Ledger", "La República"]:
         assert outlet_type(paper) == "newspaper", paper
+
+
+def test_credits_naming_several_outlets():
+    from image_archives.contests import normalise_outlet, outlet_type
+
+    assert normalise_outlet("Panos Pictures, for NPR") == "Panos Pictures"
+    assert normalise_outlet("for The New York Times") == "The New York Times"
+    assert normalise_outlet("Pulitzer Center, New Zealand Geographic") == "New Zealand Geographic"
+    assert normalise_outlet("Center for Contemporary Documentation, TIME") == "TIME"
+    assert normalise_outlet("Ettela'at, United Press International") == "United Press International"
+    assert normalise_outlet("Register, Santa Ana, California") == "Register"
+    assert outlet_type("TASS Agency") == "agency" and outlet_type("Fondation Carmignac") == "other"

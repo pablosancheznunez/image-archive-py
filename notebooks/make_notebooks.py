@@ -300,7 +300,8 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         (
             "code",
             "# The World Press Photo region, from the award\n"
-            'wpp["region"] = wpp["award"].str.extract(r"Contest - ([^,]+)", expand=False)\n'
+            'wpp["region"] = wpp["award"].str.extract(r"Contest - (.+?)(?: - (?:Singles|Stories|Long-Term Projects|Open Format))?$",\n'
+            "                                     expand=False)\n"
             "measures = ia.features(wpp, legal_basis=basis)  # in memory only\n"
             "# Few photographs per region: the bootstrap gives intervals within the values observed\n"
             'ia.compare_features(wpp, measures, by="region", variables=["brightness", "colourfulness"],\n'
@@ -476,7 +477,8 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             'basis = "Text and data mining for scientific research (EU Directive 2019/790, art. 3)"\n'
             'wpp = ia.web("world_press_photo", years=[2023, 2024, 2025],\n'
             '             contact="https://github.com/pablosancheznunez/image-archives", legal_basis=basis)\n'
-            'wpp["region"] = wpp["award"].str.extract(r"Contest - ([^,]+)", expand=False)\n'
+            'wpp["region"] = wpp["award"].str.extract(r"Contest - (.+?)(?: - (?:Singles|Stories|Long-Term Projects|Open Format))?$",\n'
+            "                                     expand=False)\n"
             'wpp.groupby("region").size()',
         ),
         (
