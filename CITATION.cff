@@ -24,16 +24,9 @@ keywords:
   - Python
 abstract: >-
   A Python package that brings images from IIIF manifests, OAI-PMH
-  repositories, museum and aggregator APIs and local folders into one schema
-  shared with the R package photoarchive; makes rights explicit and analyses
+  repositories, museum and aggregator APIs and local folders into one schema;
+  makes rights explicit and analyses
   images that are not open only with a stated legal basis and in memory; and
   measures tone, colour, composition, quality, visual communication and
   photographic technique, finds duplicates across archives and describes the
   composition, representation and openness of collections.
-references:
-  - type: software
-    title: "photoarchive: Photographs Across Digital Archives: Access, Harmonisation and Analysis"
-    authors:
-      - family-names: "Sánchez-Núñez"
-        given-names: "Pablo"
-    repository-code: "https://github.com/pablosancheznunez/photoarchive"

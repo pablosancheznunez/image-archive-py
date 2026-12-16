@@ -136,7 +136,7 @@ def report(
     completeness and, if ``features`` are given, the visual features by
     decade, in one HTML file with no external resources. The contact sheet
     shows only images that can be reused and are held locally
-    (``image_local``). Same report as ``pa_report()`` in the R package.
+    (``image_local``).
 
     Parameters
     ----------

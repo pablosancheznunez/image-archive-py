@@ -29,6 +29,3 @@ Export everything for R, Stata, SPSS or a spreadsheet:
 ia.export(c, "results/composition")          # one CSV per table, plus notes.json
 ia.export(study, "results/study.parquet")    # with a CSV data dictionary
 ```
-
-Tables written by `export()` have the same columns as those of the R package
-photoarchive, so a study can move between the two languages.

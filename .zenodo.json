@@ -1,6 +1,6 @@
 {
   "title": "image-archives: Images across digital archives: access, harmonisation, rights and analysis",
-  "description": "A Python package that brings images from IIIF manifests, OAI-PMH repositories, museum and aggregator APIs, collection files, websites and local folders into one schema shared with the R package photoarchive; makes rights explicit; measures images; links makers to Wikidata; and describes the composition, representation and openness of collections.",
+  "description": "A Python package that brings images from IIIF manifests, OAI-PMH repositories, museum and aggregator APIs, collection files, websites and local folders into one schema; makes rights explicit; measures images; links makers to Wikidata; and describes the composition, representation and openness of collections.",
   "upload_type": "software",
   "license": "MIT",
   "creators": [
@@ -19,12 +19,5 @@
     "image analysis",
     "open access",
     "Python"
-  ],
-  "related_identifiers": [
-    {
-      "identifier": "https://github.com/pablosancheznunez/photoarchive",
-      "relation": "isSupplementTo",
-      "scheme": "url"
-    }
   ]
 }

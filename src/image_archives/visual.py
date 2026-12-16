@@ -1,9 +1,7 @@
 """Visual features, quality control, visual communication and photographic technique.
 
 Every function takes an image table (or image files or URLs) and returns one
-row per image with ``photo_id``. The measures, their names and their
-algorithms are those of the R package *photoarchive*, so results can be
-compared across the two packages. Features describe images; they do not judge
+row per image with ``photo_id``. Features describe images; they do not judge
 them, and they depend on how each archive digitised its objects.
 """
 

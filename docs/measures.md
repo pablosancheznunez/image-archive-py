@@ -20,9 +20,8 @@ q = ia.qc(photos)
 study = ia.analysis_table(photos, f, q)       # one row per image, ready for statistics
 ```
 
-The algorithms are the same as in the R package photoarchive and give the
-same numbers; the [validation](validation.md) also checks them against
-reference data: processes against 21,105 catalogued photographs, duplicates
+The [validation](validation.md) checks the measures against an independent
+implementation in R and against reference data: processes against 21,105 catalogued photographs, duplicates
 against 1,800 altered copies, measures against controlled changes.
 
 ## Duplicates
@@ -31,7 +30,7 @@ against 1,800 altered copies, measures against controlled changes.
 pairs = ia.duplicates(photos, robust=True, verify=True)
 ```
 
-The defaults give the pairs of photoarchive. For research, `robust=True,
+The defaults are fast. For research, `robust=True,
 verify=True` finds 84% of altered copies (cropped, framed, recompressed,
 rotated...) with 6 false pairs per million, against 69% and 1,344 with the
 hash alone. `similarity` is the correlation of the two images once aligned.
@@ -48,7 +47,7 @@ people = ia.photo_people(photos)      # faces, largest face, shot scale, spacing
 
 Faces are detected, never recognised. The default detector is OpenCV's YuNet
 network (its 230 KB model is downloaded once and checked); `method="haar"`
-uses the classic detector of photoarchive, which misses many faces in old
+uses OpenCV's classic Haar detector, which misses many faces in old
 photographs. Detectors miss faces in profile, tiny or blurred: treat counts as
 lower bounds and check a sample.
 

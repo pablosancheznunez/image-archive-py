@@ -118,9 +118,9 @@ image-archives policy https://www.example.org/collection
 
 ## Validation
 
-`image-archives` re-implements the image measures of the R package
-photoarchive, so that studies can move between languages. The folder
-[`validation/`](https://github.com/pablosancheznunez/image-archives/tree/main/validation) runs both packages on the same 24 images (20
+The image measures were checked against an independent implementation in R.
+The folder
+[`validation/`](https://github.com/pablosancheznunez/image-archives/tree/main/validation) runs both on the same 24 images (20
 photographs and four altered copies):
 
 * Dates, processes and rights: identical results.

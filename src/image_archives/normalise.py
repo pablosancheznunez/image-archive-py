@@ -1,8 +1,7 @@
 """Normalisation of dates, photographic processes, rights and dimensions.
 
 Archives describe the same things in many ways. These functions turn the
-descriptions into comparable values, with the same rules as the R package
-*photoarchive*: dates become ranges of years with a precision (in the spirit
+descriptions into comparable values: dates become ranges of years with a precision (in the spirit
 of the Extended Date/Time Format), medium descriptions in several languages
 become processes of the Getty Art and Architecture Thesaurus, and rights
 statements become a label and a reuse category.

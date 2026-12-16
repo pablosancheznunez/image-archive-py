@@ -1,8 +1,4 @@
-"""Analyse the texts that describe photographs: titles, captions, stories, jury comments, labels.
-
-The same method as ``pa_text()`` in the R package photoarchive, giving the
-same results on the same table.
-"""
+"""Analyse the texts that describe photographs: titles, captions, stories, jury comments, labels."""
 
 from __future__ import annotations
 
@@ -88,7 +84,7 @@ def text(
     lang
         Languages of the stop words and themes: any of ``"en"``, ``"es"``,
         ``"fr"``, ``"de"``, ``"it"`` and ``"pt"``. The default, English and
-        Spanish, gives the same results as the R package photoarchive.
+        Spanish.
     dictionary
         A theme dictionary like :func:`themes` (``theme``, ``lang``, ``term``).
     top

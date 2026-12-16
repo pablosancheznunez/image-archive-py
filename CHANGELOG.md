@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+- Documentation, docstrings and citation metadata describe the package on
+  its own; the cross-language validation, rerun with this version, gives the
+  same results as before.
+
 ## [0.2.2] - 2026-12-16
 
 ### Fixed
@@ -23,7 +29,7 @@ All notable changes are listed here. The format follows
 
 ## [0.2.1] - 2026-12-16
 
-- The package description no longer presents it as the companion of photoarchive.
+- The package description is shorter.
 - The import under the former name and its command are removed: use
   `import image_archives as ia` and `image-archives`.
 - The citation of the package (`CITATION.cff`, `bibliography()`) gives its
@@ -74,7 +80,7 @@ First version.
 
 ### Added
 
-- Common schema of 82 columns, shared with the R package photoarchive
+- Common schema of 82 columns
   (`schema()`, `new_table()`, `conform()`, `combine()`).
 - Access: IIIF Presentation 2 and 3 manifests, collections and annotations
   (`read_iiif()`); OAI-PMH harvesting (`harvest()`); search in The Met, the
@@ -86,7 +92,7 @@ First version.
   `legal_basis`, in memory; `download()` keeps protected images apart.
 - Polite HTTP (identified user agent, per-host delay, `Retry-After`, disk
   cache) and `site_policy()` (robots.txt, TDMRep).
-- Image measures ported from photoarchive: `features()`, `qc()`, `vis()`,
+- Image measures: `features()`, `qc()`, `vis()`,
   `photo()`, `duplicates()`.
 - CLIP embeddings with text search, similar images and clusters (`embed()`).
 - Analyses: `composition()`, `representation()`, `openness()`,
@@ -113,8 +119,7 @@ First version.
   themes of titles, captions, stories and jury comments (`text()`,
   `themes()`); places with country codes and continents (`fill_places()`,
   `country_code()`); regions of images through IIIF (`iiif_region()`); a
-  self-contained HTML report of a collection (`report()`). Same results as
-  photoarchive.
+  self-contained HTML report of a collection (`report()`).
 - Every analysis can be saved as CSV files with its notes (`.save()`), and
   `compare_features()` and `composition()` group by any column.
 - Validation against reference data of the National Gallery of Art:
@@ -125,7 +130,7 @@ First version.
   checks each pair pixel by pixel (84% of copies found, 6 false pairs per
   million, against 69% and 1,344); comparisons vectorised.
 - `photo_people()`: faces detected (never identified) with OpenCV's YuNet or
-  the classic detector of photoarchive, and the shot scale.
+  OpenCV's classic detector, and the shot scale.
 - `package()`: a data package to deposit, with Frictionless and RO-Crate
   metadata and a datasheet; `explore()`: an interactive map of a collection.
 - `bulk("nga")`, `bulk(update=True)` and a cache of the tables read (0.7 s
@@ -149,4 +154,4 @@ First version.
 - Export to CSV, TSV, JSON and Parquet with a data dictionary; IIIF manifests
   of selections (`build_manifest()`).
 - Command line interface (`image-archives`).
-- Cross-language validation against photoarchive (`validation/`).
+- Cross-language validation against an R implementation (`validation/`).

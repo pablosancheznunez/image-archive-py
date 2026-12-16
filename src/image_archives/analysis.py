@@ -338,7 +338,7 @@ def compare_features(
     variables
         Measures to summarise.
     ci
-        ``"t"`` (Student's t, as in the R package photoarchive) or
+        ``"t"`` (Student's t) or
         ``"bootstrap"`` (percentile bootstrap of the mean). The bootstrap
         makes no assumption of normality and its interval stays within the
         values observed, so it suits small groups and bounded measures such

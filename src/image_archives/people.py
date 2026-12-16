@@ -9,11 +9,11 @@ Two detectors are available:
   which also finds small faces and faces turned partly away. Its model
   (230 KB, from the OpenCV model zoo) is downloaded once to the cache and
   checked against its SHA-256.
-* ``"haar"``: OpenCV's classic frontal face classifier (Viola and Jones), the
-  method of ``pa_photo_people()`` in the R package photoarchive. Faster, but
-  it misses many faces in old photographs and sees faces in patterns.
+* ``"haar"``: OpenCV's classic frontal face classifier (Viola and
+  Jones). Faster, but it misses many faces in old photographs and sees faces
+  in patterns.
 
-Both use the same thresholds as photoarchive for the shot scale. Detectors
+Both use the same thresholds for the shot scale. Detectors
 miss faces in profile, tiny or blurred, and can work less well on some old
 processes and on darker skin under poor light: treat the counts as lower
 bounds and check a sample by eye.
@@ -147,8 +147,8 @@ def photo_people(x: ImagesLike, *, method: str = "yunet", legal_basis: str | Non
     x
         An image table, or image files or URLs.
     method
-        ``"yunet"`` (neural network, recommended) or ``"haar"`` (the method
-        of the R package photoarchive).
+        ``"yunet"`` (neural network, recommended) or ``"haar"`` (OpenCV's
+        classic detector).
     legal_basis
         Needed to analyse, in memory, images that are not open.
 

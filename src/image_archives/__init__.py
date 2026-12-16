@@ -2,8 +2,8 @@
 
 Access, harmonisation, rights and analysis of the images of museums,
 libraries and archives. Records from IIIF, OAI-PMH, museum APIs and local
-folders are brought into one schema, shared with the R package
-*photoarchive*; rights are made explicit; images are analysed in memory.
+folders are brought into one schema; rights are made explicit; images are
+analysed in memory.
 
 Examples
 --------

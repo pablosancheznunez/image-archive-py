@@ -69,8 +69,7 @@ def fill_places(table: pd.DataFrame) -> pd.DataFrame:
     """Add ``country_iso2`` and ``continent`` to a table.
 
     The country is taken from ``country`` when the archive gives it, and
-    otherwise looked for in ``place_text``. Same method as
-    ``pa_enrich(what = "places")`` in the R package photoarchive.
+    otherwise looked for in ``place_text``.
     """
     out = conform(table)
     where = out["country"].where(out["country"].notna(), out["place_text"])

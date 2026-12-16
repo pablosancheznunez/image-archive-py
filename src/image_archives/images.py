@@ -230,7 +230,7 @@ def measure_rows(
 
 
 # Image arithmetic shared by the measures, written to give the same results as
-# the R package photoarchive.
+# the R implementation used in validation/.
 
 
 def reduce(img: np.ndarray, max_side: int) -> np.ndarray:

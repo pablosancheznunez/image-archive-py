@@ -17,8 +17,7 @@ def example() -> pd.DataFrame:
     Twenty photographs released under CC0 by The Metropolitan Museum of Art,
     the Art Institute of Chicago and the Cleveland Museum of Art, from the
     daguerreotype to the gelatin silver print, with images reduced to 240
-    pixels. It lets every example run without the network. It is the same set
-    as ``pa_example()`` in the R package *photoarchive*.
+    pixels. It lets every example run without the network.
 
     Examples
     --------

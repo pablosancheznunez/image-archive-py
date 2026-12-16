@@ -1,4 +1,4 @@
-"""Compare image-archives (Python) with photoarchive (R) on the same images.
+"""Compare image-archives (Python) with the R implementation on the same images.
 
 Run ``Rscript validation/r_reference.R validation/images validation/r_reference``
 first, then ``python validation/cross_language.py``. Writes

@@ -5,9 +5,7 @@ contests, jury comments, museum labels, keywords. image-archives reads them
 together, adds countries and continents to the places the records name, and
 writes a report of a whole collection in a single HTML file.
 
-All three give the same results as the R package photoarchive (`pa_text()`,
-`pa_enrich(what = "places")`, `pa_report()`); the test suite checks this on
-the example collection.
+The test suite checks all three on the example collection.
 
 ## What the texts say
 
@@ -34,8 +32,7 @@ single word; with many words, read them as a ranking rather than as tests.
 **Themes** come from a small dictionary: conflict,
 migration, protest, climate, health, children, death, work, religion, city,
 landscape, portrait, women and sport, in English, Spanish, French, German,
-Italian and Portuguese (`lang=["fr", "it"]`; English and Spanish by default,
-as in photoarchive). See it with `ia.themes()`, and pass your own:
+Italian and Portuguese (`lang=["fr", "it"]`; English and Spanish by default). See it with `ia.themes()`, and pass your own:
 
 ```python
 mine = ia.themes()

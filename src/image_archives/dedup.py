@@ -1,11 +1,10 @@
 """Finding the same image across archives with a perceptual hash.
 
-The hash is the 64-bit difference hash of photoarchive: the image is reduced,
+The hash is a 64-bit difference hash: the image is reduced,
 averaged on an 8 x 9 grid and each cell compared with its right neighbour. It
 is computed in all eight orientations, so the same image is found even when
 another copy is rotated or mirrored, slightly recropped, rescaled or saved at
-another quality. Hashes are identical to those of the R package, so the same
-image can be matched across analyses made in either language.
+another quality.
 
 Images of the same kind (dark portraits, landscapes with a bright sky) can
 have close hashes without being the same picture. Each pair found is
@@ -187,9 +186,8 @@ def duplicates(
 
     Notes
     -----
-    With the defaults the pairs are those of ``pa_duplicates()`` in the R
-    package photoarchive. The validation page reports how many altered copies
-    each setting finds and how many false pairs it gives.
+    The validation page reports how many altered copies each setting finds
+    and how many false pairs it gives.
 
     Examples
     --------

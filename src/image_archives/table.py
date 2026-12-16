@@ -1,10 +1,8 @@
-"""The common schema shared with the R package photoarchive.
+"""The common schema of image tables.
 
 Every function that reads images returns a :class:`pandas.DataFrame` with the
 columns of :func:`schema`, whatever the archive, so that tables from different
 sources can be combined with :func:`combine` and analysed with the same code.
-The schema is identical to the one of the R package *photoarchive*, so a table
-written by either package can be read by the other.
 """
 
 from __future__ import annotations
@@ -366,7 +364,7 @@ def conform(df: pd.DataFrame) -> pd.DataFrame:
 
     Columns of the schema that are missing are added, extra columns are kept
     at the end, and numeric columns are converted to numbers. Useful to read
-    a table written by *photoarchive* or by hand.
+    a table written by another program or by hand.
     """
     out = df.copy()
     for c in COLUMNS:

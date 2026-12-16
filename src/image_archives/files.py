@@ -140,7 +140,7 @@ def export(
 
 
 def read_table(path: str | os.PathLike[str]) -> pd.DataFrame:
-    """Read an image table written by :func:`export` or by the R package *photoarchive*."""
+    """Read an image table written by :func:`export`."""
     from .table import conform
 
     p = Path(path)
