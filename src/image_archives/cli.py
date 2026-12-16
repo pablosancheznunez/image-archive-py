@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import argparse
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from typing import Any
 
 import pandas as pd
 
@@ -243,7 +244,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif args.command == "folder":
             _write(ia.read_folder(args.folder, metadata=args.metadata), args.out)
         elif args.command in ("features", "qc", "vis", "photo", "duplicates", "people"):
-            fn = {
+            fn: Callable[..., Any] = {
                 "features": ia.features,
                 "qc": ia.qc,
                 "vis": ia.vis,
