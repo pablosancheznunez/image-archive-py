@@ -6,6 +6,9 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+- The README no longer presents the package as the companion of photoarchive.
+- `archive-image` 0.1.1 on PyPI only installs image-archives
+  (`legacy/archive-image`).
 - The citation of the package (`CITATION.cff`, `bibliography()`) gives its
   Zenodo DOI, 10.5281/zenodo.25274619.
 

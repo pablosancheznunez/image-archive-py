@@ -18,11 +18,6 @@ collections can be studied at scale: how photographic processes changed over
 time, who is represented and who is missing, how open each archive is, or how
 the visual style of an archive evolved.
 
-It is the Python companion of the R package
-[photoarchive](https://github.com/pablosancheznunez/photoarchive): both use
-the same schema of 82 columns, and their image measures give the same numbers
-on the same images (see [Validation](#validation)).
-
 ## What it does
 
 | Step | Functions |

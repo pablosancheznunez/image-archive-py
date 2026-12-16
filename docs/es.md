@@ -2,9 +2,7 @@
 
 image-archives reúne fotografías de museos, bibliotecas y archivos en una sola
 tabla, deja claros sus derechos, mide las imágenes y describe las
-colecciones. Es la versión en Python del paquete de R
-[photoarchive](https://github.com/pablosancheznunez/photoarchive): las dos
-comparten esquema y dan los mismos resultados.
+colecciones.
 
 Antes se llamaba **archive-image** (versión 0.1.0). El código que importa
 `archive_image` sigue funcionando, con un aviso.

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "archive-image"
+version = "0.1.1"
+description = "Renamed image-archives: installing archive-image installs image-archives."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Pablo Sánchez-Núñez", email = "psancheznunez@outlook.com" }]
+dependencies = ["image-archives>=0.2.0"]
+classifiers = ["Development Status :: 7 - Inactive", "Programming Language :: Python :: 3"]
+
+[project.urls]
+Homepage = "https://pypi.org/project/image-archives/"
+Documentation = "https://pablosancheznunez.com/image-archives/"
+Source = "https://github.com/pablosancheznunez/image-archives"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true  # no code of its own: image-archives provides archive_image
