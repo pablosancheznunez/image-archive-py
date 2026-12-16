@@ -54,7 +54,6 @@ dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.17,<0.18", "mypy>=1.8", "panda
 
 [project.scripts]
 image-archives = "image_archives.cli:main"
-archive-image = "image_archives.cli:main"  # former name
 
 [project.urls]
 Homepage = "https://github.com/pablosancheznunez/image-archives"
@@ -67,7 +66,7 @@ Changelog = "https://github.com/pablosancheznunez/image-archives/blob/main/CHANG
 path = "src/image_archives/_version.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/image_archives", "src/archive_image"]
+packages = ["src/image_archives"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "tests", "README.md", "LICENSE", "CHANGELOG.md", "CITATION.cff"]
@@ -108,7 +107,6 @@ ignore = ["D105", "D107", "D203", "D213", "RUF001", "RUF002", "RUF003"]
 "src/image_archives/manuscript.py" = ["E501"]  # BibTeX entries and text templates
 "tests/test_manuscript.py" = ["D", "E501"]
 "tests/test_vision.py" = ["D", "E501"]
-"tests/test_rename.py" = ["D"]
 "tests/test_database_places.py" = ["D", "E501"]
 "tests/test_sources_new.py" = ["D", "E501"]
 "tests/test_contests.py" = ["D", "E501"]  # fixtures copy the structure of real pages

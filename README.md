@@ -9,9 +9,6 @@
 
 **Images across digital archives: access, harmonisation, rights and analysis.**
 
-> Formerly **archive-image** (0.1.0). Code that imports `archive_image` keeps
-> working, with a warning.
-
 `image-archives` brings images from museums, libraries and archives into one
 table, makes their rights explicit and measures what they look like, so that
 collections can be studied at scale: how photographic processes changed over

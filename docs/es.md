@@ -4,9 +4,6 @@ image-archives reúne fotografías de museos, bibliotecas y archivos en una sola
 tabla, deja claros sus derechos, mide las imágenes y describe las
 colecciones.
 
-Antes se llamaba **archive-image** (versión 0.1.0). El código que importa
-`archive_image` sigue funcionando, con un aviso.
-
 ## Instalación
 
 ```bash

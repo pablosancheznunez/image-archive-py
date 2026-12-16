@@ -7,8 +7,6 @@ All notable changes are listed here. The format follows
 ## [Unreleased]
 
 - The README no longer presents the package as the companion of photoarchive.
-- `archive-image` 0.1.1 on PyPI only installs image-archives
-  (`legacy/archive-image`).
 - The citation of the package (`CITATION.cff`, `bibliography()`) gives its
   Zenodo DOI, 10.5281/zenodo.25274619.
 
@@ -51,14 +49,6 @@ All notable changes are listed here. The format follows
 - Pulitzer outlets: freelancers are `Independent`, staff awards keep their
   newspaper, and more newspaper names are recognised.
 
-### Changed
-
-- The package is now called **image-archives** (import `image_archives`,
-  usually as `ia`; command `image-archives`). It was published as
-  `archive-image` (import `archive_image`) in 0.1.0. The old import and the
-  old command still work, with a warning, and will be removed in a later
-  version.
-
 ## [0.1.0] - 2026-12-15
 
 First version.
@@ -83,7 +73,7 @@ First version.
 - Analyses: `composition()`, `representation()`, `openness()`,
   `compare_features()`, `analysis_table()`.
 - Connectors to more archives: `register_source()`, `Connector`, and
-  packages that declare an `archive_image.sources` entry point.
+  packages that declare an `image_archives.sources` entry point.
 - Seeing collections: `montage()`, `image_plot()`, `palette_strip()`,
   `timeline()` and `show_grid()`.
 - Makers linked to Wikidata with scores and reasons (`link_makers()`), and
@@ -133,11 +123,11 @@ First version.
 - `bulk("nga")` dates photographs by the date the museum displays, not by
   its begin and end years, which are often a wide bracket (1819-1869 for a
   print of 1855).
-- `python -m archive_image` runs the command line where the `archive-image`
+- `python -m image_archives` runs the command line where the `image-archives`
   executable cannot run.
 - A guide in Spanish.
 - Seven notebooks that open in Colab, including a complete case study.
 - Export to CSV, TSV, JSON and Parquet with a data dictionary; IIIF manifests
   of selections (`build_manifest()`).
-- Command line interface (`archive-image`).
+- Command line interface (`image-archives`).
 - Cross-language validation against photoarchive (`validation/`).
