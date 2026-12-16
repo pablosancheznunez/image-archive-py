@@ -16,7 +16,7 @@ reference, and report the usual quantities of a paper:
   :func:`adjust_pvalues` give effect sizes and correct for multiple tests;
 - :func:`regress` and :func:`mixed_model` fit regressions with standard
   errors clustered by archive or photographer, and mixed models, through
-  statsmodels (``pip install "archive-image[stats]"``).
+  statsmodels (``pip install "image-archives[stats]"``).
 
 Everything except the last two needs only numpy and pandas.
 """
@@ -492,7 +492,7 @@ def _statsmodels() -> Any:
     try:
         import statsmodels.formula.api as smf
     except ImportError as e:  # pragma: no cover - depends on the environment
-        raise ImportError('Regression needs statsmodels: pip install "archive-image[stats]"') from e
+        raise ImportError('Regression needs statsmodels: pip install "image-archives[stats]"') from e
     return smf
 
 

@@ -2,13 +2,13 @@
 
 The National Gallery of Art (Washington) publishes, for many of its
 photographers, the Wikidata item its staff linked them to. These links were
-made independently of archive-image, so they are a reference to measure how
+made independently of image-archives, so they are a reference to measure how
 often link_makers() proposes the right person.
 
     python validation/makers_nga.py FOLDER_WITH_NGA_FILES [N]
 
 FOLDER_WITH_NGA_FILES holds objects.csv, objects_constituents.csv and
-constituents.csv (archive_image.bulk("nga") downloads them). N photographers
+constituents.csv (image_archives.bulk("nga") downloads them). N photographers
 are sampled at random (seed 1, default 200) and linked twice: with the life
 dates the museum gives, and with the name alone. Results go to
 validation/results/.
@@ -22,10 +22,10 @@ from pathlib import Path
 
 import pandas as pd
 
-import archive_image as aimg
+import image_archives as ia
 
 HERE = Path(__file__).parent
-CONTACT = "https://github.com/pablosancheznunez/archive-image"
+CONTACT = "https://github.com/pablosancheznunez/image-archives"
 
 
 def reference(folder: Path, n: int) -> pd.DataFrame:
@@ -78,7 +78,7 @@ def evaluate(links: pd.DataFrame, truth: pd.Series) -> pd.DataFrame:
 def main() -> None:
     folder = Path(sys.argv[1])
     n = int(sys.argv[2]) if len(sys.argv) > 2 else 200
-    aimg.configure(contact=CONTACT, progress=False)
+    ia.configure(contact=CONTACT, progress=False)
     warnings.simplefilter("ignore")
     ref = reference(folder, n)
     truth = ref.set_index("photographer")["truth"]
@@ -89,7 +89,7 @@ def main() -> None:
         ("name and life dates", ref),
         ("name only", ref.assign(photographer_birth=None, photographer_death=None)),
     ):
-        links = aimg.link_makers(table.drop(columns="truth"))
+        links = ia.link_makers(table.drop(columns="truth"))
         tag = "dates" if "dates" in condition else "name"
         detail = links.merge(truth.rename("truth"), left_on="photographer", right_index=True)
         detail["correct"] = detail["wikidata"] == detail["truth"]

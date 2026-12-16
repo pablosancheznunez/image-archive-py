@@ -1,8 +1,8 @@
 import pandas as pd
 import pytest
 
-import archive_image as aimg
-from archive_image import plugins as conn
+import image_archives as ia
+from image_archives import plugins as conn
 
 
 @pytest.fixture(autouse=True)
@@ -20,13 +20,13 @@ def rows(query, max_results, open_only=False):
 
 
 def test_registered_connector_is_searched_like_a_built_in():
-    aimg.register_source(id="mymuseum", search=rows, name="My Museum", description="Test archive")
-    t = aimg.search("mymuseum", "street", max_results=3, date_from=1920)
+    ia.register_source(id="mymuseum", search=rows, name="My Museum", description="Test archive")
+    t = ia.search("mymuseum", "street", max_results=3, date_from=1920)
     assert t["photo_id"].tolist() == ["mymuseum:2", "mymuseum:3"]
     assert (t["reuse"] == "open").all() and t.loc[0, "date_start"] == 1918
-    s = aimg.sources()
+    s = ia.sources()
     assert s.iloc[-1]["id"] == "mymuseum" and s.iloc[-1]["status"] == "plugin"
-    assert "mymuseum" in aimg.connectors()
+    assert "mymuseum" in ia.connectors()
 
 
 def test_connector_may_return_a_dataframe_and_get_keys(monkeypatch):
@@ -37,19 +37,19 @@ def test_connector_may_return_a_dataframe_and_get_keys(monkeypatch):
         return pd.DataFrame({"source_id": ["a"], "source": [None], "title": ["x"]})
 
     monkeypatch.setenv("MYKEY", "secret")
-    aimg.register_source(aimg.Connector(id="other-museum", search=search, key_variable="MYKEY"))
-    t = aimg.search("other-museum", "x")
+    ia.register_source(ia.Connector(id="other-museum", search=search, key_variable="MYKEY"))
+    t = ia.search("other-museum", "x")
     assert t.loc[0, "source"] == "other-museum" and seen["key"] == "secret"
     assert set(seen) >= {"max_results", "object_type", "open_only", "delay"}
 
 
 def test_bad_ids_and_built_ins_are_refused():
     with pytest.raises(ValueError, match="built-in"):
-        aimg.register_source(id="met", search=rows)
+        ia.register_source(id="met", search=rows)
     with pytest.raises(ValueError, match="short names"):
-        aimg.register_source(id="my museum", search=rows)
+        ia.register_source(id="my museum", search=rows)
     with pytest.raises(ValueError, match="Unknown source"):
-        aimg.search("nowhere", "x")
+        ia.search("nowhere", "x")
 
 
 def test_entry_points_are_loaded_and_broken_ones_warned(monkeypatch):
@@ -66,6 +66,6 @@ def test_entry_points_are_loaded_and_broken_ones_warned(monkeypatch):
     monkeypatch.setattr(conn, "entry_points", lambda group: eps)
     monkeypatch.setattr(conn, "_LOADED_ENTRY_POINTS", False)
     with pytest.warns(UserWarning, match="broken"):
-        found = aimg.connectors()
+        found = ia.connectors()
     assert list(found) == ["plugged"]
-    assert len(aimg.search("plugged", "q", max_results=2)) == 2
+    assert len(ia.search("plugged", "q", max_results=2)) == 2

@@ -109,8 +109,8 @@ def search(
     ----------
     source
         One of :data:`SOURCES`, or a connector added with
-        :func:`~archive_image.plugins.register_source` or by an installed
-        package (see :func:`~archive_image.plugins.connectors`).
+        :func:`~image_archives.plugins.register_source` or by an installed
+        package (see :func:`~image_archives.plugins.connectors`).
     query
         Search terms.
     max_results
@@ -131,8 +131,8 @@ def search(
 
     Examples
     --------
-    >>> import archive_image as aimg
-    >>> streets = aimg.search("aic", "street", max_results=20)  # doctest: +SKIP
+    >>> import image_archives as ia
+    >>> streets = ia.search("aic", "street", max_results=20)  # doctest: +SKIP
 
     """
     if source not in SOURCES:

@@ -1,8 +1,8 @@
-site_name: archive-image
+site_name: image-archives
 site_description: Images across digital archives - access, harmonisation, rights and analysis
-site_url: https://pablosancheznunez.com/archive-image/
-repo_url: https://github.com/pablosancheznunez/archive-image
-repo_name: pablosancheznunez/archive-image
+site_url: https://pablosancheznunez.com/image-archives/
+repo_url: https://github.com/pablosancheznunez/image-archives
+repo_name: pablosancheznunez/image-archives
 edit_uri: edit/main/docs/
 copyright: Pablo Sánchez-Núñez, MIT License
 

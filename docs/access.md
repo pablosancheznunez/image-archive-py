@@ -1,14 +1,14 @@
 # Getting images
 
 Every way in returns the same kind of table: one row per image, the 82
-columns of `aimg.schema()`, and the original record in `source_record`. Tables
-from different archives can be stacked with `aimg.combine()`.
+columns of `ia.schema()`, and the original record in `source_record`. Tables
+from different archives can be stacked with `ia.combine()`.
 
 Identify yourself first; archives ask for it and it is polite:
 
 ```python
-import archive_image as aimg
-aimg.configure(contact="you@example.org", cache="~/.cache/archive-image")
+import image_archives as ia
+ia.configure(contact="you@example.org", cache="~/.cache/image-archives")
 ```
 
 ## IIIF
@@ -18,9 +18,9 @@ aimg.configure(contact="you@example.org", cache="~/.cache/archive-image")
 and collections.
 
 ```python
-album = aimg.read_iiif("https://iiif.example.org/album/manifest.json", annotations=True)
-listing = aimg.read_iiif("https://iiif.example.org/collection.json")          # what it holds
-everything = aimg.read_iiif("https://iiif.example.org/collection.json", follow=True, max_manifests=50)
+album = ia.read_iiif("https://iiif.example.org/album/manifest.json", annotations=True)
+listing = ia.read_iiif("https://iiif.example.org/collection.json")          # what it holds
+everything = ia.read_iiif("https://iiif.example.org/collection.json", follow=True, max_manifests=50)
 ```
 
 Images are then requested from the IIIF Image API at the size each analysis
@@ -33,18 +33,18 @@ records through OAI-PMH. `harvest()` follows resumption tokens and, by
 default, keeps records whose type or format looks like an image.
 
 ```python
-records = aimg.harvest("https://repository.example.org/oai", set="fotografia", from_="2020-01-01")
+records = ia.harvest("https://repository.example.org/oai", set="fotografia", from_="2020-01-01")
 ```
 
 ## Museum and aggregator APIs
 
 ```python
-aimg.sources()                                       # what is supported, keys, licences
-met = aimg.search("met", "street", max_results=100)
-aic = aimg.search("aic", "portrait", open_only=True, date_from=1850, date_to=1900)
-paintings = aimg.search("cma", "harbour", object_type=None)   # any kind of object, not only photographs
-eu = aimg.search("europeana", "fotografía", key="...")      # or EUROPEANA_API_KEY
-getty = aimg.search("getty", "carleton watkins")          # J. Paul Getty Museum: titles, then photographers
+ia.sources()                                       # what is supported, keys, licences
+met = ia.search("met", "street", max_results=100)
+aic = ia.search("aic", "portrait", open_only=True, date_from=1850, date_to=1900)
+paintings = ia.search("cma", "harbour", object_type=None)   # any kind of object, not only photographs
+eu = ia.search("europeana", "fotografía", key="...")      # or EUROPEANA_API_KEY
+getty = ia.search("getty", "carleton watkins")          # J. Paul Getty Museum: titles, then photographers
 ```
 
 ## Whole collections in one file
@@ -55,11 +55,11 @@ photographs: every photograph the museum holds, not only what a search
 returns.
 
 ```python
-moma = aimg.bulk("moma")                  # Artworks.csv, about 73 MB
-met = aimg.bulk("met", max_results=5000)  # MetObjects.csv, about 340 MB
-cma = aimg.bulk("cma", "data.csv")        # a file you already have
-nga = aimg.bulk("nga")                    # National Gallery of Art: four files, joined
-nga = aimg.bulk("nga", update=True)       # download again if the museum has changed it
+moma = ia.bulk("moma")                  # Artworks.csv, about 73 MB
+met = ia.bulk("met", max_results=5000)  # MetObjects.csv, about 340 MB
+cma = ia.bulk("cma", "data.csv")        # a file you already have
+nga = ia.bulk("nga")                    # National Gallery of Art: four files, joined
+nga = ia.bulk("nga", update=True)       # download again if the museum has changed it
 ```
 
 ## Websites without an API
@@ -74,13 +74,13 @@ not downloaded.
 basis = "Text and data mining for scientific research (EU Directive 2019/790, art. 3)"
 
 # World Press Photo contest winners, 2022 onwards, with captions, stories, camera data and jury comments
-wpp = aimg.web("world_press_photo", years=[2024, 2025], contact="you@university.edu", legal_basis=basis)
+wpp = ia.web("world_press_photo", years=[2024, 2025], contact="you@university.edu", legal_basis=basis)
 
 # Any site whose pages describe photographs with schema.org, Open Graph or Dublin Core
-pages = aimg.web("generic", sitemap="https://www.example.org/sitemap.xml", pattern="/photo/",
+pages = ia.web("generic", sitemap="https://www.example.org/sitemap.xml", pattern="/photo/",
                  contact="you@university.edu", legal_basis=basis)
 # ...or the images a site map declares, with title and caption
-imgs = aimg.web("generic", sitemap="https://www.example.org/sitemap.xml", images=True,
+imgs = ia.web("generic", sitemap="https://www.example.org/sitemap.xml", images=True,
                 contact="you@university.edu", legal_basis=basis)
 ```
 
@@ -95,12 +95,12 @@ Wikidata records who won photography awards and who belonged to photo
 agencies, with gender, citizenship and life dates, under CC0.
 
 ```python
-aimg.awards("world_press_photo")                    # World Press Photo of the Year
-aimg.awards("international_photography_awards")     # IPA
-aimg.awards("Q1503021")                             # any award by its Wikidata identifier
-aimg.members("magnum")                              # Magnum photographers and when they joined
-aimg.AWARDS, aimg.AGENCIES                          # the names that can be used
-aimg.sparql("SELECT ...")                           # any query, to Wikidata or the Getty
+ia.awards("world_press_photo")                    # World Press Photo of the Year
+ia.awards("international_photography_awards")     # IPA
+ia.awards("Q1503021")                             # any award by its Wikidata identifier
+ia.members("magnum")                              # Magnum photographers and when they joined
+ia.AWARDS, ia.AGENCIES                          # the names that can be used
+ia.sparql("SELECT ...")                           # any query, to Wikidata or the Getty
 ```
 
 Coverage is incomplete and uneven: compare it with the award's own lists and
@@ -120,8 +120,8 @@ Archives with an access agreement can be added with a
 ## Local folders
 
 ```python
-mine = aimg.read_folder("scans/", metadata="scans/metadata.csv")
-mine = aimg.fill_from_embedded(mine, aimg.embedded_metadata(mine))   # IPTC and XMP captions, credits, places
+mine = ia.read_folder("scans/", metadata="scans/metadata.csv")
+mine = ia.fill_from_embedded(mine, ia.embedded_metadata(mine))   # IPTC and XMP captions, credits, places
 ```
 
 The metadata CSV has a `file` column and any columns of the schema

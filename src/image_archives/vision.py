@@ -92,7 +92,7 @@ def ocr(
 ) -> pd.DataFrame:
     """Read the text in images with Tesseract.
 
-    Needs the Tesseract program and ``pip install "archive-image[ocr]"``.
+    Needs the Tesseract program and ``pip install "image-archives[ocr]"``.
     ``lang`` takes Tesseract codes, joined with ``+`` (``"eng+spa"``).
     Returns ``photo_id``, ``text`` (words with confidence of at least
     ``min_confidence``, in reading order), ``words`` and ``confidence``
@@ -101,7 +101,7 @@ def ocr(
     try:
         import pytesseract
     except ImportError as e:  # pragma: no cover - depends on the environment
-        raise ImportError('ocr() needs: pip install "archive-image[ocr]" and the Tesseract program') from e
+        raise ImportError('ocr() needs: pip install "image-archives[ocr]" and the Tesseract program') from e
     from PIL import Image
 
     rows = []
@@ -182,7 +182,7 @@ def describe(
     Each image is sent with the record's ``context`` columns; the model
     answers with ``description``, ``objects``, ``setting``,
     ``people_count`` and ``text_in_image``. By default Claude Opus 5.5 is
-    used through the Anthropic API (``pip install "archive-image[models]"``
+    used through the Anthropic API (``pip install "image-archives[models]"``
     and ``ant auth login`` or ``ANTHROPIC_API_KEY``); ``ask`` plugs in another
     model (see :data:`Asker`). Sending images to a model provider is a
     disclosure to a third party: images that are not open need a
@@ -276,7 +276,7 @@ def _torchvision_detector(threshold: float) -> Detector:  # pragma: no cover - n
         )
     except ImportError as e:
         raise ImportError(
-            'detect_objects() needs: pip install "archive-image[embeddings]" (torch, torchvision)'
+            'detect_objects() needs: pip install "image-archives[embeddings]" (torch, torchvision)'
         ) from e
     weights = FasterRCNN_ResNet50_FPN_V2_Weights.DEFAULT
     net = fasterrcnn_resnet50_fpn_v2(weights=weights, box_score_thresh=threshold).eval()

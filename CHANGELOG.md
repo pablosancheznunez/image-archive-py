@@ -4,6 +4,16 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The package is now called **image-archives** (import `image_archives`,
+  usually as `ia`; command `image-archives`). It was published as
+  `archive-image` (import `archive_image`) in 0.1.0. The old import and the
+  old command still work, with a warning, and will be removed in a later
+  version.
+
 ## [0.1.0] - 2026-12-15
 
 First version.

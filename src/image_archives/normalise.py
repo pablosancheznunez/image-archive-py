@@ -140,8 +140,8 @@ def parse_dates(dates: Iterable[Any]) -> pd.DataFrame:
 
     Examples
     --------
-    >>> import archive_image as aimg
-    >>> aimg.parse_dates(["ca. 1936", "1930s", "s. XIX"])[["start", "end", "precision"]].values.tolist()
+    >>> import image_archives as ia
+    >>> ia.parse_dates(["ca. 1936", "1930s", "s. XIX"])[["start", "end", "precision"]].values.tolist()
     [[1934.0, 1938.0, 'approximate'], [1930.0, 1939.0, 'decade'], [1800.0, 1899.0, 'century']]
 
     """
@@ -158,7 +158,7 @@ def parse_dates(dates: Iterable[Any]) -> pd.DataFrame:
 
 
 def _read_csv(name: str) -> pd.DataFrame:
-    with resources.files("archive_image.data").joinpath(name).open("r", encoding="utf-8") as fh:
+    with resources.files("image_archives.data").joinpath(name).open("r", encoding="utf-8") as fh:
         return pd.read_csv(fh, dtype=str, keep_default_na=False, na_values=[""])
 
 
@@ -213,8 +213,8 @@ def classify_process(descriptions: Iterable[Any]) -> pd.DataFrame:
 
     Examples
     --------
-    >>> import archive_image as aimg
-    >>> aimg.classify_process(["Albumen silver print", "gelatina de plata", "oil on canvas"]).process.tolist()
+    >>> import image_archives as ia
+    >>> ia.classify_process(["Albumen silver print", "gelatina de plata", "oil on canvas"]).process.tolist()
     ['albumen', 'gelatin_silver', None]
 
     """
@@ -247,8 +247,8 @@ def classify_rights(statements: Iterable[Any]) -> pd.DataFrame:
 
     Examples
     --------
-    >>> import archive_image as aimg
-    >>> aimg.classify_rights(["http://creativecommons.org/publicdomain/zero/1.0/",
+    >>> import image_archives as ia
+    >>> ia.classify_rights(["http://creativecommons.org/publicdomain/zero/1.0/",
     ...                     "http://rightsstatements.org/vocab/InC/1.0/", None]).reuse.tolist()
     ['open', 'restricted', 'unknown']
 
@@ -275,7 +275,7 @@ def parse_cm(text: Any) -> tuple[float | None, float | None]:
 
     Examples
     --------
-    >>> from archive_image.normalise import parse_cm
+    >>> from image_archives.normalise import parse_cm
     >>> parse_cm("Image: 16.2 x 20,4 cm")
     (16.2, 20.4)
 

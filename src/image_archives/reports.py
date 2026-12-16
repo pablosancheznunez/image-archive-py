@@ -145,7 +145,7 @@ def report(
     file
         The HTML file to write.
     features
-        The result of :func:`archive_image.features`, optional.
+        The result of :func:`image_archives.features`, optional.
     title
         Title of the report.
     contact_sheet
@@ -267,7 +267,7 @@ def report(
         _table(opened.completeness),
         feats,
         sheet,
-        f"<footer>Generated with archive-image on {date.today().isoformat()}. Each record keeps its source, "
+        f"<footer>Generated with image-archives on {date.today().isoformat()}. Each record keeps its source, "
         "how it was obtained and its rights.</footer>",
         "</main></body></html>",
     ]

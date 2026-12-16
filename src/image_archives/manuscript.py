@@ -48,12 +48,12 @@ __all__ = [
 ]
 
 METHOD_REFERENCES: dict[str, str] = {
-    "archive_image": f"""@software{{archive_image,
+    "image_archives": f"""@software{{image_archives,
   author = {{Sánchez-Núñez, Pablo}},
-  title = {{archive-image: Images across digital archives: access, harmonisation, rights and analysis}},
+  title = {{image-archives: Images across digital archives: access, harmonisation, rights and analysis}},
   version = {{{__version__}}},
   year = {{2026}},
-  url = {{https://pablosancheznunez.com/archive-image/}}
+  url = {{https://pablosancheznunez.com/image-archives/}}
 }}""",
     "krippendorff2004": """@book{krippendorff2004,
   author = {Krippendorff, Klaus},
@@ -252,7 +252,7 @@ def _pct(x: float) -> str:
 _TEXT = {
     "en": {
         "and": "and",
-        "corpus": "The corpus comprises {n:,} photographs from {k} {colls} ({detail}), retrieved {when} with archive-image {v} [@archive_image].",
+        "corpus": "The corpus comprises {n:,} photographs from {k} {colls} ({detail}), retrieved {when} with image-archives {v} [@image_archives].",
         "coll1": "collection",
         "colln": "collections",
         "between": "between {a} and {b}",
@@ -268,7 +268,7 @@ _TEXT = {
     },
     "es": {
         "and": "y",
-        "corpus": "El corpus reúne {n:,} fotografías de {k} {colls} ({detail}), recuperadas {when} con archive-image {v} [@archive_image].",
+        "corpus": "El corpus reúne {n:,} fotografías de {k} {colls} ({detail}), recuperadas {when} con image-archives {v} [@image_archives].",
         "coll1": "colección",
         "colln": "colecciones",
         "between": "entre el {a} y el {b}",
@@ -324,7 +324,7 @@ def methods_text(
     language
         ``en`` or ``es``.
     cite
-        ``pandoc`` keeps citation keys such as ``[@archive_image]`` (resolved
+        ``pandoc`` keeps citation keys such as ``[@image_archives]`` (resolved
         by Quarto or Pandoc with :func:`bibliography`); ``none`` drops them.
     width
         Wrap lines at this width.
@@ -440,7 +440,7 @@ def bibliography(
         Write the entries to this ``.bib`` file.
 
     """
-    wanted = ["archive_image"]
+    wanted = ["image_archives"]
     for u in uses:
         if u not in USES:
             raise ValueError(f"Unknown use {u!r}; choose from {sorted(USES)}")
@@ -450,7 +450,7 @@ def bibliography(
     if table is not None:
         for _, c in _collections(table).iterrows():
             accessed = c["last"] or ""
-            note = f"{c['n']:,} records retrieved with archive-image"
+            note = f"{c['n']:,} records retrieved with image-archives"
             if c["sources"]:
                 note += f" (source: {', '.join(c['sources'])})"
             if c["first"] and c["first"] != c["last"]:
@@ -707,12 +707,12 @@ abstract: |
 
 ```{{python}}
 #| label: setup
-import archive_image as aimg
+import image_archives as ia
 import pandas as pd
 
-aimg.configure(contact="{contact}", cache="cache")
-corpus = pd.read_parquet("data/corpus.parquet") if __import__("pathlib").Path("data/corpus.parquet").exists() else aimg.example()
-aimg.figure_style("single")
+ia.configure(contact="{contact}", cache="cache")
+corpus = pd.read_parquet("data/corpus.parquet") if __import__("pathlib").Path("data/corpus.parquet").exists() else ia.example()
+ia.figure_style("single")
 ```
 
 # Introduction
@@ -721,7 +721,7 @@ aimg.figure_style("single")
 
 ```{{python}}
 #| output: asis
-print(aimg.methods_text(corpus, language="{lang}"))
+print(ia.methods_text(corpus, language="{lang}"))
 ```
 
 # Results
@@ -729,7 +729,7 @@ print(aimg.methods_text(corpus, language="{lang}"))
 ```{{python}}
 #| label: fig-timeline
 #| fig-cap: "Photographs by decade and process."
-fig = aimg.timeline(corpus).figure
+fig = ia.timeline(corpus).figure
 ```
 
 # Discussion
@@ -746,7 +746,7 @@ def quarto_project(
     *,
     title: str = "Untitled study",
     author: str = "Author",
-    contact: str = "https://pablosancheznunez.com/archive-image/",
+    contact: str = "https://pablosancheznunez.com/image-archives/",
     language: str = "en",
     uses: Sequence[str] = (),
 ) -> Path:

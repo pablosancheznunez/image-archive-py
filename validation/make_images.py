@@ -4,11 +4,11 @@ from pathlib import Path
 
 from PIL import Image
 
-import archive_image as aimg
+import image_archives as ia
 
 out = Path(__file__).parent / "images"
 out.mkdir(exist_ok=True)
-ex = aimg.example()
+ex = ia.example()
 for f in ex["image_local"]:
     Image.open(f).convert("RGB").save(out / Path(f).name, quality=95)
 altered = {

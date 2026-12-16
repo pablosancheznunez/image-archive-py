@@ -22,13 +22,13 @@ def example() -> pd.DataFrame:
 
     Examples
     --------
-    >>> import archive_image as aimg
-    >>> ex = aimg.example()
+    >>> import image_archives as ia
+    >>> ex = ia.example()
     >>> len(ex), ex.source.nunique()
     (20, 3)
 
     """
-    folder = resources.files("archive_image.data").joinpath("example")
+    folder = resources.files("image_archives.data").joinpath("example")
     with folder.joinpath("photos.csv").open("r", encoding="utf-8") as fh:
         df = pd.read_csv(fh, dtype=str, keep_default_na=False, na_values=[""])
     df["image_local"] = [str(folder.joinpath(f)) for f in df["image_local"]]
@@ -36,7 +36,7 @@ def example() -> pd.DataFrame:
 
 
 def sources() -> pd.DataFrame:
-    """Return the archives archive-image can read, how, and on what terms.
+    """Return the archives image-archives can read, how, and on what terms.
 
     Columns: ``id``, ``name``, ``modes`` (``api``, ``iiif``, ``oai`` or
     ``local``), ``key`` and ``key_variable`` (API keys), ``images``,
@@ -47,7 +47,7 @@ def sources() -> pd.DataFrame:
     """
     from .plugins import connectors
 
-    with resources.files("archive_image.data").joinpath("sources.csv").open("r", encoding="utf-8") as fh:
+    with resources.files("image_archives.data").joinpath("sources.csv").open("r", encoding="utf-8") as fh:
         out = pd.read_csv(fh, dtype=str, keep_default_na=False, na_values=[""])
     extra = [
         {

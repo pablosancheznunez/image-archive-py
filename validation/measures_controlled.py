@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 from PIL import Image, ImageEnhance, ImageFilter
 
-import archive_image as aimg
+import image_archives as ia
 
 HERE = Path(__file__).parent
 
@@ -95,14 +95,14 @@ def spearman(x: list[float], y: list[float]) -> float:
 def main() -> None:
     folder = Path(sys.argv[1])
     n = int(sys.argv[2]) if len(sys.argv) > 2 else 60
-    aimg.configure(progress=False)
+    ia.configure(progress=False)
     warnings.simplefilter("ignore")
     files = sorted(folder.glob("*.jpg"))[:n]
-    work = Path(tempfile.mkdtemp(prefix="aimg-controlled-"))
+    work = Path(tempfile.mkdtemp(prefix="ia-controlled-"))
     rows = []
     for k, f in enumerate(files):
         im = Image.open(f).convert("RGB")
-        colour = aimg.features([str(f)])["colour_mode"].iloc[0] == "colour"
+        colour = ia.features([str(f)])["colour_mode"].iloc[0] == "colour"
         for change, (levels, fn, measure, sign, grey_ok) in CHANGES.items():
             if not colour and not grey_ok:
                 continue
@@ -112,7 +112,7 @@ def main() -> None:
                 p = work / f"{k}_{change}_{i}.png"
                 g.save(p)
                 paths.append(str(p))
-            table = aimg.qc(paths) if measure.startswith("qc_") else aimg.features(paths)
+            table = ia.qc(paths) if measure.startswith("qc_") else ia.features(paths)
             values = table[measure].astype(float).tolist()
             rho = sign * spearman(levels, values)
             rows.append({"image": f.name, "change": change, "measure": measure, "rho": rho})

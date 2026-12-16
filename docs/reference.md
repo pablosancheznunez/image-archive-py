@@ -2,102 +2,102 @@
 
 ## Tables
 
-::: archive_image.table
+::: image_archives.table
     options:
       members: [schema, measures, new_table, conform, combine]
 
-::: archive_image.normalise
+::: image_archives.normalise
     options:
       members: [parse_dates, classify_process, classify_rights, processes]
 
 ## Access
 
-::: archive_image.iiif
+::: image_archives.iiif
     options:
       members: [read_iiif, parse_manifest, read_annotations, iiif_image_url, build_manifest]
 
-::: archive_image.oai
+::: image_archives.oai
     options:
       members: [harvest, parse_oai]
 
-::: archive_image.apis
+::: image_archives.apis
     options:
       members: [search]
 
-::: archive_image.bulkfiles
+::: image_archives.bulkfiles
     options:
       members: [bulk]
 
-::: archive_image.webpages
+::: image_archives.webpages
     options:
       members: [web, recipes, page_metadata, wpp_parse_listing, wpp_parse_detail]
 
-::: archive_image.linked
+::: image_archives.linked
     options:
       members: [sparql]
 
-::: archive_image.local
+::: image_archives.local
     options:
       members: [read_folder, embedded_metadata, fill_from_embedded, download]
 
-::: archive_image.http
+::: image_archives.http
     options:
       members: [configure, use_transport, ArchiveError]
 
-::: archive_image.plugins
+::: image_archives.plugins
     options:
       members: [Connector, register_source, connectors, get_connector]
 
-::: archive_image.policy
+::: image_archives.policy
     options:
       members: [site_policy]
 
 ## Images
 
-::: archive_image.visual
+::: image_archives.visual
     options:
       members: [features, qc, qc_focus, qc_exposure, qc_metadata, vis, vis_saliency, vis_balance, vis_clutter, vis_harmony, photo, photo_tone, photo_dof]
 
-::: archive_image.dedup
+::: image_archives.dedup
     options:
       members: [duplicates]
 
-::: archive_image.embeddings
+::: image_archives.embeddings
     options:
       members: [embed, Embeddings, clip_encoder]
 
 ## Analysis and export
 
-::: archive_image.analysis
+::: image_archives.analysis
     options:
       members: [composition, representation, openness, compare_features, analysis_table, decade, Analysis]
 
-::: archive_image.files
+::: image_archives.files
     options:
       members: [export, read_table, dictionary]
 
-::: archive_image.example
+::: image_archives.example
 
 ## Texts, places and reports
 
-::: archive_image.texts
+::: image_archives.texts
 
-::: archive_image.places
+::: image_archives.places
 
-::: archive_image.reports
+::: image_archives.reports
 
-::: archive_image.packages
+::: image_archives.packages
 
-::: archive_image.explorer
+::: image_archives.explorer
 
 ## Seeing collections
 
-::: archive_image.plots
+::: image_archives.plots
     options:
       members: [montage, image_plot, palette_strip, timeline, show_grid]
 
 ## Makers
 
-::: archive_image.wikidata
+::: image_archives.wikidata
     options:
       members: [link_makers, fill_makers, clean_name, awards, members]

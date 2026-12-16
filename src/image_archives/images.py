@@ -192,7 +192,7 @@ def measure_rows(
 ) -> pd.DataFrame:
     """Apply ``fun`` to every image and gather one row per image, in the order of the input.
 
-    Images are processed by :func:`~archive_image.http.configure`'s
+    Images are processed by :func:`~image_archives.http.configure`'s
     ``workers`` at a time.
     """
     inputs = image_inputs(x, legal_basis=legal_basis, size=size)

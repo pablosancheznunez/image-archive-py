@@ -14,8 +14,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import archive_image as aimg
-from archive_image.dedup import dhash_all, hash_hex
+import image_archives as ia
+from image_archives.dedup import dhash_all, hash_hex
 
 HERE = Path(__file__).parent / "parity"
 FILES = sorted(str(p) for p in (HERE / "images").glob("*.png"))
@@ -52,7 +52,7 @@ def _compare(name, py):
 
 
 @pytest.mark.parametrize(
-    ("name", "fn"), [("features", aimg.features), ("qc", aimg.qc), ("vis", aimg.vis), ("photo", aimg.photo)]
+    ("name", "fn"), [("features", ia.features), ("qc", ia.qc), ("vis", ia.vis), ("photo", ia.photo)]
 )
 def test_measures_match_r(name, fn):
     assert _compare(name, fn(FILES)) >= 6
@@ -61,7 +61,7 @@ def test_measures_match_r(name, fn):
 def test_complexity_matches_r_closely():
     # Complexity combines edges and the colour palette, so it inherits a small k-means difference.
     r = pd.read_csv(HERE / "r" / "features.csv").set_index("photo_id")["complexity"]
-    py = aimg.features(FILES).set_index("photo_id")["complexity"]
+    py = ia.features(FILES).set_index("photo_id")["complexity"]
     assert (py[r.index] - r).abs().max() <= 0.002
 
 
@@ -75,7 +75,7 @@ def test_hashes_match_r_bit_for_bit():
 
 def test_duplicates_match_r():
     r = pd.read_csv(HERE / "r" / "duplicates.csv")
-    py = aimg.duplicates(FILES)
+    py = ia.duplicates(FILES)
     key = ["photo_id_a", "photo_id_b"]
     pd.testing.assert_frame_equal(
         py.sort_values(key).reset_index(drop=True)[[*key, "distance", "transform"]],
@@ -88,9 +88,9 @@ def test_duplicates_match_r():
 @pytest.mark.parametrize(
     ("name", "fn", "cols"),
     [
-        ("dates", aimg.parse_dates, ["start", "end", "precision"]),
-        ("processes", aimg.classify_process, ["process", "aat", "colour"]),
-        ("rights", aimg.classify_rights, ["label", "reuse"]),
+        ("dates", ia.parse_dates, ["start", "end", "precision"]),
+        ("processes", ia.classify_process, ["process", "aat", "colour"]),
+        ("rights", ia.classify_rights, ["label", "reuse"]),
     ],
 )
 def test_normalisation_matches_r(name, fn, cols):

@@ -4,8 +4,8 @@ from urllib.parse import parse_qs, urlsplit
 import pandas as pd
 import pytest
 
-import archive_image as aimg
-from archive_image.wikidata import _life_years, clean_name
+import image_archives as ia
+from image_archives.wikidata import _life_years, clean_name
 
 
 def claim(prop_value):
@@ -65,7 +65,7 @@ def wikidata(url, headers, timeout):
         body = {"query": {"search": [{"title": i} for i in PHOTOGRAPHERS.get(name, [])]}}
     else:
         body = {"entities": {i: ENTITIES[i] for i in q["ids"].split("|") if i in ENTITIES}}
-    return aimg.http.Response(url, 200, json.dumps(body).encode())
+    return ia.http.Response(url, 200, json.dumps(body).encode())
 
 
 @pytest.mark.parametrize(
@@ -91,7 +91,7 @@ def test_life_years():
 
 
 def test_link_and_fill_makers():
-    table = aimg.new_table(
+    table = ia.new_table(
         [
             {
                 "source": "x",
@@ -117,8 +117,8 @@ def test_link_and_fill_makers():
             {"source": "x", "source_id": "7", "photographer": "Anonymous"},
         ]
     )
-    with aimg.http.use_transport(wikidata):
-        links = aimg.link_makers(table, delay=0)
+    with ia.http.use_transport(wikidata):
+        links = ia.link_makers(table, delay=0)
     by = links.set_index("photographer")
     assert by.loc["John Thomson", "status"] == "linked" and by.loc["John Thomson", "wikidata"] == "Q1"
     assert by.loc["John Thomson", "images"] == 2 and by.loc["John Thomson", "ulan"] == "500001"
@@ -135,7 +135,7 @@ def test_link_and_fill_makers():
         "Already Linked",
     }
 
-    filled = aimg.fill_makers(table, links)
+    filled = ia.fill_makers(table, links)
     j = filled[filled["photographer"] == "John Thomson"].iloc[0]
     assert (j["photographer_wikidata"], j["photographer_gender"], j["photographer_nationality"]) == (
         "Q1",
@@ -146,7 +146,7 @@ def test_link_and_fill_makers():
     assert pd.isna(filled[filled["photographer"] == "Anna Atkins"].iloc[0]["photographer_wikidata"])
 
     links.loc[links["photographer"] == "Mary Example", "status"] = "linked"  # accepted after review
-    mary = aimg.fill_makers(table, links)
+    mary = ia.fill_makers(table, links)
     mary = mary[mary["photographer"] == "Mary Example"].iloc[0]
     assert mary["photographer_nationality"] == "French"  # the archive's value is kept
     assert mary["photographer_gender"] == "female"
@@ -156,23 +156,23 @@ def test_fill_makers_with_no_links(example):
     empty = pd.DataFrame(
         columns=["photographer", "status", "wikidata", "gender", "nationality", "birth", "death", "ulan"]
     )
-    out = aimg.fill_makers(example, empty)
-    assert out["photographer_wikidata"].equals(aimg.conform(example)["photographer_wikidata"])
+    out = ia.fill_makers(example, empty)
+    assert out["photographer_wikidata"].equals(ia.conform(example)["photographer_wikidata"])
 
 
 def test_link_makers_survives_busy_search_and_failures(monkeypatch):
-    monkeypatch.setattr(aimg.apis, "RETRY_SECONDS", 0)
+    monkeypatch.setattr(ia.apis, "RETRY_SECONDS", 0)
 
     def flaky(url, headers, timeout):
         q = {k: v[0] for k, v in parse_qs(urlsplit(url).query).items()}
         if q["action"] == "query":  # the photographer search is too busy
             body = {"error": {"code": "cirrussearch-too-busy-error", "info": "Search is currently too busy."}}
-            return aimg.http.Response(url, 200, json.dumps(body).encode())
+            return ia.http.Response(url, 200, json.dumps(body).encode())
         if q.get("search") == "Nobody Here":
-            return aimg.http.Response(url, 503, b"down")
+            return ia.http.Response(url, 503, b"down")
         return wikidata(url, headers, timeout)
 
-    table = aimg.new_table(
+    table = ia.new_table(
         [
             {
                 "source": "x",
@@ -183,8 +183,8 @@ def test_link_makers_survives_busy_search_and_failures(monkeypatch):
             {"source": "x", "source_id": "2", "photographer": "Nobody Here"},
         ]
     )
-    with aimg.http.use_transport(flaky), pytest.warns(UserWarning) as caught:
-        links = aimg.link_makers(table, delay=0)
+    with ia.http.use_transport(flaky), pytest.warns(UserWarning) as caught:
+        links = ia.link_makers(table, delay=0)
     by = links.set_index("photographer")
     assert by.loc["Nobody Here", "status"] == "error" and "503" in by.loc["Nobody Here", "reasons"]
     assert by.loc["John Thomson", "status"] in ("linked", "ambiguous", "not found")  # searched by name only

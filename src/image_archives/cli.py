@@ -1,4 +1,4 @@
-"""Command line interface: ``archive-image <command> ...``.
+"""Command line interface: ``image-archives <command> ...``.
 
 Every command that reads records writes an image table (CSV by default, or
 TSV, JSON or Parquet by the extension of ``--out``); analysis commands read
@@ -35,10 +35,10 @@ def _read(path: str) -> pd.DataFrame:
 def build_parser() -> argparse.ArgumentParser:
     """Build the argument parser."""
     p = argparse.ArgumentParser(
-        prog="archive-image",
+        prog="image-archives",
         description="Images across digital archives: access, harmonisation, rights and analysis.",
     )
-    p.add_argument("--version", action="version", version=f"archive-image {__version__}")
+    p.add_argument("--version", action="version", version=f"image-archives {__version__}")
     p.add_argument("--contact", help="e-mail or URL added to the user agent (or set ARCHIVE_IMAGE_CONTACT)")
     p.add_argument("--workers", type=int, help="images processed at the same time (default 4)")
     sub = p.add_subparsers(dest="command", required=True)
@@ -144,7 +144,7 @@ def build_parser() -> argparse.ArgumentParser:
     rp.add_argument("table")
     rp.add_argument("--out", "-o", required=True, help="HTML file to write")
     rp.add_argument("--title", default="Photographs across archives")
-    rp.add_argument("--features", help="a table of features from 'archive-image features'")
+    rp.add_argument("--features", help="a table of features from 'image-archives features'")
 
     ex = sub.add_parser("explore", help="write an interactive map of a collection (HTML)")
     ex.add_argument("table")
@@ -178,11 +178,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         http.configure(contact=args.contact)
     if args.workers:
         http.configure(workers=args.workers)
-    import archive_image as aimg
+    import image_archives as ia
 
     try:
         if args.command == "search":
-            df = aimg.search(
+            df = ia.search(
                 args.source,
                 args.query,
                 max_results=args.max_results,
@@ -193,31 +193,31 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             _write(df, args.out)
         elif args.command == "iiif":
-            df = aimg.read_iiif(
+            df = ia.read_iiif(
                 args.url, follow=args.follow, annotations=args.annotations, max_manifests=args.max_manifests
             )
             _write(df, args.out)
         elif args.command == "oai":
-            df = aimg.harvest(
+            df = ia.harvest(
                 args.endpoint,
                 set=args.set_,
                 from_=args.from_,
                 until=args.until,
-                types=None if args.all_types else aimg.oai.DEFAULT_TYPES,
+                types=None if args.all_types else ia.oai.DEFAULT_TYPES,
                 max_records=args.max_records,
                 max_pages=args.max_pages,
                 checkpoint=args.checkpoint,
             )
             _write(df, args.out)
         elif args.command == "bulk":
-            _write(aimg.bulk(args.source, args.file, max_results=args.max_results), args.out)
+            _write(ia.bulk(args.source, args.file, max_results=args.max_results), args.out)
         elif args.command == "web":
             contact = args.contact or http._settings.contact
             if not contact:
                 raise ValueError(
                     "web needs --contact (or ARCHIVE_IMAGE_CONTACT): sites must be able to reach you."
                 )
-            df = aimg.web(
+            df = ia.web(
                 args.recipe,
                 contact=contact,
                 legal_basis=args.legal_basis,
@@ -232,28 +232,28 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             _write(df, args.out)
         elif args.command == "winners":
-            got = aimg.winners(
+            got = ia.winners(
                 args.contest, years=args.years, contact=args.contact, legal_basis=args.legal_basis
             )
-            _write(aimg.contest_summary(got) if args.summary else got, args.out)
+            _write(ia.contest_summary(got) if args.summary else got, args.out)
         elif args.command == "awards":
-            _write(aimg.awards(args.award), args.out)
+            _write(ia.awards(args.award), args.out)
         elif args.command == "members":
-            _write(aimg.members(args.agency), args.out)
+            _write(ia.members(args.agency), args.out)
         elif args.command == "folder":
-            _write(aimg.read_folder(args.folder, metadata=args.metadata), args.out)
+            _write(ia.read_folder(args.folder, metadata=args.metadata), args.out)
         elif args.command in ("features", "qc", "vis", "photo", "duplicates", "people"):
             fn = {
-                "features": aimg.features,
-                "qc": aimg.qc,
-                "vis": aimg.vis,
-                "photo": aimg.photo,
-                "duplicates": aimg.duplicates,
-                "people": aimg.photo_people,
+                "features": ia.features,
+                "qc": ia.qc,
+                "vis": ia.vis,
+                "photo": ia.photo,
+                "duplicates": ia.duplicates,
+                "people": ia.photo_people,
             }[args.command]
             _write(fn(_read(args.table), legal_basis=args.legal_basis), args.out)
         elif args.command == "text":
-            result = aimg.text(_read(args.table), by=args.by)
+            result = ia.text(_read(args.table), by=args.by)
             if args.out:
                 written = result.save(args.out)
                 print(f"Wrote {len(written)} tables to {args.out}")
@@ -263,13 +263,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                     print()
                     print(result.keyness.to_string(index=False))
         elif args.command == "places":
-            _write(aimg.fill_places(_read(args.table)), args.out)
+            _write(ia.fill_places(_read(args.table)), args.out)
         elif args.command == "report":
             feats = _read(args.features) if args.features else None
-            print(aimg.report(_read(args.table), args.out, features=feats, title=args.title))
+            print(ia.report(_read(args.table), args.out, features=feats, title=args.title))
         elif args.command == "explore":
             print(
-                aimg.explore(
+                ia.explore(
                     _read(args.table),
                     args.out,
                     measures=_read(args.measures) if args.measures else None,
@@ -278,7 +278,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             )
         elif args.command == "package":
-            root = aimg.package(
+            root = ia.package(
                 _read(args.table),
                 args.out,
                 title=args.title,
@@ -290,14 +290,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             print(root)
         elif args.command == "policy":
-            for k, v in aimg.site_policy(args.url).to_dict().items():
+            for k, v in ia.site_policy(args.url).to_dict().items():
                 print(f"{k}: {v}")
         elif args.command == "sources":
-            print(aimg.sources()[["id", "name", "modes", "key", "status"]].to_string(index=False))
+            print(ia.sources()[["id", "name", "modes", "key", "status"]].to_string(index=False))
         elif args.command == "schema":
-            print(aimg.schema().to_string(index=False))
+            print(ia.schema().to_string(index=False))
     except (http.ArchiveError, ValueError, FileNotFoundError) as e:
-        print(f"archive-image: error: {e}", file=sys.stderr)
+        print(f"image-archives: error: {e}", file=sys.stderr)
         return 1
     return 0
 

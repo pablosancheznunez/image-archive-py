@@ -5,12 +5,12 @@ categories and definitions). Coders may be people, CLIP or a vision-language
 model; every code is stored in the same long table (``photo_id``, ``coder``,
 ``variable``, ``value``), so that any two coders can be compared:
 
->>> import archive_image as aimg
->>> book = aimg.codebook({"violence": {"question": "Is violence visible?", "categories": ["yes", "no"]}})
->>> aimg.coding_sheet(photos, book, "sheet_ana.csv")              # doctest: +SKIP
->>> humans = aimg.read_codes(["sheet_ana.csv", "sheet_luis.csv"])  # doctest: +SKIP
->>> model = aimg.code_model(photos, book)                           # doctest: +SKIP
->>> aimg.reliability(pd.concat([humans, model]))                    # doctest: +SKIP
+>>> import image_archives as ia
+>>> book = ia.codebook({"violence": {"question": "Is violence visible?", "categories": ["yes", "no"]}})
+>>> ia.coding_sheet(photos, book, "sheet_ana.csv")              # doctest: +SKIP
+>>> humans = ia.read_codes(["sheet_ana.csv", "sheet_luis.csv"])  # doctest: +SKIP
+>>> model = ia.code_model(photos, book)                           # doctest: +SKIP
+>>> ia.reliability(pd.concat([humans, model]))                    # doctest: +SKIP
 
 :func:`reliability` gives Krippendorff's alpha (Krippendorff, 2004), with
 a bootstrap interval, Cohen's kappa and the percentage of agreement;
@@ -480,7 +480,7 @@ def claude_asker(
     try:
         import anthropic
     except ImportError as e:
-        raise ImportError('code_model() with Claude needs: pip install "archive-image[models]"') from e
+        raise ImportError('code_model() with Claude needs: pip install "image-archives[models]"') from e
     api = client or anthropic.Anthropic()
 
     def ask(image: bytes, prompt: str, schema: dict[str, Any]) -> Mapping[str, Any]:

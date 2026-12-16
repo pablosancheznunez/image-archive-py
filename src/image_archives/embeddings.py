@@ -1,7 +1,7 @@
 """Image embeddings: search by text, find similar images and group a collection.
 
 Embeddings place images in a space where visual and semantic similarity is
-distance. With a CLIP model (``pip install "archive-image[embeddings]"``)
+distance. With a CLIP model (``pip install "image-archives[embeddings]"``)
 images can also be searched with words ("a street at night", "studio
 portrait of a child"). Any other model can be used by passing an ``encoder``.
 
@@ -119,7 +119,7 @@ def clip_encoder(
         import torch
         from PIL import Image
     except ImportError as e:
-        raise ImportError('CLIP embeddings need: pip install "archive-image[embeddings]"') from e
+        raise ImportError('CLIP embeddings need: pip install "image-archives[embeddings]"') from e
     dev = device or ("cuda" if torch.cuda.is_available() else "cpu")
     net, _, preprocess = open_clip.create_model_and_transforms(model, pretrained=pretrained, device=dev)
     net.eval()

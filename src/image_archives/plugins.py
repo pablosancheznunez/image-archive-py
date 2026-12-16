@@ -3,12 +3,12 @@
 A connector is a function that searches one archive and returns rows of the
 common schema. Register it in your code with :func:`register_source`, or
 publish it as a package that declares an entry point in the group
-``archive_image.sources``; it is then found automatically and
-:func:`archive_image.search` can use it like a built-in source::
+``image_archives.sources``; it is then found automatically and
+:func:`image_archives.search` can use it like a built-in source::
 
-    # pyproject.toml of the package "archive-image-rijks"
-    [project.entry-points."archive_image.sources"]
-    rijks = "archive_image_rijks:connector"
+    # pyproject.toml of the package "image-archives-rijks"
+    [project.entry-points."image_archives.sources"]
+    rijks = "image_archives_rijks:connector"
 
 where ``connector`` is a :class:`Connector`. See the guide *Writing a
 connector* for a complete example.
@@ -27,7 +27,7 @@ import pandas as pd
 
 __all__ = ["Connector", "connectors", "get_connector", "register_source"]
 
-ENTRY_POINT_GROUP = "archive_image.sources"
+ENTRY_POINT_GROUP = "image_archives.sources"
 
 SearchFunction = Callable[..., "Iterable[Mapping[str, Any]] | pd.DataFrame"]
 
@@ -45,7 +45,7 @@ class Connector:
         open_only=..., date_from=..., date_to=..., key=..., delay=...)``; it may
         accept only some of these keyword arguments. It returns rows (mappings
         with columns of the schema, at least ``source_id``) or a DataFrame.
-        Use :func:`archive_image.http.get_json` for requests, so that they are
+        Use :func:`image_archives.http.get_json` for requests, so that they are
         identified, spaced, cached and testable.
     name
         Name of the archive.
@@ -56,7 +56,7 @@ class Connector:
     homepage
         Web page of the archive or its API.
     images, metadata_rights, image_rights
-        Short descriptions for :func:`archive_image.sources`.
+        Short descriptions for :func:`image_archives.sources`.
 
     """
 
@@ -90,11 +90,11 @@ _LOADED_ENTRY_POINTS = False
 
 
 def register_source(connector: Connector | None = None, /, **kwargs: Any) -> Connector:
-    """Make a connector available to :func:`archive_image.search`.
+    """Make a connector available to :func:`image_archives.search`.
 
     Pass a :class:`Connector`, or its fields as keyword arguments::
 
-        aimg.register_source(id="mymuseum", search=my_search, name="My Museum")
+        ia.register_source(id="mymuseum", search=my_search, name="My Museum")
 
     Registering an ``id`` again replaces the earlier connector; built-in
     sources cannot be replaced.

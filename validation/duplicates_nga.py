@@ -22,10 +22,10 @@ from pathlib import Path
 import pandas as pd
 from PIL import Image, ImageEnhance, ImageOps
 
-import archive_image as aimg
+import image_archives as ia
 
 HERE = Path(__file__).parent
-CONTACT = "https://github.com/pablosancheznunez/archive-image"
+CONTACT = "https://github.com/pablosancheznunez/image-archives"
 
 
 def crop(im: Image.Image, f: float) -> Image.Image:
@@ -47,7 +47,7 @@ ALTERATIONS = {
 
 
 def evaluate(index: pd.DataFrame, robust: bool) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    pairs = aimg.duplicates([str(f) for f in index["file"]], threshold=20, robust=robust)
+    pairs = ia.duplicates([str(f) for f in index["file"]], threshold=20, robust=robust)
     meta = index.set_index("photo_id")
     pairs["base_a"] = pairs["photo_id_a"].map(meta["base"])
     pairs["base_b"] = pairs["photo_id_b"].map(meta["base"])
@@ -109,9 +109,9 @@ def evaluate(index: pd.DataFrame, robust: bool) -> tuple[pd.DataFrame, pd.DataFr
 def main() -> None:
     nga, work = Path(sys.argv[1]), Path(sys.argv[2])
     n = int(sys.argv[3]) if len(sys.argv) > 3 else 200
-    aimg.configure(contact=CONTACT, progress=False)
+    ia.configure(contact=CONTACT, progress=False)
     warnings.simplefilter("ignore")
-    photos = aimg.bulk("nga", nga)
+    photos = ia.bulk("nga", nga)
     photos = photos[photos["reuse"] == "open"].sample(n=n, random_state=1)
     originals = work / "originals"
     copies = work / "copies"
@@ -124,7 +124,7 @@ def main() -> None:
         name = pid.replace(":", "_")
         f = originals / f"{name}.jpg"
         if not f.exists():
-            res = aimg.http.get(f"{service}/full/!400,400/0/default.jpg", delay=0.5)
+            res = ia.http.get(f"{service}/full/!400,400/0/default.jpg", delay=0.5)
             if res.status != 200:
                 continue
             f.write_bytes(res.body)

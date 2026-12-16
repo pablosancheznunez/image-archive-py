@@ -186,8 +186,8 @@ def iiif_image_url(
 
     Examples
     --------
-    >>> import archive_image as aimg
-    >>> aimg.iiif_image_url("https://example.org/iiif/abc", region="pct:25,25,50,50", size="!800,800")
+    >>> import image_archives as ia
+    >>> ia.iiif_image_url("https://example.org/iiif/abc", region="pct:25,25,50,50", size="!800,800")
     'https://example.org/iiif/abc/pct:25,25,50,50/!800,800/0/default.jpg'
 
     """
@@ -515,7 +515,7 @@ def iiif_region(
     Useful to study details (a face, an inscription, a corner of a print)
     without downloading whole images: ``region`` is ``"full"``, ``"square"``,
     ``"x,y,w,h"`` in pixels or ``"pct:x,y,w,h"`` in percent. The rights gate
-    of :func:`~archive_image.local.download` applies. Returns the table with
+    of :func:`~image_archives.local.download` applies. Returns the table with
     ``image_local`` pointing to the downloaded regions.
     """
     from .local import download

@@ -1,23 +1,23 @@
 # Sharing data and results
 
 A study of photographs ends in a paper, but its data should outlive it:
-reviewers want to check it, and other researchers to reuse it. archive-image
+reviewers want to check it, and other researchers to reuse it. image-archives
 writes three things that need nothing else to be opened.
 
 ## A data package to deposit
 
 ```python
-import archive_image as aimg
+import image_archives as ia
 
-photos = aimg.bulk("nga")
-measures = aimg.features(photos[photos["reuse"] == "open"])
-aimg.package(
+photos = ia.bulk("nga")
+measures = ia.features(photos[photos["reuse"] == "open"])
+ia.package(
     photos,
     "nga-photographs",
     title="Photographs of the National Gallery of Art",
     description="All photographs of the NGA, with measures of the open images.",
     creators=["Your Name"],
-    analyses=[aimg.composition(photos), aimg.text(photos, by="decade")],
+    analyses=[ia.composition(photos), ia.text(photos, by="decade")],
     measures=measures,
 )
 ```
@@ -26,7 +26,7 @@ The folder holds:
 
 | File | What it is |
 | --- | --- |
-| `data/photos.csv` | One row per photograph, in the schema of archive-image |
+| `data/photos.csv` | One row per photograph, in the schema of image-archives |
 | `data/dictionary.csv` | Meaning, type and completeness of every column |
 | `data/measures.csv` | The image measures, if given |
 | `analyses/` | Every analysis, one CSV per table, with its notes |
@@ -45,11 +45,11 @@ it is.
 ## A map of the collection
 
 ```python
-aimg.explore(photos, "map.html", measures=measures, colour_by="process")
+ia.explore(photos, "map.html", measures=measures, colour_by="process")
 ```
 
 Photographs that look alike end up close together: the map is a projection
-of their measures, or of their CLIP embeddings (`measures=aimg.embed(photos)`).
+of their measures, or of their CLIP embeddings (`measures=ia.embed(photos)`).
 Reusable images held locally appear as thumbnails, the rest as dots. Scroll
 to zoom, drag to move, hover for the record, click to open it at the
 archive. The page is a single file that works offline.
@@ -63,7 +63,7 @@ file; see [Texts, places and reports](texts.md#a-report-of-the-collection).
 ## From the command line
 
 ```bash
-archive-image package photos.csv -o nga-photographs --title "NGA photographs" --creator "Your Name"
-archive-image explore photos.csv -o map.html --measures features.csv --colour-by process
-archive-image report photos.csv -o report.html --features features.csv
+image-archives package photos.csv -o nga-photographs --title "NGA photographs" --creator "Your Name"
+image-archives explore photos.csv -o map.html --measures features.csv --colour-by process
+image-archives report photos.csv -o report.html --features features.csv
 ```

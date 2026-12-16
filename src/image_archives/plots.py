@@ -196,7 +196,7 @@ def palette_strip(
 ) -> Image.Image:
     """Draw the palette of every image as a horizontal bar of its colours, sized by their share.
 
-    ``features`` is the result of :func:`archive_image.features` (or a table
+    ``features`` is the result of :func:`image_archives.features` (or a table
     joined with it); one row is drawn per image, in the order of ``sort_by``.
     """
     if "palette" not in features.columns:
@@ -222,7 +222,7 @@ def timeline(table: pd.DataFrame, *, by: str = "process", top: int = 15, ax: Any
     """Plot when each category appears: first, middle half and last year, with the number of images.
 
     ``by`` is a column such as ``"process"``, ``"source"``, ``"photographer"``
-    or ``"colour"``. Needs matplotlib (``pip install "archive-image[plot]"``).
+    or ``"colour"``. Needs matplotlib (``pip install "image-archives[plot]"``).
 
     Returns
     -------
@@ -232,7 +232,7 @@ def timeline(table: pd.DataFrame, *, by: str = "process", top: int = 15, ax: Any
     try:
         import matplotlib.pyplot as plt
     except ImportError as e:  # pragma: no cover - depends on the installation
-        raise ImportError('timeline() needs matplotlib: pip install "archive-image[plot]"') from e
+        raise ImportError('timeline() needs matplotlib: pip install "image-archives[plot]"') from e
     t = conform(table)
     if by not in t.columns:
         raise ValueError(f"No column {by!r}.")

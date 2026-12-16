@@ -32,8 +32,8 @@ def sparql(query: str, endpoint: str = WIKIDATA, *, delay: float = 1.0, cache: b
 
     Examples
     --------
-    >>> import archive_image as aimg
-    >>> aimg.sparql('SELECT ?p WHERE { ?p wdt:P106 wd:Q33231 } LIMIT 3')  # doctest: +SKIP
+    >>> import image_archives as ia
+    >>> ia.sparql('SELECT ?p WHERE { ?p wdt:P106 wd:Q33231 } LIMIT 3')  # doctest: +SKIP
 
     """
     url = f"{endpoint}?format=json&query={quote(query, safe='')}"

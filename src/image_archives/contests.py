@@ -503,9 +503,9 @@ def winners(
 
     Examples
     --------
-    >>> import archive_image as aimg
-    >>> feature = aimg.winners("pulitzer_feature_photography")  # doctest: +SKIP
-    >>> aimg.contest_summary(feature, by="decade")  # doctest: +SKIP
+    >>> import image_archives as ia
+    >>> feature = ia.winners("pulitzer_feature_photography")  # doctest: +SKIP
+    >>> ia.contest_summary(feature, by="decade")  # doctest: +SKIP
 
     """
     if contest not in CONTESTS:

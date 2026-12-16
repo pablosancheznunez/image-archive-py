@@ -19,11 +19,11 @@ from pathlib import Path
 
 import pandas as pd
 
-import archive_image as aimg
+import image_archives as ia
 
 HERE = Path(__file__).parent
 
-# Catalogued technique -> accepted process identifiers of archive-image.
+# Catalogued technique -> accepted process identifiers of image-archives.
 REFERENCE = {
     "gelatin silver print": {"gelatin_silver"},
     "inkjet print": {"inkjet"},
@@ -66,7 +66,7 @@ def main() -> None:
     single = known.groupby("objectid")["term"].agg(list)
     single = single[single.map(len) == 1].map(lambda x: x[0])
     d = objects.set_index("objectid").join(single.rename("technique"), how="inner")
-    d["process"] = aimg.classify_process(d["medium"])["process"].to_numpy()
+    d["process"] = ia.classify_process(d["medium"])["process"].to_numpy()
     d["recognised"] = d["process"].notna()
     d["correct"] = [p in REFERENCE[t] for p, t in zip(d["process"], d["technique"], strict=True)]
 

@@ -10,16 +10,16 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).parent
-REPO = "pablosancheznunez/archive-image"
+REPO = "pablosancheznunez/image-archives"
 INSTALL = (
-    "# On Colab or a fresh environment: install archive-image with the notebook extras.\n"
-    '%pip install -q "archive-image[notebook]"'
+    "# On Colab or a fresh environment: install image-archives with the notebook extras.\n"
+    '%pip install -q "image-archives[notebook]"'
 )
 SETUP = (
-    "import archive_image as aimg\n"
+    "import image_archives as ia\n"
     "\n"
     "# Archives ask harvesters to say who they are: put your e-mail or web page here.\n"
-    'aimg.configure(contact=None, cache="~/.cache/archive-image", workers=4)'
+    'ia.configure(contact=None, cache="~/.cache/image-archives", workers=4)'
 )
 
 
@@ -32,7 +32,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
     "01_first_steps.ipynb": [
         (
             "md",
-            "# First steps with archive-image\n\n{badge}\n\n"
+            "# First steps with image-archives\n\n{badge}\n\n"
             "This notebook uses the 20 public-domain photographs that come with the package, so it works "
             "offline. It shows the common table, the visual measures and the ways of looking at a collection.",
         ),
@@ -46,10 +46,10 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         ),
         (
             "code",
-            'photos = aimg.example()\nphotos[["photo_id", "title", "date_text", "date_start", "process", '
+            'photos = ia.example()\nphotos[["photo_id", "title", "date_text", "date_start", "process", '
             '"reuse"]].head()',
         ),
-        ("code", "aimg.show_grid(photos, n=20)"),
+        ("code", "ia.show_grid(photos, n=20)"),
         (
             "md",
             "## Visual measures\n\n`features()` reads every image once and computes tone, colour, "
@@ -58,7 +58,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         ),
         (
             "code",
-            "measures = aimg.features(photos)\nstudy = aimg.analysis_table(photos, measures)\n"
+            "measures = ia.features(photos)\nstudy = ia.analysis_table(photos, measures)\n"
             'study[["photo_id", "process", "brightness", "contrast", "colourfulness", "colour_mode"]].head()',
         ),
         (
@@ -66,17 +66,17 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             "## Looking at the whole collection\n\nA montage ordered by date, and an *image plot* where each "
             "photograph is placed by its date and brightness.",
         ),
-        ("code", 'aimg.montage(study, sort_by="date_start", columns=10, thumb=96)'),
-        ("code", 'aimg.image_plot(study, "date_start", "brightness", width=1100, height=600)'),
-        ("code", 'aimg.timeline(photos, by="process");'),
-        ("code", 'aimg.palette_strip(study, sort_by="date_start", width=500, row=14)'),
+        ("code", 'ia.montage(study, sort_by="date_start", columns=10, thumb=96)'),
+        ("code", 'ia.image_plot(study, "date_start", "brightness", width=1100, height=600)'),
+        ("code", 'ia.timeline(photos, by="process");'),
+        ("code", 'ia.palette_strip(study, sort_by="date_start", width=500, row=14)'),
         ("md", "## Comparing groups\n\nMeans and spreads of the measures by period, process or source."),
-        ("code", 'aimg.compare_features(photos, measures, by="process").round(2)'),
+        ("code", 'ia.compare_features(photos, measures, by="process").round(2)'),
         (
             "md",
             "## Saving\n\nThe table, the measures and a data dictionary, ready for R, SPSS or a repository.",
         ),
-        ("code", 'aimg.export(study, "first_steps.csv")'),
+        ("code", 'ia.export(study, "first_steps.csv")'),
     ],
     "02_compare_museums.ipynb": [
         (
@@ -96,20 +96,20 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         (
             "code",
             'query = "portrait"\n'
-            'tables = [aimg.search(s, query, max_results=60) for s in ("met", "aic", "cma")]\n'
-            "photos = aimg.combine(*tables)\n"
+            'tables = [ia.search(s, query, max_results=60) for s in ("met", "aic", "cma")]\n'
+            "photos = ia.combine(*tables)\n"
             'photos.groupby("source").size()',
         ),
         ("md", "## What each museum holds\n\nPeriods, processes and makers, by source."),
-        ("code", 'comp = aimg.composition(photos, by="source")\ncomp'),
+        ("code", 'comp = ia.composition(photos, by="source")\ncomp'),
         ("code", "comp.processes"),
-        ("code", 'aimg.timeline(photos, by="source");'),
+        ("code", 'ia.timeline(photos, by="source");'),
         (
             "md",
             "## Openness\n\nWhich images can be reused, and which are probably in the public domain but "
             "not shared as such.",
         ),
-        ("code", 'aimg.openness(photos, by="source").reuse'),
+        ("code", 'ia.openness(photos, by="source").reuse'),
         (
             "md",
             "## Visual measures\n\nOnly open images are analysed here; to include others, pass a "
@@ -117,14 +117,14 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         ),
         (
             "code",
-            'measures = aimg.features(photos)\naimg.compare_features(photos, measures, by="source").round(2)',
+            'measures = ia.features(photos)\nia.compare_features(photos, measures, by="source").round(2)',
         ),
         (
             "code",
-            "study = aimg.analysis_table(photos, measures)\n"
-            'aimg.montage(study, sort_by="brightness", columns=15, thumb=72)',
+            "study = ia.analysis_table(photos, measures)\n"
+            'ia.montage(study, sort_by="brightness", columns=15, thumb=72)',
         ),
-        ("code", 'aimg.image_plot(study, "date_start", "colourfulness", width=1100, height=600)'),
+        ("code", 'ia.image_plot(study, "date_start", "colourfulness", width=1100, height=600)'),
     ],
     "03_who_made_the_photographs.ipynb": [
         (
@@ -139,8 +139,8 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         ("code", SETUP),
         (
             "code",
-            'photos = aimg.combine(\n    aimg.search("met", "street", max_results=80),\n'
-            '    aimg.search("aic", "street", max_results=80),\n)\n'
+            'photos = ia.combine(\n    ia.search("met", "street", max_results=80),\n'
+            '    ia.search("aic", "street", max_results=80),\n)\n'
             'photos["photographer"].value_counts().head(10)',
         ),
         (
@@ -148,7 +148,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             "## Proposing links\n\nEvery distinct name gets the best Wikidata person, with a score and the "
             "reasons for it. Names are `linked`, `ambiguous` or `not found`.",
         ),
-        ("code", 'links = aimg.link_makers(photos)\nlinks["status"].value_counts()'),
+        ("code", 'links = ia.link_makers(photos)\nlinks["status"].value_counts()'),
         ("code", 'links.sort_values("images", ascending=False).head(15)'),
         (
             "md",
@@ -165,11 +165,11 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         ("md", "## Filling the table\n\nOnly empty fields are filled: what the archive recorded is kept."),
         (
             "code",
-            "photos = aimg.fill_makers(photos, links)\n"
-            'rep = aimg.representation(photos, by="source", attribute="gender")\nrep',
+            "photos = ia.fill_makers(photos, links)\n"
+            'rep = ia.representation(photos, by="source", attribute="gender")\nrep',
         ),
         ("code", "rep.by_group"),
-        ("code", 'aimg.representation(photos, by="decade", attribute="nationality")'),
+        ("code", 'ia.representation(photos, by="decade", attribute="nationality")'),
     ],
     "04_same_image_in_several_archives.ipynb": [
         (
@@ -183,7 +183,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         (
             "code",
             'query = "Julia Margaret Cameron"\n'
-            'photos = aimg.combine(*[aimg.search(s, query, max_results=50) for s in ("met", "aic", "cma")])\n'
+            'photos = ia.combine(*[ia.search(s, query, max_results=50) for s in ("met", "aic", "cma")])\n'
             'photos.groupby("source").size()',
         ),
         (
@@ -193,7 +193,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             "validation (2,000 images of the National Gallery of Art) this finds 84% of altered copies with 6 "
             "false pairs per million, against 69% and 1,344 with the hash alone.",
         ),
-        ("code", "pairs = aimg.duplicates(photos, robust=True, verify=True)\npairs.head(20)"),
+        ("code", "pairs = ia.duplicates(photos, robust=True, verify=True)\npairs.head(20)"),
         (
             "md",
             "## Looking at the pairs\n\nEach row shows one pair, closest first. `distance` counts the bits (of 64) "
@@ -207,7 +207,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             "side_by_side = by_id.loc[\n"
             '    [i for a, b in zip(order["photo_id_a"], order["photo_id_b"], strict=True) for i in (a, b)]\n'
             "]\n"
-            'aimg.montage(side_by_side.reset_index(), columns=2, thumb=150) if len(order) else "No copies found"',
+            'ia.montage(side_by_side.reset_index(), columns=2, thumb=150) if len(order) else "No copies found"',
         ),
         ("code", 'close = pairs[pairs["distance"] <= 4]\nclose'),
         (
@@ -234,15 +234,15 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         ("code", SETUP),
         (
             "md",
-            "## Award winners\n\n`aimg.AWARDS` lists the awards that can be named; any Wikidata identifier works too.",
+            "## Award winners\n\n`ia.AWARDS` lists the awards that can be named; any Wikidata identifier works too.",
         ),
-        ("code", "sorted(aimg.AWARDS)"),
+        ("code", "sorted(ia.AWARDS)"),
         (
             "code",
             "import pandas as pd\n\n"
             'names = ["world_press_photo", "international_photography_awards", "pulitzer_feature_photography",\n'
             '         "robert_capa_gold_medal", "hasselblad", "premio_nacional_fotografia"]\n'
-            "winners = pd.concat([aimg.awards(a) for a in names], ignore_index=True)\n"
+            "winners = pd.concat([ia.awards(a) for a in names], ignore_index=True)\n"
             'winners.groupby("award").size()',
         ),
         (
@@ -263,7 +263,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         ),
         (
             "code",
-            'magnum = aimg.members("magnum")\n'
+            'magnum = ia.members("magnum")\n'
             'magnum[["person", "start", "gender", "citizenship", "birth"]].head(20)',
         ),
         (
@@ -277,7 +277,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         ),
         (
             "code",
-            'found = aimg.combine(*[aimg.search(s, name, max_results=10) for s in ("getty", "met")\n'
+            'found = ia.combine(*[ia.search(s, name, max_results=10) for s in ("getty", "met")\n'
             '                       for name in magnum["person"].head(3)])\n'
             'found[["photo_id", "title", "photographer", "date_text", "reuse"]]',
         ),
@@ -293,17 +293,17 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             "code",
             'basis = "Text and data mining for scientific research (EU Directive 2019/790, art. 3)"\n'
             "# contact: your e-mail or web page (required)\n"
-            'wpp = aimg.web("world_press_photo", years=[2025], max_results=12,\n'
-            '               contact="https://github.com/pablosancheznunez/archive-image", legal_basis=basis)\n'
+            'wpp = ia.web("world_press_photo", years=[2025], max_results=12,\n'
+            '               contact="https://github.com/pablosancheznunez/image-archives", legal_basis=basis)\n'
             'wpp[["title", "photographer", "award", "country", "camera"]]',
         ),
         (
             "code",
             "# The World Press Photo region, from the award\n"
             'wpp["region"] = wpp["award"].str.extract(r"Contest - ([^,]+)", expand=False)\n'
-            "measures = aimg.features(wpp, legal_basis=basis)  # in memory only\n"
+            "measures = ia.features(wpp, legal_basis=basis)  # in memory only\n"
             "# Few photographs per region: the bootstrap gives intervals within the values observed\n"
-            'aimg.compare_features(wpp, measures, by="region", variables=["brightness", "colourfulness"],\n'
+            'ia.compare_features(wpp, measures, by="region", variables=["brightness", "colourfulness"],\n'
             '                      ci="bootstrap").round(2)',
         ),
         (
@@ -316,7 +316,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         ),
         (
             "code",
-            'words = aimg.text(wpp, by="region")\n'
+            'words = ia.text(wpp, by="region")\n'
             'words.themes_by_group[["group", "photographs", "conflict", "migration", "protest", "climate", "children"]]',
         ),
         ("code", "words.terms.head(15)"),
@@ -335,7 +335,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         ("md", "## 1. The collection\n\nThe four open data files (220 MB) are downloaded once and joined."),
         (
             "code",
-            'nga = aimg.bulk("nga")\n'
+            'nga = ia.bulk("nga")\n'
             'print(len(nga), "photographs;", (nga["reuse"] == "open").sum(), "with open images")\n'
             'nga[["title", "photographer", "date_text", "process", "reuse"]].sample(5, random_state=1)',
         ),
@@ -346,9 +346,9 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         ),
         (
             "code",
-            "comp = aimg.composition(nga)\ncomp.process_timeline.head(15)",
+            "comp = ia.composition(nga)\ncomp.process_timeline.head(15)",
         ),
-        ("code", 'aimg.timeline(nga, by="process")'),
+        ("code", 'ia.timeline(nga, by="process")'),
         (
             "md",
             "Read `first` and `last` with care: a few artists still make daguerreotypes and ambrotypes today, "
@@ -363,7 +363,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         ),
         (
             "code",
-            'rep = aimg.representation(nga, attribute="nationality")\nprint(rep.notes)\nrep.overall.head(10)',
+            'rep = ia.representation(nga, attribute="nationality")\nprint(rep.notes)\nrep.overall.head(10)',
         ),
         (
             "md",
@@ -374,19 +374,19 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         (
             "code",
             'open_ = nga[(nga["reuse"] == "open") & nga["date_start"].notna()].copy()\n'
-            'open_["decade"] = aimg.decade(open_)\n'
+            'open_["decade"] = ia.decade(open_)\n'
             'sample = open_.groupby("decade", group_keys=False).apply(lambda g: g.sample(min(len(g), 20), random_state=1))\n'
-            "measures = aimg.features(sample)\n"
-            'aimg.compare_features(sample, measures, by="decade", variables=["brightness", "colourfulness"],\n'
+            "measures = ia.features(sample)\n"
+            'ia.compare_features(sample, measures, by="decade", variables=["brightness", "colourfulness"],\n'
             '                      ci="bootstrap", min_n=5).round(2)',
         ),
-        ("code", 'aimg.image_plot(sample.merge(measures, on="photo_id"), "date_start", "brightness")'),
+        ("code", 'ia.image_plot(sample.merge(measures, on="photo_id"), "date_start", "brightness")'),
         (
             "md",
             "## 5. The same image twice?\n\nMuseums often hold several prints of one negative. Pairs that "
             "pass the pixel check are worth a look.",
         ),
-        ("code", "aimg.duplicates(sample, robust=True, verify=True)"),
+        ("code", "ia.duplicates(sample, robust=True, verify=True)"),
         (
             "md",
             "## 6. Share the study\n\nA map of the sample, and a data package with a datasheet, ready to "
@@ -394,12 +394,12 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         ),
         (
             "code",
-            'aimg.explore(sample, "nga_map.html", measures=measures, colour_by="process",\n'
+            'ia.explore(sample, "nga_map.html", measures=measures, colour_by="process",\n'
             '             title="Open photographs of the National Gallery of Art")',
         ),
         (
             "code",
-            "aimg.package(\n"
+            "ia.package(\n"
             '    nga, "nga_processes",\n'
             '    title="Photographic processes at the National Gallery of Art",\n'
             '    description="All photographs of the NGA, with tone and colour measured on a sample of open images.",\n'
@@ -412,7 +412,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         (
             "md",
             "# Adding an archive: writing a connector\n\n{badge}\n\n"
-            "archive-image reads any IIIF manifest, any OAI-PMH repository and any folder of images. For an "
+            "image-archives reads any IIIF manifest, any OAI-PMH repository and any folder of images. For an "
             "archive with its own API, a connector of a few lines makes it searchable with `search()` like "
             "the built-in ones. Share it as a package and other researchers get it with `pip install`.",
         ),
@@ -422,7 +422,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             "md",
             "## A connector is a function\n\nIt takes the query and some options and returns rows with "
             "columns of the schema. `source_id` is required; `date_text`, `rights_text` and "
-            "`process_text` are normalised for you. Requests go through `aimg.http.get_json`, which "
+            "`process_text` are normalised for you. Requests go through `ia.http.get_json`, which "
             "identifies you, spaces requests to each host, caches and retries.",
         ),
         (
@@ -430,7 +430,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             "from urllib.parse import quote\n\n\ndef search_cma_prints(query, max_results=100, delay=0.5):\n"
             '    url = (\n        "https://openaccess-api.clevelandart.org/api/artworks/"\n'
             "        f\"?type=Print&has_image=1&limit={max_results}&q={quote(query or '')}\"\n    )\n"
-            "    data = aimg.http.get_json(url, delay=delay)\n"
+            "    data = ia.http.get_json(url, delay=delay)\n"
             '    for r in data.get("data", []):\n'
             '        images = r.get("images") or {}\n'
             "        yield {\n"
@@ -443,20 +443,20 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             '            "image_url": (images.get("web") or {}).get("url"),\n'
             '            "institution": "Cleveland Museum of Art",\n'
             "        }\n\n\n"
-            'aimg.register_source(id="cma-prints", search=search_cma_prints, name="Cleveland prints")\n'
-            'aimg.search("cma-prints", "harbour", max_results=10)[["photo_id", "title", "date_start", '
+            'ia.register_source(id="cma-prints", search=search_cma_prints, name="Cleveland prints")\n'
+            'ia.search("cma-prints", "harbour", max_results=10)[["photo_id", "title", "date_start", '
             '"reuse"]]',
         ),
         (
             "md",
             "## Sharing it\n\nPut the function in a package and declare it in its `pyproject.toml`:\n\n"
-            '```toml\n[project.entry-points."archive_image.sources"]\n'
+            '```toml\n[project.entry-points."image_archives.sources"]\n'
             'cma-prints = "my_package:connector"\n```\n\n'
-            'where `connector = aimg.Connector(id="cma-prints", search=search_cma_prints, name=...)`. '
-            'After `pip install my-package`, `aimg.search("cma-prints", ...)` works everywhere and '
-            "`aimg.sources()` lists it. See *Writing a connector* in the documentation.",
+            'where `connector = ia.Connector(id="cma-prints", search=search_cma_prints, name=...)`. '
+            'After `pip install my-package`, `ia.search("cma-prints", ...)` works everywhere and '
+            "`ia.sources()` lists it. See *Writing a connector* in the documentation.",
         ),
-        ("code", "aimg.sources().tail(3)"),
+        ("code", "ia.sources().tail(3)"),
     ],
 }
 

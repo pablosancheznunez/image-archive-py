@@ -1,7 +1,7 @@
 # Texts, places and reports
 
 Photographs come with words: titles, captions, the stories of press photo
-contests, jury comments, museum labels, keywords. archive-image reads them
+contests, jury comments, museum labels, keywords. image-archives reads them
 together, adds countries and continents to the places the records name, and
 writes a report of a whole collection in a single HTML file.
 
@@ -12,10 +12,10 @@ the example collection.
 ## What the texts say
 
 ```python
-import archive_image as aimg
+import image_archives as ia
 
-photos = aimg.example()
-words = aimg.text(photos, by="source")
+photos = ia.example()
+words = ia.text(photos, by="source")
 words.terms            # most frequent words, without stop words
 words.keyness          # words that characterise each group, with G2
 words.themes_by_group  # % of photographs per group that mention each theme
@@ -35,14 +35,14 @@ single word; with many words, read them as a ranking rather than as tests.
 migration, protest, climate, health, children, death, work, religion, city,
 landscape, portrait, women and sport, in English, Spanish, French, German,
 Italian and Portuguese (`lang=["fr", "it"]`; English and Spanish by default,
-as in photoarchive). See it with `aimg.themes()`, and pass your own:
+as in photoarchive). See it with `ia.themes()`, and pass your own:
 
 ```python
-mine = aimg.themes()
+mine = ia.themes()
 mine = mine[mine["theme"] != "sport"]
 extra = pd.DataFrame({"theme": "colonial", "lang": "en",
                       "term": ["colony", "colonial", "empire", "missionary"]})
-aimg.text(photos, dictionary=pd.concat([mine, extra]), lang=["en"])
+ia.text(photos, dictionary=pd.concat([mine, extra]), lang=["en"])
 ```
 
 !!! warning "Dictionaries count words, they do not read"
@@ -54,10 +54,10 @@ aimg.text(photos, dictionary=pd.concat([mine, extra]), lang=["en"])
 ## Places
 
 ```python
-placed = aimg.fill_places(photos)
+placed = ia.fill_places(photos)
 placed[["place_text", "country", "country_iso2", "continent"]]
-aimg.country_code("Ceylon")         # 'LK'
-aimg.country_code("Lagos, Nigeria") # 'NG'
+ia.country_code("Ceylon")         # 'LK'
+ia.country_code("Lagos, Nigeria") # 'NG'
 ```
 
 The country is taken from `country` when the archive gives one, and looked
@@ -72,7 +72,7 @@ for instance to study inscriptions, faces or the corner of a mount without
 downloading whole images:
 
 ```python
-aimg.iiif_region(photos, "details", region="pct:0,80,100,20", size="1200,")
+ia.iiif_region(photos, "details", region="pct:0,80,100,20", size="1200,")
 ```
 
 `region` is `"full"`, `"square"`, `"x,y,w,h"` in pixels or `"pct:x,y,w,h"`
@@ -81,8 +81,8 @@ in percent. The rights gate of `download()` applies.
 ## A report of the collection
 
 ```python
-measures = aimg.features(photos)
-aimg.report(photos, "collection.html", features=measures, title="Early photography")
+measures = ia.features(photos)
+ia.report(photos, "collection.html", features=measures, title="Early photography")
 ```
 
 The report gathers the photographs by decade, processes and when each
@@ -97,7 +97,7 @@ whose rights allow reuse and that are held locally.
 From the command line:
 
 ```bash
-archive-image text photos.csv --by source -o results/
-archive-image places photos.csv -o photos_places.csv
-archive-image report photos.csv -o collection.html --features features.csv
+image-archives text photos.csv --by source -o results/
+image-archives places photos.csv -o photos_places.csv
+image-archives report photos.csv -o collection.html --features features.csv
 ```

@@ -7,10 +7,10 @@ nationality, life dates and the Getty ULAN identifier in the same form for
 every archive, which studies of representation need.
 
 ```python
-links = aimg.link_makers(photos)          # one row per distinct name
+links = ia.link_makers(photos)          # one row per distinct name
 links["status"].value_counts()            # linked / ambiguous / not found / anonymous
-photos = aimg.fill_makers(photos, links)  # fills empty fields only
-aimg.representation(photos, attribute="gender")
+photos = ia.fill_makers(photos, links)  # fills empty fields only
+ia.representation(photos, attribute="gender")
 ```
 
 ## How names are matched

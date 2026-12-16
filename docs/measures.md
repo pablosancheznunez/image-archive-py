@@ -1,7 +1,7 @@
 # Measuring images
 
 All measures take a table, a file, a URL or a list of them, and return one row
-per image keyed by `photo_id`. `aimg.measures()` describes every column.
+per image keyed by `photo_id`. `ia.measures()` describes every column.
 
 | Function | Measures |
 | --- | --- |
@@ -15,9 +15,9 @@ per image keyed by `photo_id`. `aimg.measures()` describes every column.
 | `embed()` | CLIP embeddings; `similar()`, `search("text")`, `cluster()` |
 
 ```python
-f = aimg.features(photos)
-q = aimg.qc(photos)
-study = aimg.analysis_table(photos, f, q)       # one row per image, ready for statistics
+f = ia.features(photos)
+q = ia.qc(photos)
+study = ia.analysis_table(photos, f, q)       # one row per image, ready for statistics
 ```
 
 The algorithms are the same as in the R package photoarchive and give the
@@ -28,7 +28,7 @@ against 1,800 altered copies, measures against controlled changes.
 ## Duplicates
 
 ```python
-pairs = aimg.duplicates(photos, robust=True, verify=True)
+pairs = ia.duplicates(photos, robust=True, verify=True)
 ```
 
 The defaults give the pairs of photoarchive. For research, `robust=True,
@@ -39,11 +39,11 @@ hash alone. `similarity` is the correlation of the two images once aligned.
 ## People
 
 ```bash
-pip install "archive-image[people]"
+pip install "image-archives[people]"
 ```
 
 ```python
-people = aimg.photo_people(photos)      # faces, largest face, shot scale, spacing
+people = ia.photo_people(photos)      # faces, largest face, shot scale, spacing
 ```
 
 Faces are detected, never recognised. The default detector is OpenCV's YuNet
@@ -55,11 +55,11 @@ lower bounds and check a sample.
 ## Embeddings
 
 ```bash
-pip install "archive-image[embeddings]"
+pip install "image-archives[embeddings]"
 ```
 
 ```python
-e = aimg.embed(photos)                 # CLIP ViT-B-32 by default
+e = ia.embed(photos)                 # CLIP ViT-B-32 by default
 e.search("a crowded street at night", k=10)
 e.similar(photos.photo_id[0])
 e.cluster(k=8)

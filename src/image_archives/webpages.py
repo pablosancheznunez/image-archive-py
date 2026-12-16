@@ -132,9 +132,9 @@ def web(
 
     Examples
     --------
-    >>> import archive_image as aimg
+    >>> import image_archives as ia
     >>> basis = "Text and data mining for scientific research (EU Directive 2019/790, art. 3)"
-    >>> wpp = aimg.web("world_press_photo", years=[2025], contact="you@university.edu",
+    >>> wpp = ia.web("world_press_photo", years=[2025], contact="you@university.edu",
     ...                legal_basis=basis)  # doctest: +SKIP
 
     """
@@ -419,7 +419,7 @@ def _wpp_label(label: str | None) -> dict[str, Any]:
 
 @lru_cache(maxsize=1)
 def _countries() -> pd.DataFrame:
-    with resources.files("archive_image.data").joinpath("countries.csv").open("r", encoding="utf-8") as fh:
+    with resources.files("image_archives.data").joinpath("countries.csv").open("r", encoding="utf-8") as fh:
         return pd.read_csv(fh, dtype=str, keep_default_na=False, na_values=[""])
 
 
@@ -520,7 +520,7 @@ class _Site:
     def __init__(self, base: str) -> None:
         res = http.get(base + "/robots.txt")
         self.rules = (
-            parse_robots(res.body.decode("utf-8", "replace"), "archive-image") if res.ok else RobotsRules()
+            parse_robots(res.body.decode("utf-8", "replace"), "image-archives") if res.ok else RobotsRules()
         )
         tdm = http.get(base + "/.well-known/tdmrep.json")
         try:

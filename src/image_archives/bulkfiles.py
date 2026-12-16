@@ -62,7 +62,7 @@ _NGA = "https://github.com/NationalGalleryOfArt/opendata/raw/main/data/{}.csv"
 
 
 def _cache_dir() -> Path:
-    base = http._settings.cache or Path(os.environ.get("ARCHIVE_IMAGE_CACHE", "~/.cache/archive-image"))
+    base = http._settings.cache or Path(os.environ.get("ARCHIVE_IMAGE_CACHE", "~/.cache/image-archives"))
     return Path(base).expanduser() / "bulk"
 
 
@@ -74,7 +74,7 @@ def _meta_path(dest: Path) -> Path:
 
 
 def _download(url: str, dest: Path) -> None:
-    """Stream a large file to disk, identified as archive-image; the file appears only when complete.
+    """Stream a large file to disk, identified as image-archives; the file appears only when complete.
 
     The server's version headers (ETag, Last-Modified, length) are kept next to
     the file, so that ``bulk(update=True)`` can tell whether it has changed.
@@ -194,7 +194,7 @@ def bulk(
     file
         A file already downloaded (for ``"nga"``, the folder with its four
         files). If ``None``, the files are downloaded once to the cache
-        folder (``configure(cache=...)``, or ``~/.cache/archive-image``) and
+        folder (``configure(cache=...)``, or ``~/.cache/image-archives``) and
         reused afterwards.
     max_results
         Maximum number of photographs.
@@ -207,7 +207,7 @@ def bulk(
     cache
         Keep the table of photographs, once read, next to the file: reading
         the whole collection again takes seconds instead of minutes. The
-        cache is rebuilt when the file or archive-image changes.
+        cache is rebuilt when the file or image-archives changes.
 
     Returns
     -------
@@ -216,8 +216,8 @@ def bulk(
 
     Examples
     --------
-    >>> import archive_image as aimg
-    >>> moma = aimg.bulk("moma")  # doctest: +SKIP
+    >>> import image_archives as ia
+    >>> moma = ia.bulk("moma")  # doctest: +SKIP
 
     """
     if source == "nga":

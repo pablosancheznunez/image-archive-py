@@ -3,13 +3,13 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-import archive_image as aimg
+import image_archives as ia
 
 R = Path(__file__).parent / "parity" / "r"
 
 
 def test_text_matches_r(example):
-    tx = aimg.text(example, by="source")
+    tx = ia.text(example, by="source")
     r_terms = pd.read_csv(R / "text_terms.csv")
     pd.testing.assert_frame_equal(tx.terms.reset_index(drop=True), r_terms, check_dtype=False)
     keys = ["group", "term"]
@@ -21,29 +21,29 @@ def test_text_matches_r(example):
 
 
 def test_text_options(example):
-    tx = aimg.text(example)
+    tx = ia.text(example)
     assert tx.themes_by_group["group"].tolist() == ["all"] and tx.keyness.empty
     assert len(tx.themes_by_photo) == len(example)
     own = pd.DataFrame({"theme": ["ferns"], "lang": ["en"], "term": ["fern"]})
-    ferns = aimg.text(example, dictionary=own, fields=["title"], lang=["en"])
+    ferns = ia.text(example, dictionary=own, fields=["title"], lang=["en"])
     assert list(ferns.themes_by_photo.columns) == ["photo_id", "ferns"]
     assert ferns.themes_by_photo["ferns"].sum() >= 1
-    empty = aimg.text(example.assign(title=None, description=None, subjects=None), fields=["title"])
+    empty = ia.text(example.assign(title=None, description=None, subjects=None), fields=["title"])
     assert empty.terms.empty and empty.themes_by_group.loc[0, "with_text"] == 0
-    assert "themes" in repr(aimg.themes().columns.tolist()) or set(aimg.themes().columns) == {
+    assert "themes" in repr(ia.themes().columns.tolist()) or set(ia.themes().columns) == {
         "theme",
         "lang",
         "term",
     }
     with pytest.raises(ValueError):
-        aimg.text(example, by="nothing")
+        ia.text(example, by="nothing")
 
 
 def test_places_match_r(example):
     r = pd.read_csv(R / "places.csv", keep_default_na=False, na_values=[""])
-    py = aimg.fill_places(example)[["photo_id", "country_iso2", "continent"]]
+    py = ia.fill_places(example)[["photo_id", "country_iso2", "continent"]]
     pd.testing.assert_frame_equal(py.reset_index(drop=True), r, check_dtype=False)
-    assert [aimg.country_code(x) for x in ["Ceylon", "fr", "Lagos, Nigeria", None, "Atlantis"]] == [
+    assert [ia.country_code(x) for x in ["Ceylon", "fr", "Lagos, Nigeria", None, "Atlantis"]] == [
         "LK",
         "FR",
         "NG",
@@ -59,21 +59,21 @@ def test_iiif_region_downloads_details(tmp_path, example):
 
     def server(url, headers, timeout):
         asked.append(url)
-        return aimg.http.Response(url, 200, data)
+        return ia.http.Response(url, 200, data)
 
-    with aimg.http.use_transport(server):
-        out = aimg.iiif_region(t, tmp_path, region="pct:0,0,50,50", size="200,", delay=0)
+    with ia.http.use_transport(server):
+        out = ia.iiif_region(t, tmp_path, region="pct:0,0,50,50", size="200,", delay=0)
     assert asked == ["https://iiif.example.org/a/pct:0,0,50,50/200,/0/default.jpg"]
     assert out.loc[0, "image_local"].endswith("_pct_0_0_50_50_200.jpg") and pd.isna(out.loc[1, "image_local"])
     with pytest.raises(ValueError, match="IIIF"):
-        aimg.iiif_region(t.assign(iiif_service=None), tmp_path)
+        ia.iiif_region(t.assign(iiif_service=None), tmp_path)
 
 
 def test_report_is_self_contained(tmp_path, example):
     from bs4 import BeautifulSoup
 
-    out = aimg.report(
-        example, tmp_path / "sub" / "r.html", features=aimg.features(example.head(4)), title="A <test>"
+    out = ia.report(
+        example, tmp_path / "sub" / "r.html", features=ia.features(example.head(4)), title="A <test>"
     )
     soup = BeautifulSoup(out.read_text(encoding="utf-8"), "html.parser")
     heads = [h.get_text() for h in soup.find_all(["h1", "h2"])]
@@ -81,14 +81,14 @@ def test_report_is_self_contained(tmp_path, example):
     assert all(i["src"].startswith("data:image/") for i in soup.find_all("img"))
     assert len(soup.find_all("img")) == len(example)  # all example images are open and local
     closed = example.assign(reuse="restricted")
-    soup = BeautifulSoup(aimg.report(closed, tmp_path / "c.html").read_text(encoding="utf-8"), "html.parser")
+    soup = BeautifulSoup(ia.report(closed, tmp_path / "c.html").read_text(encoding="utf-8"), "html.parser")
     assert not soup.find_all("img") and "Visual features" not in soup.get_text()
 
 
 def test_analysis_save_and_cli(tmp_path, example):
-    from archive_image.cli import main
+    from image_archives.cli import main
 
-    paths = aimg.text(example, by="source").save(tmp_path / "tx")
+    paths = ia.text(example, by="source").save(tmp_path / "tx")
     assert {p.name for p in paths} >= {"text_terms.csv", "text_keyness.csv", "text_notes.json"}
     src = tmp_path / "t.csv"
     example.to_csv(src, index=False)
@@ -107,14 +107,14 @@ def test_package_is_reproducible(tmp_path, example):
 
     ex = example.copy()
     ex.loc[0, "reuse"] = "restricted"  # never copied
-    root = aimg.package(
+    root = ia.package(
         ex,
         tmp_path / "pkg",
         title="Early photographs",
         creators=["A. Researcher"],
         legal_basis="research",
-        analyses={"c": aimg.composition(ex)},
-        measures=aimg.features(ex.head(3)),
+        analyses={"c": ia.composition(ex)},
+        measures=ia.features(ex.head(3)),
         images=True,
     )
     dp = json.loads((root / "datapackage.json").read_text(encoding="utf-8"))
@@ -133,8 +133,8 @@ def test_package_is_reproducible(tmp_path, example):
     )
     crate = json.loads((root / "ro-crate-metadata.json").read_text(encoding="utf-8"))
     ids = {e["@id"] for e in crate["@graph"]}
-    assert {"./", "ro-crate-metadata.json", "data/photos.csv", "DATASHEET.md", "#archive-image"} <= ids
+    assert {"./", "ro-crate-metadata.json", "data/photos.csv", "DATASHEET.md", "#image-archives"} <= ids
     sheet = (root / "DATASHEET.md").read_text(encoding="utf-8")
     assert "A. Researcher" in sheet and "research" in sheet and "| aic | 11 |" in sheet
     with pytest.raises(ValueError):
-        aimg.package(ex, tmp_path / "x", fmt="xlsx")
+        ia.package(ex, tmp_path / "x", fmt="xlsx")

@@ -3,8 +3,8 @@ import pandas as pd
 import pytest
 from PIL import Image
 
-import archive_image as aimg
-from archive_image.vision import _words
+import image_archives as ia
+from image_archives.vision import _words
 
 
 def _images(tmp_path, n=2):
@@ -53,7 +53,7 @@ def test_describe_with_custom_model(tmp_path):
             "text_in_image": "",
         }
 
-    out = aimg.describe(table, ask=ask)
+    out = ia.describe(table, ask=ask)
     assert "title: Dock strike" in prompts[0] and "Archival record" not in prompts[1]
     assert "gender" in prompts[0]  # the instruction not to guess personal traits travels with every image
     first = out.iloc[0]
@@ -85,12 +85,12 @@ class _Emb:
 
 def test_tag_ranks_labels():
     emb = _Emb(["a", "b"], [[1, 0, 0], [0, 0.6, 0.8]])
-    out = aimg.tag(None, ["a street", "a crowd", "a ship"], embeddings=emb, top=2)
+    out = ia.tag(None, ["a street", "a crowd", "a ship"], embeddings=emb, top=2)
     assert out[out["photo_id"] == "a"]["label"].tolist() == ["a street", "a crowd"]
     assert out[out["photo_id"] == "b"]["label"].tolist() == ["a ship", "a crowd"]
     assert out["rank"].tolist() == [1, 2, 1, 2]
     with pytest.raises(ValueError):
-        aimg.tag(None, embeddings=type("E", (), {"text_encoder": None})())
+        ia.tag(None, embeddings=type("E", (), {"text_encoder": None})())
 
 
 def test_detect_objects_with_custom_detector(tmp_path):
@@ -103,7 +103,7 @@ def test_detect_objects_with_custom_detector(tmp_path):
             {"label": "car", "score": 0.3, "box": [0, 0, 1, 1]},
         ]
 
-    out = aimg.detect_objects(paths, detector=detector, threshold=0.5)
+    out = ia.detect_objects(paths, detector=detector, threshold=0.5)
     assert out["label"].tolist() == ["person", "person"]
     assert out.iloc[0][["x0", "y0", "x1", "y1"]].tolist() == [0, 0, 0.5, 1]
     assert out.attrs["counts"]["person"].tolist() == [1, 1]
@@ -119,7 +119,7 @@ def test_date_model_learns_and_validates():
     table = pd.DataFrame(
         {"photo_id": ids, "date_start": [f"ca. {y}" if i % 10 else None for i, y in enumerate(years)]}
     )
-    model = aimg.date_model(_Emb(ids, vectors), table)
+    model = ia.date_model(_Emb(ids, vectors), table)
     s = model.summary
     assert s["n"] == 180
     assert s["mae"] < 3 and s["mae"] < s["baseline_mae"] / 5
@@ -128,7 +128,7 @@ def test_date_model_learns_and_validates():
     pred = model.predict(_Emb(ids[:10:9], vectors[:10:9])).set_index("photo_id")["year_estimate"]
     assert abs(pred["p0"] - years[0]) < 6
     with pytest.raises(ValueError, match="dated images"):
-        aimg.date_model(_Emb(ids[:5], vectors[:5]), table)
+        ia.date_model(_Emb(ids[:5], vectors[:5]), table)
 
 
 def test_circulation_groups_copies_across_archives():
@@ -141,7 +141,7 @@ def test_circulation_groups_copies_across_archives():
         }
     )
     pairs = pd.DataFrame({"photo_id_a": ["m1", "b1", "x1"], "photo_id_b": ["l1", "l1", "y1"]})
-    out = aimg.circulation(table, pairs)
+    out = ia.circulation(table, pairs)
     top = out.iloc[0]
     assert (top["copies"], top["institutions"], top["sources"]) == (3, 3, 3)
     assert (top["first_year"], top["last_year"], top["first_institution"], top["span"]) == (

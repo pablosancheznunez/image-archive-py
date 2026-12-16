@@ -39,7 +39,7 @@ _WORD = re.compile(r"[^\W\d_](?:[^\W\d_]|['-])*[^\W\d_]|[^\W\d_]")
 
 
 def _data(name: str) -> pd.DataFrame:
-    with resources.files("archive_image.data").joinpath(name).open("r", encoding="utf-8") as fh:
+    with resources.files("image_archives.data").joinpath(name).open("r", encoding="utf-8") as fh:
         return pd.read_csv(fh, dtype=str, keep_default_na=False, na_values=[""])
 
 

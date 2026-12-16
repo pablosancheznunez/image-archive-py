@@ -7,9 +7,9 @@ import pandas as pd
 import pytest
 from conftest import FIXTURES, load_json, load_text
 
-import archive_image as aimg
-from archive_image import webpages
-from archive_image.cli import main
+import image_archives as ia
+from image_archives import webpages
+from image_archives.cli import main
 
 GETTY_ID = "824e3b27-232b-4444-a470-bd2eebe370a1"
 GETTY_URI = f"https://data.getty.edu/museum/collection/object/{GETTY_ID}"
@@ -39,22 +39,22 @@ def test_getty_search_reads_linked_art():
 
     def getty(url, headers, timeout):
         asked.append((url, dict(headers)))
-        if url.startswith(aimg.linked.GETTY_MUSEUM):
+        if url.startswith(ia.linked.GETTY_MUSEUM):
             q = query_of(url)
             assert "300046300" in q and "LIMIT 5" in q
             if "?name" in q:  # titles first
                 assert 'CONTAINS(LCASE(?name), "street")' in q
-                return aimg.http.Response(url, 200, sparql_answer(["o"], [{"o": GETTY_URI}]))
+                return ia.http.Response(url, 200, sparql_answer(["o"], [{"o": GETTY_URI}]))
             # then makers: the same object again, and another one
             assert "P14_carried_out_by" in q and 'CONTAINS(LCASE(STR(?l)), "street")' in q
-            return aimg.http.Response(
+            return ia.http.Response(
                 url, 200, sparql_answer(["o"], [{"o": GETTY_URI}, {"o": GETTY_URI + "x"}])
             )
         assert url in (GETTY_URI, GETTY_URI + "x")
-        return aimg.http.Response(url, 200, json.dumps(load_json("getty_object.json")).encode())
+        return ia.http.Response(url, 200, json.dumps(load_json("getty_object.json")).encode())
 
-    with aimg.http.use_transport(getty):
-        t = aimg.search("getty", "Street", max_results=5)
+    with ia.http.use_transport(getty):
+        t = ia.search("getty", "Street", max_results=5)
     assert len(t) == 2  # the object found by title and by maker is read once
     r = t.iloc[0]
     assert r["photo_id"] == f"getty:{GETTY_ID}" and r["title"] == "Street in the Karabelnaia"
@@ -70,28 +70,28 @@ def test_getty_search_reads_linked_art():
 def test_getty_any_type_and_restricted_images():
     obj = load_json("getty_object.json")
     obj["referred_to_by"] = [x for x in obj["referred_to_by"] if "License" not in x.get("_label", "")]
-    row = aimg.apis.normalise_getty(obj)
-    t = aimg.new_table([row])
+    row = ia.apis.normalise_getty(obj)
+    t = ia.new_table([row])
     assert t.loc[0, "reuse"] != "open" and pd.isna(t.loc[0, "image_url"])
 
     def getty(url, headers, timeout):
         assert "E22_Human-Made_Object" in query_of(url)
-        return aimg.http.Response(url, 200, sparql_answer(["o"], []))
+        return ia.http.Response(url, 200, sparql_answer(["o"], []))
 
-    with aimg.http.use_transport(getty):
-        assert aimg.search("getty", None, object_type=None).empty
+    with ia.http.use_transport(getty):
+        assert ia.search("getty", None, object_type=None).empty
 
 
 # Wikidata --------------------------------------------------------------------------
 
 
 def test_sparql_and_literals():
-    with aimg.http.use_transport(
-        lambda u, h, t: aimg.http.Response(u, 200, sparql_answer(["a", "b"], [{"a": 1}]))
+    with ia.http.use_transport(
+        lambda u, h, t: ia.http.Response(u, 200, sparql_answer(["a", "b"], [{"a": 1}]))
     ):
-        d = aimg.sparql("SELECT ?a ?b WHERE {}")
+        d = ia.sparql("SELECT ?a ?b WHERE {}")
     assert list(d.columns) == ["a", "b"] and d.loc[0, "a"] == "1" and d.loc[0, "b"] is None
-    assert aimg.linked.sparql_literal('say "hi"\\\n') == '"say \\"hi\\"\\\\ "'
+    assert ia.linked.sparql_literal('say "hi"\\\n') == '"say \\"hi\\"\\\\ "'
 
 
 def test_awards_join_citizenships_and_sort():
@@ -119,7 +119,7 @@ def test_awards_join_citizenships_and_sort():
 
     def wd(url, headers, timeout):
         assert "wd:Q10536251" in query_of(url)
-        return aimg.http.Response(
+        return ia.http.Response(
             url,
             200,
             sparql_answer(
@@ -127,21 +127,21 @@ def test_awards_join_citizenships_and_sort():
             ),
         )
 
-    with aimg.http.use_transport(wd):
-        a = aimg.awards("international_photography_awards")
+    with ia.http.use_transport(wd):
+        a = ia.awards("international_photography_awards")
     assert a["person"].tolist() == ["Al", "Bea"]
     bea = a.iloc[1]
     assert bea["citizenship"] == "Spain; France" and bea["citizenship_iso2"] == "ES; FR"
     assert bea["birth"] == 1970 and bea["award_wikidata"] == "Q10536251"
     with pytest.raises(ValueError, match="Unknown award"):
-        aimg.awards("nobel")
+        ia.awards("nobel")
 
 
 def test_members_of_agencies():
     def wd(url, headers, timeout):
         q = query_of(url)
         assert "wd:Q372899" in q and "P463" in q and "P108" in q
-        return aimg.http.Response(
+        return ia.http.Response(
             url,
             200,
             sparql_answer(
@@ -159,11 +159,11 @@ def test_members_of_agencies():
             ),
         )
 
-    with aimg.http.use_transport(wd):
-        m = aimg.members("magnum")
+    with ia.http.use_transport(wd):
+        m = ia.members("magnum")
     assert m.loc[0, "wikidata"] == "Q9" and m.loc[0, "start"] == 1955 and m.loc[0, "agency"] == "magnum"
-    with aimg.http.use_transport(lambda u, h, t: aimg.http.Response(u, 200, sparql_answer(["p"], []))):
-        empty = aimg.members("Q123")
+    with ia.http.use_transport(lambda u, h, t: ia.http.Response(u, 200, sparql_answer(["p"], []))):
+        empty = ia.members("Q123")
     assert empty.empty and "person" in empty.columns
 
 
@@ -171,7 +171,7 @@ def test_members_of_agencies():
 
 
 def test_bulk_moma_met_and_cma(tmp_path):
-    moma = aimg.bulk("moma", FIXTURES / "moma_sample.csv")
+    moma = ia.bulk("moma", FIXTURES / "moma_sample.csv")
     assert moma["photo_id"].tolist() == ["moma:900001", "moma:900002"]
     assert moma.loc[0, "photographer_gender"] == "female" and moma.loc[0, "photographer_birth"] == 1901
     assert (moma["reuse"] == "restricted").all()
@@ -199,7 +199,7 @@ def test_bulk_moma_met_and_cma(tmp_path):
         ]
     )
     met.to_csv(tmp_path / "MetObjects.csv", index=False)
-    t = aimg.bulk("met", tmp_path / "MetObjects.csv")
+    t = ia.bulk("met", tmp_path / "MetObjects.csv")
     r = t.iloc[0]
     assert len(t) == 1 and r["photographer"] == "Ana" and r["photographer_wikidata"] == "Q5"
     assert r["photographer_gender"] == "female" and pd.isna(r["photographer_death"])
@@ -222,25 +222,25 @@ def test_bulk_moma_met_and_cma(tmp_path):
         ]
     )
     cma.to_csv(tmp_path / "data.csv", index=False)
-    c = aimg.bulk("cma", tmp_path / "data.csv", max_results=1).iloc[0]
+    c = ia.bulk("cma", tmp_path / "data.csv", max_results=1).iloc[0]
     assert c["photographer"] == "Ana Example" and c["photographer_nationality"] == "American"
     assert c["image_url"] == "https://example.org/7.jpg" and c["reuse"] == "open"
     with pytest.raises(ValueError):
-        aimg.bulk("louvre")
+        ia.bulk("louvre")
 
 
 def test_bulk_downloads_once_to_the_cache(tmp_path, monkeypatch):
     calls = []
-    monkeypatch.setattr(aimg.bulkfiles, "_cache_dir", lambda: tmp_path)
+    monkeypatch.setattr(ia.bulkfiles, "_cache_dir", lambda: tmp_path)
 
     def fake_download(url, dest):
         calls.append(url)
         dest.write_bytes((FIXTURES / "moma_sample.csv").read_bytes())
 
-    monkeypatch.setattr(aimg.bulkfiles, "_download", fake_download)
+    monkeypatch.setattr(ia.bulkfiles, "_download", fake_download)
     with pytest.warns(UserWarning, match="Downloading"):
-        assert len(aimg.bulk("moma")) == 2
-    assert len(aimg.bulk("moma")) == 2 and len(calls) == 1
+        assert len(ia.bulk("moma")) == 2
+    assert len(ia.bulk("moma")) == 2 and len(calls) == 1
 
 
 # Web harvesting -----------------------------------------------------------------------
@@ -266,42 +266,42 @@ def wpp_site(robots="User-agent: *\nAllow: /\n"):
     def site(url, headers, timeout):
         assert CONTACT in headers["User-Agent"]
         if url in pages:
-            return aimg.http.Response(url, 200, pages[url].encode())
+            return ia.http.Response(url, 200, pages[url].encode())
         if "/photo-contest/" in url:
-            return aimg.http.Response(url, 200, load_text("wpp_detail.html").encode())
+            return ia.http.Response(url, 200, load_text("wpp_detail.html").encode())
         if url == "https://www.worldpressphoto.org":
-            return aimg.http.Response(url, 200, b"<html></html>")
-        return aimg.http.Response(url, 404, b"")
+            return ia.http.Response(url, 200, b"<html></html>")
+        return ia.http.Response(url, 404, b"")
 
     return site
 
 
 def test_world_press_photo_recipe():
-    with aimg.http.use_transport(wpp_site()):
-        t = aimg.web("world_press_photo", contact=CONTACT, legal_basis=BASIS, years=[2025], delay=0)
+    with ia.http.use_transport(wpp_site()):
+        t = ia.web("world_press_photo", contact=CONTACT, legal_basis=BASIS, years=[2025], delay=0)
     assert len(t) == 2 and (t["source"] == "world_press_photo").all()
     r = t.iloc[0]
     assert r["photographer"] == "Ana Example" and r["photographer_birth"] == 1985
     assert r["award"] == "2025 Photo Contest - Europe - Singles" and r["keywords"] == "Europe"
     assert r["camera"] == "Example Camera X" and r["iso"] == "800" and r["country"] == "PT"
     assert r["legal_basis"] == BASIS and r["tdm_reservation"] == "none" and r["reuse"] == "restricted"
-    assert aimg.http._settings.contact != CONTACT  # the contact is used for this harvest only
-    with aimg.http.use_transport(wpp_site()), pytest.warns(UserWarning, match="No contest pages"):
-        assert aimg.web("world_press_photo", contact=CONTACT, legal_basis=BASIS, years=[1990], delay=0).empty
+    assert ia.http._settings.contact != CONTACT  # the contact is used for this harvest only
+    with ia.http.use_transport(wpp_site()), pytest.warns(UserWarning, match="No contest pages"):
+        assert ia.web("world_press_photo", contact=CONTACT, legal_basis=BASIS, years=[1990], delay=0).empty
 
 
 def test_web_refuses_without_contact_basis_or_permission():
     with pytest.raises(ValueError, match="contact"):
-        aimg.web("world_press_photo", contact="", legal_basis=BASIS)
+        ia.web("world_press_photo", contact="", legal_basis=BASIS)
     with pytest.raises(ValueError, match="legal_basis"):
-        aimg.web("world_press_photo", contact=CONTACT, legal_basis=" ")
+        ia.web("world_press_photo", contact=CONTACT, legal_basis=" ")
     with pytest.raises(ValueError, match="recipe"):
-        aimg.web("flickr", contact=CONTACT, legal_basis=BASIS)
+        ia.web("flickr", contact=CONTACT, legal_basis=BASIS)
     with (
-        aimg.http.use_transport(wpp_site("User-agent: *\nDisallow: /\n")),
-        pytest.raises(aimg.ArchiveError, match="robots"),
+        ia.http.use_transport(wpp_site("User-agent: *\nDisallow: /\n")),
+        pytest.raises(ia.ArchiveError, match="robots"),
     ):
-        aimg.web("world_press_photo", contact=CONTACT, legal_basis=BASIS, delay=0)
+        ia.web("world_press_photo", contact=CONTACT, legal_basis=BASIS, delay=0)
 
 
 def test_generic_recipe_respects_robots_and_tdm():
@@ -322,22 +322,22 @@ def test_generic_recipe_respects_robots_and_tdm():
     def fetch(url, headers, timeout):
         if url in site:
             kind = "text/html" if "/photo" in url or "/private" in url or "/reserved" in url else "text/plain"
-            return aimg.http.Response(url, 200, site[url].encode(), {"Content-Type": kind})
-        return aimg.http.Response(url, 404, b"")
+            return ia.http.Response(url, 200, site[url].encode(), {"Content-Type": kind})
+        return ia.http.Response(url, 404, b"")
 
     urls = ["https://example.org/photo/1", "https://example.org/private/2", "https://example.org/reserved/3"]
     with (
-        aimg.http.use_transport(fetch),
+        ia.http.use_transport(fetch),
         pytest.warns(UserWarning, match="1 disallowed by robots.txt, 1 with a TDM"),
     ):
-        t = aimg.web("generic", contact=CONTACT, legal_basis="Teaching", urls=urls, delay=0)
+        t = ia.web("generic", contact=CONTACT, legal_basis="Teaching", urls=urls, delay=0)
     assert t["url"].tolist() == ["https://example.org/photo/1"]
     assert t.loc[0, "photographer"] == "Ana Example" and t.loc[0, "reuse"] == "attribution"
-    with aimg.http.use_transport(fetch), pytest.warns(UserWarning, match="1 disallowed"):
-        research = aimg.web("generic", contact=CONTACT, legal_basis=BASIS, urls=urls, delay=0)
+    with ia.http.use_transport(fetch), pytest.warns(UserWarning, match="1 disallowed"):
+        research = ia.web("generic", contact=CONTACT, legal_basis=BASIS, urls=urls, delay=0)
     assert len(research) == 2 and research.loc[1, "tdm_reservation"] == "reserved"
-    with aimg.http.use_transport(fetch):
-        from_map = aimg.web(
+    with ia.http.use_transport(fetch):
+        from_map = ia.web(
             "generic",
             contact=CONTACT,
             legal_basis=BASIS,
@@ -347,7 +347,7 @@ def test_generic_recipe_respects_robots_and_tdm():
         )
     assert from_map["url"].tolist() == ["https://example.org/photo/1"]
     with pytest.raises(ValueError, match="urls or a sitemap"):
-        aimg.web("generic", contact=CONTACT, legal_basis=BASIS)
+        ia.web("generic", contact=CONTACT, legal_basis=BASIS)
 
 
 def test_sitemap_images_and_indexes():
@@ -371,10 +371,10 @@ def test_sitemap_images_and_indexes():
     }
 
     def fetch(url, headers, timeout):
-        return aimg.http.Response(url, 200 if url in site else 404, site.get(url, "").encode())
+        return ia.http.Response(url, 200 if url in site else 404, site.get(url, "").encode())
 
-    with aimg.http.use_transport(fetch):
-        t = aimg.web(
+    with ia.http.use_transport(fetch):
+        t = ia.web(
             "generic",
             contact=CONTACT,
             legal_basis=BASIS,
@@ -385,19 +385,19 @@ def test_sitemap_images_and_indexes():
     assert t["image_url"].tolist() == ["https://example.org/1.jpg"]
     assert t.loc[0, "caption"] == "Genoa at night" and t.loc[0, "reuse"] == "open"
     with pytest.raises(ValueError, match="sitemap"):
-        aimg.web("generic", contact=CONTACT, legal_basis=BASIS, images=True)
-    with pytest.raises(aimg.ArchiveError, match="site map"):
+        ia.web("generic", contact=CONTACT, legal_basis=BASIS, images=True)
+    with pytest.raises(ia.ArchiveError, match="site map"):
         webpages._sitemap_locs("not xml")
 
 
 def test_page_metadata_and_countries():
-    m = aimg.page_metadata(load_text("generic_page.html"), "https://www.example.org/photo/1")
+    m = ia.page_metadata(load_text("generic_page.html"), "https://www.example.org/photo/1")
     assert (
         m["source"] == "example.org"
         and m["title"] == "Harbour at Night"
         and m["place_text"] == "Genoa, Italy"
     )
-    bare = aimg.page_metadata(
+    bare = ia.page_metadata(
         '<html><head><title>Plain</title><meta property="og:image" content="https://x.org/a.jpg">'
         '<script type="application/ld+json">{broken</script></head></html>',
         "https://x.org/p",
@@ -405,11 +405,11 @@ def test_page_metadata_and_countries():
     assert bare["title"] == "Plain" and bare["image_url"] == "https://x.org/a.jpg"
     assert webpages.country_in_text("From Lisbon, Portugal to Madrid, Spain") == "ES"
     assert webpages.country_in_text(None) is None
-    assert set(aimg.recipes()["recipe"]) == {"world_press_photo", "generic"}
+    assert set(ia.recipes()["recipe"]) == {"world_press_photo", "generic"}
 
 
 def test_sources_list_the_new_archives():
-    s = aimg.sources().set_index("id")
+    s = ia.sources().set_index("id")
     assert s.loc["getty", "status"] == "available" and s.loc["getty_images", "status"] == "not_available"
     assert s.loc["magnum", "status"] == "partial" and "bulk" in s.loc["met", "modes"]
 
@@ -420,10 +420,10 @@ def test_cli_new_commands(capsys, monkeypatch):
     answer = sparql_answer(
         ["p", "pLabel", "year"], [{"p": "http://www.wikidata.org/entity/Q1", "pLabel": "Al", "year": 2000}]
     )
-    with aimg.http.use_transport(lambda u, h, t: aimg.http.Response(u, 200, answer)):
+    with ia.http.use_transport(lambda u, h, t: ia.http.Response(u, 200, answer)):
         assert main(["awards", "hasselblad"]) == 0 and "Al" in capsys.readouterr().out
         assert main(["members", "magnum"]) == 0
-    monkeypatch.setattr(aimg.http._settings, "contact", None)
+    monkeypatch.setattr(ia.http._settings, "contact", None)
     assert main(["web", "world_press_photo", "--legal-basis", BASIS]) == 1
     assert "contact" in capsys.readouterr().err
 
@@ -454,22 +454,22 @@ def test_bulk_download_streams_and_fails_cleanly(tmp_path, monkeypatch):
 
     monkeypatch.setattr(requests, "get", fake_get)
     dest = tmp_path / "sub" / "ok.csv"
-    aimg.bulkfiles._download("https://example.org/ok.csv", dest)
-    assert dest.read_bytes() == b"a,b\n1,2\n" and "archive-image" in seen["ua"]
-    with pytest.raises(aimg.ArchiveError, match="HTTP 500"):
-        aimg.bulkfiles._download("https://example.org/bad.csv", tmp_path / "bad.csv")
+    ia.bulkfiles._download("https://example.org/ok.csv", dest)
+    assert dest.read_bytes() == b"a,b\n1,2\n" and "image-archives" in seen["ua"]
+    with pytest.raises(ia.ArchiveError, match="HTTP 500"):
+        ia.bulkfiles._download("https://example.org/bad.csv", tmp_path / "bad.csv")
     assert not (tmp_path / "bad.csv").exists()
     # update=True asks the server (HEAD) and downloads again only when the version changed
     head = {"etag": "v1"}
     monkeypatch.setattr(requests, "head", lambda url, **k: Fake(200, head["etag"]))
-    assert not aimg.bulkfiles._changed("https://example.org/ok.csv", dest)
+    assert not ia.bulkfiles._changed("https://example.org/ok.csv", dest)
     head["etag"] = "v2"
-    assert aimg.bulkfiles._changed("https://example.org/ok.csv", dest)
-    assert aimg.bulkfiles._changed("https://example.org/ok.csv", tmp_path / "never.csv")
+    assert ia.bulkfiles._changed("https://example.org/ok.csv", dest)
+    assert ia.bulkfiles._changed("https://example.org/ok.csv", tmp_path / "never.csv")
 
 
 def test_bulk_nga_joins_its_files(tmp_path):
-    t = aimg.bulk("nga", FIXTURES / "nga")
+    t = ia.bulk("nga", FIXTURES / "nga")
     assert len(t) == 2  # the painting in objects.csv is left out
     r = t.set_index("photo_id").loc["nga:71832"]
     assert r["title"] == "The Lone Lagoon" and r["photographer"] == "Peter Henry Emerson"
@@ -478,24 +478,24 @@ def test_bulk_nga_joins_its_files(tmp_path):
         "Q"
     )
     with pytest.raises(FileNotFoundError, match=r"objects\.csv"):
-        aimg.bulk("nga", tmp_path)
+        ia.bulk("nga", tmp_path)
 
 
 def test_bulk_keeps_the_table_once_read(monkeypatch):
     calls = []
-    real = aimg.bulkfiles._bulk_nga
-    monkeypatch.setattr(aimg.bulkfiles, "_bulk_nga", lambda *a: calls.append(a) or real(*a))
-    first = aimg.bulk("nga", FIXTURES / "nga")
-    again = aimg.bulk("nga", FIXTURES / "nga", max_results=1)
+    real = ia.bulkfiles._bulk_nga
+    monkeypatch.setattr(ia.bulkfiles, "_bulk_nga", lambda *a: calls.append(a) or real(*a))
+    first = ia.bulk("nga", FIXTURES / "nga")
+    again = ia.bulk("nga", FIXTURES / "nga", max_results=1)
     assert len(calls) == 1 and len(again) == 1 and again.loc[0, "photo_id"] == first.loc[0, "photo_id"]
     assert list(again.columns) == list(first.columns)
-    aimg.bulk("nga", FIXTURES / "nga", cache=False)
+    ia.bulk("nga", FIXTURES / "nga", cache=False)
     assert len(calls) == 2
     assert first.loc[0, "retrieved_at"].endswith("Z")  # when the files were obtained, not when read
 
 
 def test_wpp_story_without_newsletter_invitation():
-    from archive_image.webpages import _wpp_clean
+    from image_archives.webpages import _wpp_clean
 
     story = "He trains every day. Are you a photographer and/or passionate about press freedom? Sign up."
     assert _wpp_clean(story) == "He trains every day."
@@ -503,7 +503,7 @@ def test_wpp_story_without_newsletter_invitation():
 
 
 def test_nga_dates_prefer_the_displayed_date():
-    from archive_image.bulkfiles import _nga_dates
+    from image_archives.bulkfiles import _nga_dates
 
     # The NGA gives 1819-1869 as begin and end years of a print it dates 1855.
     assert _nga_dates({"displaydate": "1855", "beginyear": 1819, "endyear": 1869}) == {
@@ -517,7 +517,7 @@ def test_nga_dates_prefer_the_displayed_date():
 
 
 def test_process_comes_from_the_medium_before_the_title():
-    t = aimg.new_table(
+    t = ia.new_table(
         [
             {
                 "source": "x",

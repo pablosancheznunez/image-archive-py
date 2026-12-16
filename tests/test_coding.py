@@ -5,8 +5,8 @@ import pandas as pd
 import pytest
 from PIL import Image
 
-import archive_image as aimg
-from archive_image.coding import krippendorff_alpha
+import image_archives as ia
+from image_archives.coding import krippendorff_alpha
 
 NAN = np.nan
 # Krippendorff (2011), "Computing Krippendorff's alpha-reliability": 4 coders x 12 units.
@@ -35,28 +35,28 @@ def test_alpha_matches_krippendorff_example():
 
 
 def test_codebook_roundtrip(tmp_path):
-    book = aimg.codebook(BOOK, title="Test", version="2")
+    book = ia.codebook(BOOK, title="Test", version="2")
     assert book.names == ["people", "scale"]
     assert book["people"].definitions["yes"] == "At least one person."
     assert "scale: Shot scale" in book.prompt()
     for ext in ("csv", "json"):
-        back = aimg.codebook(book.save(tmp_path / f"book.{ext}"))
+        back = ia.codebook(book.save(tmp_path / f"book.{ext}"))
         assert back.names == book.names
         assert back["scale"].categories == ["close", "medium", "long"]
         assert back["scale"].level == "ordinal"
         assert back["people"].definitions == book["people"].definitions
     with pytest.raises(ValueError):
-        aimg.codebook({"bad name": {"categories": ["a", "b"]}})
+        ia.codebook({"bad name": {"categories": ["a", "b"]}})
     with pytest.raises(ValueError):
-        aimg.codebook({"x": {"categories": ["only"]}})
+        ia.codebook({"x": {"categories": ["only"]}})
 
 
 def test_sheets_read_back_and_reliability(tmp_path):
-    book = aimg.codebook(BOOK)
+    book = ia.codebook(BOOK)
     photos = pd.DataFrame(
         {"photo_id": [f"p{i}" for i in range(6)], "title": list("abcdef"), "url": "https://x"}
     )
-    sheet = aimg.coding_sheet(photos, book, tmp_path / "ana.csv")
+    sheet = ia.coding_sheet(photos, book, tmp_path / "ana.csv")
     assert (tmp_path / "ana_codebook.csv").exists()
     a = pd.read_csv(sheet, dtype=str)
     assert set(a["photo_id"]) == set(photos["photo_id"])
@@ -67,10 +67,10 @@ def test_sheets_read_back_and_reliability(tmp_path):
     b = a.copy()
     b["people"] = ["yes", "yes", "no", "no", "no", "no"]
     b.to_csv(tmp_path / "luis.csv", index=False)
-    codes = aimg.read_codes([sheet, tmp_path / "luis.csv"], book=book)
+    codes = ia.read_codes([sheet, tmp_path / "luis.csv"], book=book)
     assert set(codes["coder"]) == {"ana", "luis"}
     assert len(codes) == 24
-    rel = aimg.reliability(codes, book=book, resamples=50).set_index("variable")
+    rel = ia.reliability(codes, book=book, resamples=50).set_index("variable")
     assert rel.loc["scale", "alpha"] == 1.0
     assert rel.loc["scale", "level"] == "ordinal"
     assert rel.loc["people", "agreement"] == round(5 / 6, 3)
@@ -80,11 +80,11 @@ def test_sheets_read_back_and_reliability(tmp_path):
     b.loc[0, "people"] = "maybe"
     b.to_csv(tmp_path / "luis.csv", index=False)
     with pytest.raises(ValueError, match="maybe"):
-        aimg.read_codes(tmp_path / "luis.csv", book=book)
+        ia.read_codes(tmp_path / "luis.csv", book=book)
 
 
 def test_label_studio_export_and_import(tmp_path):
-    book = aimg.codebook(BOOK)
+    book = ia.codebook(BOOK)
     photos = pd.DataFrame(
         {
             "photo_id": ["p1", "p2"],
@@ -92,7 +92,7 @@ def test_label_studio_export_and_import(tmp_path):
             "image_url": ["https://i/1.jpg", "https://i/2.jpg"],
         }
     )
-    root = aimg.label_studio(photos, book, tmp_path / "ls")
+    root = ia.label_studio(photos, book, tmp_path / "ls")
     config = (root / "config.xml").read_text("utf-8")
     assert '<Choices name="people"' in config and 'hint="Nobody."' in config
     tasks = json.loads((root / "tasks.json").read_text("utf-8"))
@@ -110,7 +110,7 @@ def test_label_studio_export_and_import(tmp_path):
         for t in tasks
     ]
     (tmp_path / "export.json").write_text(json.dumps(export), "utf-8")
-    codes = aimg.read_codes(tmp_path / "export.json")
+    codes = ia.read_codes(tmp_path / "export.json")
     assert codes.to_dict("records")[0] == {
         "photo_id": "p1",
         "coder": "ana@x",
@@ -130,11 +130,11 @@ def test_compare_coders():
             {"photo_id": i, "coder": "model", "variable": "people", "value": m},
         ]
     codes = pd.DataFrame(rows)
-    out = aimg.compare_coders(codes, "model", ["ana", "luis"]).iloc[0]
+    out = ia.compare_coders(codes, "model", ["ana", "luis"]).iloc[0]
     assert out["units"] == 6
     assert out["accuracy"] == round(4 / 6, 3)
     assert out["kappa"] == round(1 / 3, 3)
-    per = aimg.compare_coders(codes, "model", "ana", per_category=True).set_index("category")
+    per = ia.compare_coders(codes, "model", "ana", per_category=True).set_index("category")
     assert per.loc["yes", "precision"] == round(2 / 3, 3)
     assert per.loc["yes", "recall"] == round(2 / 3, 3)
     assert per.loc["no", "support"] == 3
@@ -150,7 +150,7 @@ def _images(tmp_path, n=3):
 
 
 def test_code_model_with_custom_asker(tmp_path):
-    book = aimg.codebook(BOOK, title="Press")
+    book = ia.codebook(BOOK, title="Press")
     seen = []
 
     def ask(image, prompt, schema):
@@ -161,7 +161,7 @@ def test_code_model_with_custom_asker(tmp_path):
             raise RuntimeError("down")
         return {"people": "yes", "scale": "close", "rationale": "A man in front."}
 
-    out = aimg.code_model(_images(tmp_path), book, ask=ask)
+    out = ia.code_model(_images(tmp_path), book, ask=ask)
     assert seen[0][0] == b"\xff\xd8\xff"  # JPEG
     assert "Shot scale" in seen[0][1]
     schema = seen[0][2]
@@ -192,9 +192,9 @@ def test_code_model_passes_record_context(tmp_path):
         }
     )
     prompts = []
-    aimg.code_model(
+    ia.code_model(
         table,
-        aimg.codebook(BOOK),
+        ia.codebook(BOOK),
         ask=lambda img, prompt, schema: (
             prompts.append(prompt) or {"people": "no", "scale": "long", "rationale": ""}
         ),
@@ -214,10 +214,10 @@ class _FakeEmb:
 
 
 def test_code_clip_with_given_embeddings():
-    book = aimg.codebook(
+    book = ia.codebook(
         {"people": {"question": "People?", "categories": {"yes": "a person", "no": "an empty street"}}}
     )
-    out = aimg.code_clip(None, book, embeddings=_FakeEmb())
+    out = ia.code_clip(None, book, embeddings=_FakeEmb())
     assert out.set_index("photo_id")["value"].to_dict() == {"a": "yes", "b": "no"}
     assert set(out["coder"]) == {"clip:fake"}
     assert (out["score"] > 0.99).all()

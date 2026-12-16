@@ -18,7 +18,7 @@ miss faces in profile, tiny or blurred, and can work less well on some old
 processes and on darker skin under poor light: treat the counts as lower
 bounds and check a sample by eye.
 
-Install with ``pip install "archive-image[people]"``.
+Install with ``pip install "image-archives[people]"``.
 """
 
 from __future__ import annotations
@@ -48,13 +48,13 @@ def _cv2() -> Any:
         import cv2
     except ImportError as e:  # pragma: no cover - depends on the environment
         raise ImportError(
-            'photo_people() needs OpenCV: pip install "archive-image[people]" (or opencv-python-headless<5).'
+            'photo_people() needs OpenCV: pip install "image-archives[people]" (or opencv-python-headless<5).'
         ) from e
     return cv2
 
 
 def _yunet_model() -> Path:
-    base = http._settings.cache or Path(os.environ.get("ARCHIVE_IMAGE_CACHE", "~/.cache/archive-image"))
+    base = http._settings.cache or Path(os.environ.get("ARCHIVE_IMAGE_CACHE", "~/.cache/image-archives"))
     path = Path(base).expanduser() / "models" / "face_detection_yunet_2023mar.onnx"
     if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == YUNET_SHA256:
         return path

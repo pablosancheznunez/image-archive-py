@@ -78,7 +78,7 @@ def configure(
     workers: int | None = None,
     progress: bool | None = None,
 ) -> None:
-    """Set how archive-image identifies itself and where it caches responses.
+    """Set how image-archives identifies itself and where it caches responses.
 
     Parameters
     ----------
@@ -118,14 +118,14 @@ def configure(
 def user_agent(contact: str | None = None) -> str:
     """Return the user agent sent with every request."""
     who = contact if contact is not None else _settings.contact
-    base = f"archive-image/{__version__} (https://github.com/pablosancheznunez/archive-image"
+    base = f"image-archives/{__version__} (https://github.com/pablosancheznunez/image-archives"
     return base + (f"; {who})" if who else ")")
 
 
 def cache_dir() -> Path:
     """Return the folder used for cached responses.
 
-    It is the folder given to :func:`configure`, or ``archive-image-cache`` in
+    It is the folder given to :func:`configure`, or ``image-archives-cache`` in
     the system's temporary directory.
     """
     if _settings.cache is not None:
@@ -133,7 +133,7 @@ def cache_dir() -> Path:
     else:
         import tempfile
 
-        d = Path(tempfile.gettempdir()) / "archive-image-cache"
+        d = Path(tempfile.gettempdir()) / "image-archives-cache"
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -149,8 +149,8 @@ def use_transport(transport: Transport | Mapping[str, Any]) -> Iterator[None]:
 
     Examples
     --------
-    >>> import archive_image as aimg
-    >>> from archive_image.http import use_transport, get_json
+    >>> import image_archives as ia
+    >>> from image_archives.http import use_transport, get_json
     >>> with use_transport({"https://example.org/a.json": {"ok": True}}):
     ...     get_json("https://example.org/a.json")
     {'ok': True}

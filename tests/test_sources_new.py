@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 from conftest import load_json
 
-import archive_image as aimg
+import image_archives as ia
 
 RIJKS_ID = "https://id.rijksmuseum.nl/200100940"
 
@@ -17,7 +17,7 @@ def test_rijksmuseum_reads_linked_art():
 
     def rijks(url, headers, timeout):
         asked.append((url, dict(headers)))
-        if url.startswith(aimg.apis.RIJKS_SEARCH):
+        if url.startswith(ia.apis.RIJKS_SEARCH):
             q = parse_qs(urlsplit(url).query)
             assert (
                 q["type"] == ["photograph"] and q["title"] == ["straat"] and q["imageAvailable"] == ["true"]
@@ -26,12 +26,12 @@ def test_rijksmuseum_reads_linked_art():
                 "orderedItems": [{"id": RIJKS_ID, "type": "HumanMadeObject"}] * 3,
                 "next": {"id": url + "&pageToken=x"},
             }
-            return aimg.http.Response(url, 200, json.dumps(page).encode())
+            return ia.http.Response(url, 200, json.dumps(page).encode())
         assert url == RIJKS_ID
-        return aimg.http.Response(url, 200, json.dumps(load_json("rijksmuseum_object.json")).encode())
+        return ia.http.Response(url, 200, json.dumps(load_json("rijksmuseum_object.json")).encode())
 
-    with aimg.http.use_transport(rijks):
-        t = aimg.search("rijksmuseum", "straat", max_results=2)
+    with ia.http.use_transport(rijks):
+        t = ia.search("rijksmuseum", "straat", max_results=2)
     assert len(t) == 2 and len([u for u, _ in asked if u == RIJKS_ID]) == 2
     assert asked[1][1]["Accept"] == "application/ld+json"
     r = t.iloc[0]
@@ -49,7 +49,7 @@ def test_rijksmuseum_reads_linked_art():
 
 
 def test_internet_archive_search():
-    def ia(url, headers, timeout):
+    def archive_org(url, headers, timeout):
         q = parse_qs(urlsplit(url).query)
         assert "mediatype:image" in q["q"][0] and "year:[1930 TO 1940]" in q["q"][0]
         docs = [
@@ -64,10 +64,10 @@ def test_internet_archive_search():
                 "licenseurl": "http://creativecommons.org/publicdomain/mark/1.0/",
             }
         ]
-        return aimg.http.Response(url, 200, json.dumps({"response": {"numFound": 1, "docs": docs}}).encode())
+        return ia.http.Response(url, 200, json.dumps({"response": {"numFound": 1, "docs": docs}}).encode())
 
-    with aimg.http.use_transport(ia):
-        t = aimg.search("internet_archive", "street", max_results=5, date_from=1930, date_to=1940)
+    with ia.http.use_transport(archive_org):
+        t = ia.search("internet_archive", "street", max_results=5, date_from=1930, date_to=1940)
     r = t.iloc[0]
     assert r["url"] == "https://archive.org/details/ccarm_009165" and r["date_start"] == 1935
     assert r["description"] == "Visit the site.\nEarly street scene."
@@ -78,8 +78,8 @@ def test_internet_archive_search():
 
 def test_dpla_needs_key_and_reads_items(monkeypatch):
     monkeypatch.delenv("DPLA_API_KEY", raising=False)
-    with pytest.raises(aimg.ArchiveError, match="DPLA_API_KEY"):
-        aimg.search("dpla", "strike")
+    with pytest.raises(ia.ArchiveError, match="DPLA_API_KEY"):
+        ia.search("dpla", "strike")
     item = {
         "id": "abc",
         "isShownAt": "https://digitalcollections.nypl.org/items/x",
@@ -100,10 +100,10 @@ def test_dpla_needs_key_and_reads_items(monkeypatch):
     def dpla(url, headers, timeout):
         q = parse_qs(urlsplit(url).query)
         assert q["api_key"] == ["k"] and q["sourceResource.type"] == ["image"]
-        return aimg.http.Response(url, 200, json.dumps({"count": 1, "docs": [item]}).encode())
+        return ia.http.Response(url, 200, json.dumps({"count": 1, "docs": [item]}).encode())
 
-    with aimg.http.use_transport(dpla):
-        t = aimg.search("dpla", "strike", key="k")
+    with ia.http.use_transport(dpla):
+        t = ia.search("dpla", "strike", key="k")
     r = t.iloc[0]
     assert (r["title"], r["photographer"], r["date_start"]) == ("Strikers on Broadway", "Hine, Lewis", 1910)
     assert r["institution"] == "The New York Public Library" and r["subjects"] == "Strikes"
@@ -111,4 +111,4 @@ def test_dpla_needs_key_and_reads_items(monkeypatch):
 
 
 def test_named_oai_endpoint():
-    assert aimg.oai.ENDPOINTS["bvpb"].startswith("https://bvpb.mcu.es/")
+    assert ia.oai.ENDPOINTS["bvpb"].startswith("https://bvpb.mcu.es/")

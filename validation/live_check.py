@@ -1,4 +1,4 @@
-"""Check that every source still answers, and answers in the shape archive-image expects.
+"""Check that every source still answers, and answers in the shape image-archives expects.
 
 Archives change their APIs and pages without notice. This script makes one
 small request to each source and checks that rows come back with the fields
@@ -24,16 +24,16 @@ from pathlib import Path
 
 import pandas as pd
 
-import archive_image as aimg
+import image_archives as ia
 
-CONTACT = "https://github.com/pablosancheznunez/archive-image"
+CONTACT = "https://github.com/pablosancheznunez/image-archives"
 GETTY_MANIFEST = "https://media.getty.edu/iiif/manifest/3/86799362-7307-44e9-a4c1-e6fead097465"
 OAI = "https://digital.library.illinois.edu/oai-pmh"
 BASIS = "Text and data mining for scientific research (EU Directive 2019/790, art. 3)"
 
 
 def _search(source: str, query: str = "albumen") -> Callable[[], pd.DataFrame]:
-    return lambda: aimg.search(source, query, max_results=3)
+    return lambda: ia.search(source, query, max_results=3)
 
 
 CHECKS: dict[str, tuple[Callable[[], pd.DataFrame], tuple[str, ...]]] = {
@@ -44,18 +44,16 @@ CHECKS: dict[str, tuple[Callable[[], pd.DataFrame], tuple[str, ...]]] = {
     "commons": (_search("commons"), ("title", "url", "reuse", "image_url")),
     "europeana": (_search("europeana"), ("title", "url", "reuse")),
     "smithsonian": (_search("smithsonian"), ("title", "url", "reuse")),
-    "iiif (Getty manifest)": (lambda: aimg.read_iiif(GETTY_MANIFEST), ("title", "reuse", "iiif_service")),
-    "oai (Illinois)": (lambda: aimg.harvest(OAI, max_records=10, max_pages=1), ("title", "url")),
+    "iiif (Getty manifest)": (lambda: ia.read_iiif(GETTY_MANIFEST), ("title", "reuse", "iiif_service")),
+    "oai (Illinois)": (lambda: ia.harvest(OAI, max_records=10, max_pages=1), ("title", "url")),
     "world_press_photo": (
-        lambda: aimg.web(
-            "world_press_photo", years=[2024], max_results=1, contact=CONTACT, legal_basis=BASIS
-        ),
+        lambda: ia.web("world_press_photo", years=[2024], max_results=1, contact=CONTACT, legal_basis=BASIS),
         ("title", "photographer", "url", "image_url", "story"),
     ),
-    "awards (Wikidata)": (lambda: aimg.awards("hasselblad"), ("person", "wikidata", "year")),
-    "members (Wikidata)": (lambda: aimg.members("magnum"), ("person", "wikidata")),
+    "awards (Wikidata)": (lambda: ia.awards("hasselblad"), ("person", "wikidata", "year")),
+    "members (Wikidata)": (lambda: ia.members("magnum"), ("person", "wikidata")),
     "sparql (Getty)": (
-        lambda: aimg.sparql("SELECT ?s WHERE { ?s ?p ?o } LIMIT 1", aimg.linked.GETTY_MUSEUM),
+        lambda: ia.sparql("SELECT ?s WHERE { ?s ?p ?o } LIMIT 1", ia.linked.GETTY_MUSEUM),
         ("s",),
     ),
 }
@@ -64,7 +62,7 @@ KEYS = {"europeana": ("EUROPEANA_API_KEY",), "smithsonian": ("SMITHSONIAN_API_KE
 
 
 def run() -> pd.DataFrame:
-    aimg.configure(contact=CONTACT, progress=False)
+    ia.configure(contact=CONTACT, progress=False)
     rows = []
     for name, (fn, fields) in CHECKS.items():
         if name in KEYS and not any(os.environ.get(k) for k in KEYS[name]):
@@ -102,7 +100,7 @@ def run() -> pd.DataFrame:
 def main() -> int:
     report = run()
     lines = [
-        f"Live check of archive-image {aimg.__version__}",
+        f"Live check of image-archives {ia.__version__}",
         "",
         "| Source | Status | Rows | Seconds | Problem |",
         "| --- | --- | --- | --- | --- |",

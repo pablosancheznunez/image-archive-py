@@ -1,13 +1,18 @@
-# archive-image
+# image-archives
 
-[![CI](https://github.com/pablosancheznunez/archive-image/actions/workflows/ci.yml/badge.svg)](https://github.com/pablosancheznunez/archive-image/actions/workflows/ci.yml)
-[![Docs](https://github.com/pablosancheznunez/archive-image/actions/workflows/docs.yml/badge.svg)](https://pablosancheznunez.com/archive-image/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/pablosancheznunez/archive-image/blob/main/LICENSE)
-[![Python](https://img.shields.io/badge/python-3.10%E2%80%933.14-blue)](https://github.com/pablosancheznunez/archive-image/blob/main/pyproject.toml)
+[![CI](https://github.com/pablosancheznunez/image-archives/actions/workflows/ci.yml/badge.svg)](https://github.com/pablosancheznunez/image-archives/actions/workflows/ci.yml)
+[![Docs](https://github.com/pablosancheznunez/image-archives/actions/workflows/docs.yml/badge.svg)](https://pablosancheznunez.com/image-archives/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/pablosancheznunez/image-archives/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%E2%80%933.14-blue)](https://github.com/pablosancheznunez/image-archives/blob/main/pyproject.toml)
 
 **Images across digital archives: access, harmonisation, rights and analysis.**
 
-`archive-image` brings images from museums, libraries and archives into one
+> Formerly **archive-image**: version 0.1.0 is on PyPI under that name.
+> Until `image-archives` 0.2.0 is published, install the current version from
+> GitHub: `pip install git+https://github.com/pablosancheznunez/image-archives`.
+> Code that imports `archive_image` keeps working, with a warning.
+
+`image-archives` brings images from museums, libraries and archives into one
 table, makes their rights explicit and measures what they look like, so that
 collections can be studied at scale: how photographic processes changed over
 time, who is represented and who is missing, how open each archive is, or how
@@ -22,7 +27,7 @@ on the same images (see [Validation](#validation)).
 
 | Step | Functions |
 | --- | --- |
-| **Access** | `read_iiif()` (IIIF Presentation 2 and 3, collections and annotations), `harvest()` (OAI-PMH, resumable), `search()` (The Met, Art Institute of Chicago, Cleveland Museum of Art, J. Paul Getty Museum, Europeana, Smithsonian, Wikimedia Commons, and any archive added with a [connector](https://pablosancheznunez.com/archive-image/connectors/)), `bulk()` (whole collection files of The Met, MoMA, Cleveland and the National Gallery of Art), `web()` (World Press Photo and any site with schema.org or Open Graph, with robots.txt and TDM checks), `awards()` and `members()` (award winners and agency photographers, such as IPA or Magnum, from Wikidata), `read_folder()` (local images with EXIF and a metadata CSV), `iiif_region()` (details of images) |
+| **Access** | `read_iiif()` (IIIF Presentation 2 and 3, collections and annotations), `harvest()` (OAI-PMH, resumable), `search()` (The Met, Art Institute of Chicago, Cleveland Museum of Art, J. Paul Getty Museum, Europeana, Smithsonian, Wikimedia Commons, and any archive added with a [connector](https://pablosancheznunez.com/image-archives/connectors/)), `bulk()` (whole collection files of The Met, MoMA, Cleveland and the National Gallery of Art), `web()` (World Press Photo and any site with schema.org or Open Graph, with robots.txt and TDM checks), `awards()` and `members()` (award winners and agency photographers, such as IPA or Magnum, from Wikidata), `read_folder()` (local images with EXIF and a metadata CSV), `iiif_region()` (details of images) |
 | **Harmonise** | One schema (`schema()`); dates such as *ca. 1936*, *1930s* or *s. XIX* parsed to year ranges; 27 photographic processes linked to the Getty AAT; rights statements classified as open, attribution, non-commercial, restricted or unknown |
 | **Respect rights** | Images that are not open are analysed only with an explicit `legal_basis`, and only in memory; robots.txt and TDM reservations (`site_policy()`); polite, identified requests |
 | **Measure images** | `features()` (tone, colour, palette, sharpness, composition), `qc()` (focus, motion blur, clipping), `vis()` (saliency, balance, clutter, colour harmony), `photo()` (tonal key, zones, depth of field), `duplicates()` (perceptual hashes across rotations, mirrors, crops and margins, verified pixel by pixel), `photo_people()` (faces detected, never identified, and shot scale), `embed()` (CLIP embeddings: search by text, similar images, clusters) |
@@ -34,11 +39,11 @@ on the same images (see [Validation](#validation)).
 ## Installation
 
 ```bash
-pip install archive-image
+pip install image-archives
 # optional extras
-pip install "archive-image[notebook,people,parquet,embeddings]"
+pip install "image-archives[notebook,people,parquet,embeddings]"
 # the development version
-pip install git+https://github.com/pablosancheznunez/archive-image
+pip install git+https://github.com/pablosancheznunez/image-archives
 ```
 
 Python 3.10 or later. The core needs only numpy, pandas, Pillow, requests and Beautiful Soup;
@@ -46,52 +51,52 @@ Python 3.10 or later. The core needs only numpy, pandas, Pillow, requests and Be
 `[parquet]` pyarrow; `[embeddings]` CLIP.
 
 To start without installing anything, open the
-[notebooks](https://pablosancheznunez.com/archive-image/notebooks/) in Colab:
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pablosancheznunez/archive-image/blob/main/notebooks/01_first_steps.ipynb)
+[notebooks](https://pablosancheznunez.com/image-archives/notebooks/) in Colab:
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pablosancheznunez/image-archives/blob/main/notebooks/01_first_steps.ipynb)
 
 ## Example
 
 ```python
-import archive_image as aimg
+import image_archives as ia
 
-aimg.configure(contact="you@example.org")   # identifies your requests to archives
+ia.configure(contact="you@example.org")   # identifies your requests to archives
 
 # Twenty public-domain photographs (1839-1950) shipped with the package
-photos = aimg.example()
+photos = ia.example()
 photos[["title", "photographer", "date_start", "process", "reuse"]].head()
 
 # What the collection holds, and how its images look
-aimg.composition(photos).processes
-feats = aimg.features(photos)               # analysed in memory, nothing downloaded
-aimg.compare_features(photos, feats, by="process", variables=["brightness", "contrast"])
+ia.composition(photos).processes
+feats = ia.features(photos)               # analysed in memory, nothing downloaded
+ia.compare_features(photos, feats, by="process", variables=["brightness", "contrast"])
 
 # The same image in several archives, even mirrored or rotated
-aimg.duplicates(photos)
+ia.duplicates(photos)
 
 # The whole collection at a glance, ordered by date or by any measure
-study = aimg.analysis_table(photos, feats)
-aimg.montage(study, sort_by="date_start").save("montage.jpg")
-aimg.image_plot(study, "date_start", "brightness").save("brightness.jpg")
+study = ia.analysis_table(photos, feats)
+ia.montage(study, sort_by="date_start").save("montage.jpg")
+ia.image_plot(study, "date_start", "brightness").save("brightness.jpg")
 
 # Who made the photographs, in the same terms for every archive
-links = aimg.link_makers(photos)            # review, then:
-photos = aimg.fill_makers(photos, links)
+links = ia.link_makers(photos)            # review, then:
+photos = ia.fill_makers(photos, links)
 
 # From real archives
-aic = aimg.search("aic", "street", max_results=50)
-album = aimg.read_iiif("https://iiif.example.org/album/manifest.json")
-oai = aimg.harvest("https://repository.example.org/oai", set="photographs")
-table = aimg.combine(aic, album, oai)
+aic = ia.search("aic", "street", max_results=50)
+album = ia.read_iiif("https://iiif.example.org/album/manifest.json")
+oai = ia.harvest("https://repository.example.org/oai", set="photographs")
+table = ia.combine(aic, album, oai)
 
-aimg.export(aimg.analysis_table(table, aimg.features(table), aimg.qc(table)), "study.csv")
+ia.export(ia.analysis_table(table, ia.features(table), ia.qc(table)), "study.csv")
 ```
 
 The same from the command line:
 
 ```bash
-archive-image search aic street --max 50 -o street.csv
-archive-image features street.csv -o street_features.csv
-archive-image policy https://www.example.org/collection
+image-archives search aic street --max 50 -o street.csv
+image-archives features street.csv -o street_features.csv
+image-archives policy https://www.example.org/collection
 ```
 
 ## Responsible by design
@@ -113,9 +118,9 @@ archive-image policy https://www.example.org/collection
 
 ## Validation
 
-`archive-image` re-implements the image measures of the R package
+`image-archives` re-implements the image measures of the R package
 photoarchive, so that studies can move between languages. The folder
-[`validation/`](https://github.com/pablosancheznunez/archive-image/tree/main/validation) runs both packages on the same 24 images (20
+[`validation/`](https://github.com/pablosancheznunez/image-archives/tree/main/validation) runs both packages on the same 24 images (20
 photographs and four altered copies):
 
 * Dates, processes and rights: identical results.
@@ -143,21 +148,21 @@ open data of the National Gallery of Art:
 
 Every source is checked live each week.
 
-Una [guía en español](https://pablosancheznunez.com/archive-image/es/) resume el paquete.
+Una [guía en español](https://pablosancheznunez.com/image-archives/es/) resume el paquete.
 
 ## Citation
 
-If you use `archive-image`, please cite it (see [`CITATION.cff`](https://github.com/pablosancheznunez/archive-image/blob/main/CITATION.cff)):
+If you use `image-archives`, please cite it (see [`CITATION.cff`](https://github.com/pablosancheznunez/image-archives/blob/main/CITATION.cff)):
 
-> Sánchez-Núñez, P. (2026). *archive-image: Images across digital archives:
+> Sánchez-Núñez, P. (2026). *image-archives: Images across digital archives:
 > access, harmonisation, rights and analysis* (Version 0.1.0) [Computer
-> software]. https://github.com/pablosancheznunez/archive-image
+> software]. https://github.com/pablosancheznunez/image-archives
 
 ## Contributing
 
 Issues and pull requests are welcome, in particular connectors to new
 archives, which can also be published as separate packages. See
-[CONTRIBUTING.md](https://github.com/pablosancheznunez/archive-image/blob/main/CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/pablosancheznunez/image-archives/blob/main/CONTRIBUTING.md).
 
 ## License
 

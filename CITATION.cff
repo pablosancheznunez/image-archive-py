@@ -1,14 +1,14 @@
 cff-version: 1.2.0
-message: "If you use archive-image, please cite it as below."
+message: "If you use image-archives, please cite it as below."
 type: software
-title: "archive-image: Images across digital archives: access, harmonisation, rights and analysis"
+title: "image-archives: Images across digital archives: access, harmonisation, rights and analysis"
 version: 0.1.0
 authors:
   - family-names: "Sánchez-Núñez"
     given-names: "Pablo"
     orcid: "https://orcid.org/0000-0001-7845-9506"
-url: "https://pablosancheznunez.com/archive-image/"
-repository-code: "https://github.com/pablosancheznunez/archive-image"
+url: "https://pablosancheznunez.com/image-archives/"
+repository-code: "https://github.com/pablosancheznunez/image-archives"
 license: MIT
 keywords:
   - cultural heritage

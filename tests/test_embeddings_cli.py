@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import archive_image as aimg
-from archive_image.cli import main
+import image_archives as ia
+from image_archives.cli import main
 
 
 def colour_encoder(batch):
@@ -19,7 +19,7 @@ def text_encoder(texts):
 
 
 def test_embeddings_similar_search_cluster(example):
-    e = aimg.embed(
+    e = ia.embed(
         example, encoder=colour_encoder, text_encoder=text_encoder, model_name="colour", batch_size=7
     )
     assert len(e) == 20 and e.vectors.shape == (20, 6)
@@ -40,7 +40,7 @@ def test_embeddings_similar_search_cluster(example):
 
 
 def test_embeddings_without_text_encoder(example_files):
-    e = aimg.embed(example_files[:2], encoder=colour_encoder)
+    e = ia.embed(example_files[:2], encoder=colour_encoder)
     assert e.model == "custom"
     with pytest.raises(ValueError, match="text encoder"):
         e.search("x")
@@ -58,7 +58,7 @@ def test_cli_schema_sources_and_folder(capsys, tmp_path, example):
     assert main(["folder", str(folder), "-o", str(out)]) == 0
     assert len(pd.read_csv(out)) == 3
     assert main(["--workers", "2", "features", str(out), "-o", str(tmp_path / "f.csv")]) == 0
-    aimg.configure(workers=4)
+    ia.configure(workers=4)
     assert len(pd.read_csv(tmp_path / "f.csv")) == 3
     assert main(["duplicates", str(out)]) == 0
     assert "photo_id_a" in capsys.readouterr().out
@@ -73,7 +73,7 @@ def test_cli_network_commands_and_errors(capsys, monkeypatch):
         "https://repo.example.org/oai?verb=ListRecords&metadataPrefix=oai_dc": load_text("oai_page2.xml"),
         "https://x.org/robots.txt": "User-agent: *\nDisallow: /",
     }
-    with aimg.http.use_transport(responses):
+    with ia.http.use_transport(responses):
         assert main(["--contact", "me@example.org", "search", "aic", "york", "--max", "1"]) == 0
         assert "Fox Talbot" in capsys.readouterr().out
         assert main(["iiif", "https://example.org/manifest.json"]) == 0
@@ -84,4 +84,4 @@ def test_cli_network_commands_and_errors(capsys, monkeypatch):
         monkeypatch.delenv("EUROPEANA_API_KEY", raising=False)
         assert main(["search", "europeana", "x"]) == 1
         assert "API key" in capsys.readouterr().err
-    aimg.http.configure(contact="")
+    ia.http.configure(contact="")

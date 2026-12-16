@@ -6,16 +6,16 @@ These functions follow the *media visualisation* approach of Cultural
 Analytics: the images themselves are the marks.
 
 ```python
-import archive_image as aimg
+import image_archives as ia
 
-photos = aimg.example()
-study = aimg.analysis_table(photos, aimg.features(photos))
+photos = ia.example()
+study = ia.analysis_table(photos, ia.features(photos))
 
-aimg.montage(study, sort_by="date_start", columns=10).save("montage.jpg")
-aimg.image_plot(study, "date_start", "brightness").save("brightness.jpg")
-aimg.palette_strip(study, sort_by="date_start").save("palettes.png")
-aimg.timeline(photos, by="process")          # needs matplotlib
-aimg.show_grid(photos)                       # thumbnails with captions, in Jupyter
+ia.montage(study, sort_by="date_start", columns=10).save("montage.jpg")
+ia.image_plot(study, "date_start", "brightness").save("brightness.jpg")
+ia.palette_strip(study, sort_by="date_start").save("palettes.png")
+ia.timeline(photos, by="process")          # needs matplotlib
+ia.show_grid(photos)                       # thumbnails with captions, in Jupyter
 ```
 
 | Function | Shows |
@@ -28,7 +28,7 @@ aimg.show_grid(photos)                       # thumbnails with captions, in Jupy
 
 `montage()`, `image_plot()` and `palette_strip()` return Pillow images and need
 no other package; `timeline()` needs matplotlib
-(`pip install "archive-image[plot]"`).
+(`pip install "image-archives[plot]"`).
 
 !!! warning "Rights"
     Montages and image plots follow the same rights gate as every analysis:

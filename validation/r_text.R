@@ -1,4 +1,4 @@
-# Reference results of pa_text() for the parity test of aimg.text().
+# Reference results of pa_text() for the parity test of ia.text().
 suppressMessages(library(photoarchive))
 tx <- pa_text(pa_example(), by = "source")
 write.csv(tx$terms, "tests/parity/r/text_terms.csv", row.names = FALSE)

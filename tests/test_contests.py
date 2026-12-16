@@ -5,9 +5,9 @@ import json
 import pandas as pd
 import pytest
 
-import archive_image as aimg
-from archive_image import contests
-from archive_image.webpages import _wpp_label, wpp_parse_archive_detail, wpp_parse_archive_listing
+import image_archives as ia
+from image_archives import contests
+from image_archives.webpages import _wpp_label, wpp_parse_archive_detail, wpp_parse_archive_listing
 
 WPP_ARCHIVE_LISTING = """
 <div class="winners-teaser">
@@ -98,14 +98,14 @@ def test_wpp_web_reads_archive_years(monkeypatch):
 
     def transport(url, headers, timeout):
         if url.endswith("robots.txt"):
-            return aimg.http.Response(url, 200, b"User-agent: *\nAllow: /\n")
+            return ia.http.Response(url, 200, b"User-agent: *\nAllow: /\n")
         if url in pages:
-            return aimg.http.Response(url, 200, pages[url].encode())
-        return aimg.http.Response(url, 404, b"")
+            return ia.http.Response(url, 200, pages[url].encode())
+        return ia.http.Response(url, 404, b"")
 
-    monkeypatch.setattr(aimg.http, "_last_request", {}, raising=False)
-    with aimg.http.use_transport(transport):
-        t = aimg.web("world_press_photo", years=[1990], contact="test", legal_basis="research", delay=0)
+    monkeypatch.setattr(ia.http, "_last_request", {}, raising=False)
+    with ia.http.use_transport(transport):
+        t = ia.web("world_press_photo", years=[1990], contact="test", legal_basis="research", delay=0)
     assert len(t) == 2
     cole = t[t["photographer"] == "Charlie Cole"].iloc[0]
     assert cole["award"] == "1990 Photo Contest - General News - 2nd prize" and cole["agency"] == "Newsweek"
@@ -113,7 +113,7 @@ def test_wpp_web_reads_archive_years(monkeypatch):
     assert (
         turnley["award"] == "1990 Photo Contest - Singles - 1st prize"
     )  # label from the listing, year added
-    w = aimg.winners_from_table(t)
+    w = ia.winners_from_table(t)
     assert set(w["prize"]) == {"2nd prize", "1st prize"} and w["outlet_type"].tolist().count("magazine") == 1
 
 
@@ -130,13 +130,13 @@ WIKI = """
 
 def wiki_transport(url, headers, timeout):
     body = json.dumps({"parse": {"text": WIKI}}).encode()
-    return aimg.http.Response(url, 200, body)
+    return ia.http.Response(url, 200, body)
 
 
 def test_pulitzer_from_wikipedia():
-    with aimg.http.use_transport(wiki_transport):
-        w = aimg.winners("pulitzer_photography")
-        spot = aimg.winners("pulitzer_breaking_news_photography", years=[1968])
+    with ia.http.use_transport(wiki_transport):
+        w = ia.winners("pulitzer_photography")
+        spot = ia.winners("pulitzer_breaking_news_photography", years=[1968])
     assert w["year"].tolist() == [1943, 1944, 1944, 2002]
     assert w["photographer"].tolist()[:3] == [
         "Frank Noel",
@@ -177,12 +177,12 @@ def test_pictures_of_the_year_both_layouts():
 
 def test_outlets_and_summary():
     assert (
-        aimg.normalise_outlet("AP") == "Associated Press"
-        and aimg.normalise_outlet(" AFP ") == "Agence France-Presse"
+        ia.normalise_outlet("AP") == "Associated Press"
+        and ia.normalise_outlet(" AFP ") == "Agence France-Presse"
     )
-    assert aimg.outlet_type("Getty Images") == "agency" and aimg.outlet_type("MTI") == "agency"
-    assert aimg.outlet_type("The Denver Post") == "newspaper" and aimg.outlet_type("Newsweek") == "magazine"
-    assert aimg.outlet_type("Freelance") == "independent" and aimg.outlet_type(None) is None
+    assert ia.outlet_type("Getty Images") == "agency" and ia.outlet_type("MTI") == "agency"
+    assert ia.outlet_type("The Denver Post") == "newspaper" and ia.outlet_type("Newsweek") == "magazine"
+    assert ia.outlet_type("Freelance") == "independent" and ia.outlet_type(None) is None
     awards = contests._frame(
         [
             {"contest": "C", "year": 2001, "photographer": "A", "outlet": "AP"},
@@ -191,19 +191,19 @@ def test_outlets_and_summary():
             {"contest": "C", "year": 2012, "photographer": "Staff", "outlet": "The Denver Post"},
         ]
     )
-    s = aimg.contest_summary(awards).iloc[0]
+    s = ia.contest_summary(awards).iloc[0]
     assert s["awards"] == 4 and s["outlets"] == 2 and s["hhi_outlets"] == 5000.0
     assert (
         s["agency_share"] == 0.5
         and s["staff_share"] == 0.25
         and s["repeat_share"] == pytest.approx(2 / 3, abs=0.001)
     )
-    by = aimg.contest_summary(awards, by="decade")
+    by = ia.contest_summary(awards, by="decade")
     assert by["decade"].tolist() == [2000, 2010] and by["agency_share"].tolist() == [1.0, 0.0]
     with pytest.raises(ValueError, match="Unknown contest"):
-        aimg.winners("oscars")
+        ia.winners("oscars")
     with pytest.raises(ValueError, match="contact"):
-        aimg.winners("world_press_photo")
+        ia.winners("world_press_photo")
 
 
 def test_getty_images_api(monkeypatch):
@@ -228,13 +228,13 @@ def test_getty_images_api(monkeypatch):
                 }
             ],
         }
-        return aimg.http.Response(url, 200, json.dumps(body).encode())
+        return ia.http.Response(url, 200, json.dumps(body).encode())
 
     monkeypatch.delenv("GETTY_IMAGES_API_KEY", raising=False)
-    with pytest.raises(aimg.ArchiveError, match="API key"):
-        aimg.search("getty_images", "flood")
-    with aimg.http.use_transport(transport):
-        t = aimg.search("getty_images", "flood", key="secret", date_from=2022, delay=0)
+    with pytest.raises(ia.ArchiveError, match="API key"):
+        ia.search("getty_images", "flood")
+    with ia.http.use_transport(transport):
+        t = ia.search("getty_images", "flood", key="secret", date_from=2022, delay=0)
     assert asked[0][1]["Api-Key"] == "secret" and "secret" not in asked[0][0]
     assert "date_from=2022-01-01" in asked[0][0]
     r = t.iloc[0]

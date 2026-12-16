@@ -193,8 +193,8 @@ def duplicates(
 
     Examples
     --------
-    >>> import archive_image as aimg
-    >>> aimg.duplicates(aimg.example()).columns.tolist()
+    >>> import image_archives as ia
+    >>> ia.duplicates(ia.example()).columns.tolist()
     ['photo_id_a', 'photo_id_b', 'distance', 'transform', 'similarity']
 
     """

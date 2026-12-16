@@ -46,7 +46,7 @@ class SitePolicy:
         return asdict(self)
 
 
-def parse_robots(text: str, agent: str = "archive-image") -> RobotsRules:
+def parse_robots(text: str, agent: str = "image-archives") -> RobotsRules:
     r"""Return the rules of the robots.txt group that applies to ``agent``.
 
     The group naming the agent is used if there is one, otherwise the group
@@ -54,7 +54,7 @@ def parse_robots(text: str, agent: str = "archive-image") -> RobotsRules:
 
     Examples
     --------
-    >>> from archive_image.policy import parse_robots
+    >>> from image_archives.policy import parse_robots
     >>> parse_robots("User-agent: *\\nDisallow: /private\\nCrawl-delay: 5").disallow
     ['/private']
 
@@ -114,7 +114,7 @@ def robots_allowed(path: str, rules: RobotsRules) -> bool:
     return d < 0 or a >= d
 
 
-def site_policy(url: str, agent: str = "archive-image") -> SitePolicy:
+def site_policy(url: str, agent: str = "image-archives") -> SitePolicy:
     """Check whether a site allows automated access to a URL.
 
     Reads the site's ``robots.txt`` and looks for a text and data mining

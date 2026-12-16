@@ -117,7 +117,7 @@ def _datasheet(
     )
     return f"""# Datasheet: {title}
 
-Written by archive-image {__version__} on {datetime.now(timezone.utc).date().isoformat()}, following the
+Written by image-archives {__version__} on {datetime.now(timezone.utc).date().isoformat()}, following the
 questions of Gebru et al. (2021), *Datasheets for datasets*, Communications of the ACM 64(12).
 Fill in or correct what the software cannot know (marked *to complete*).
 
@@ -153,7 +153,7 @@ photographers for whom these are known.
 
 ## Collection process
 
-* Obtained with archive-image {__version__} (Python {platform.python_version()}, pandas {pd.__version__}).
+* Obtained with image-archives {__version__} (Python {platform.python_version()}, pandas {pd.__version__}).
 * Retrieved {f"between {when.min():%Y-%m-%d} and {when.max():%Y-%m-%d}" if len(when) else "at an unknown time"},
   from {hosts.nunique()} hosts: {", ".join(sorted(hosts.unique())[:12]) or "none recorded"}.
 * Requests identified the project and waited between requests to each host; robots.txt and text and data
@@ -225,8 +225,8 @@ def package(
         The legal basis under which images that are not open were analysed,
         if they were.
     analyses
-        Results of analyses (:func:`~archive_image.composition`,
-        :func:`~archive_image.text`...), saved in ``analyses/``.
+        Results of analyses (:func:`~image_archives.composition`,
+        :func:`~image_archives.text`...), saved in ``analyses/``.
     measures
         Image measures (``features()``, ``qc()``...), saved as
         ``data/measures.csv``.
@@ -276,7 +276,7 @@ def package(
             else:
                 local.append(None)
         out = out.assign(image_local=pd.Series(local, index=out.index, dtype=object))
-    write(out, root / "data" / f"photos{ext}", "One row per photograph, in the schema of archive-image")
+    write(out, root / "data" / f"photos{ext}", "One row per photograph, in the schema of image-archives")
     dic = dictionary(out)
     write(dic, root / "data" / "dictionary.csv", "Meaning, type and completeness of each column of photos")
     if measures is not None:
@@ -305,7 +305,7 @@ def package(
         "contributors": [{"title": c, "role": "author"} for c in creators],
         "sources": [{"title": str(i)} for i in sorted(t["institution"].dropna().unique())],
         "resources": resources,
-        "x-generator": f"archive-image {__version__}",
+        "x-generator": f"image-archives {__version__}",
     }
     (root / "datapackage.json").write_text(
         json.dumps(datapackage, indent=2, ensure_ascii=False) + "\n", "utf-8"
@@ -330,16 +330,16 @@ def package(
             "isBasedOn": [{"@id": str(u)} for u in sorted(t["institution"].dropna().unique())],
         },
         {
-            "@id": "#archive-image",
+            "@id": "#image-archives",
             "@type": "SoftwareApplication",
-            "name": "archive-image",
+            "name": "image-archives",
             "version": __version__,
-            "url": "https://github.com/pablosancheznunez/archive-image",
+            "url": "https://github.com/pablosancheznunez/image-archives",
         },
         {
             "@id": "#making",
             "@type": "CreateAction",
-            "instrument": {"@id": "#archive-image"},
+            "instrument": {"@id": "#image-archives"},
             "result": {"@id": "./"},
             "endTime": now,
         },

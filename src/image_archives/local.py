@@ -358,7 +358,7 @@ def download(
     attribution, and grows file by file.
 
     Images are downloaded ``workers`` at a time (see
-    :func:`~archive_image.http.configure`), each archive at its own pace.
+    :func:`~image_archives.http.configure`), each archive at its own pace.
     Running the same call again resumes an interrupted download: files
     already in ``folder`` are kept and not requested again.
 
