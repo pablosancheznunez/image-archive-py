@@ -284,6 +284,8 @@ def tag(
     emb = embeddings if embeddings is not None else embed(x, legal_basis=legal_basis)
     if emb.text_encoder is None:
         raise ValueError("tag() needs embeddings with a text encoder (a CLIP model).")
+    if len(emb.ids) == 0:
+        return pd.DataFrame(columns=["photo_id", "rank", "label", "score"])
     t = np.asarray(emb.text_encoder([template.format(lab) for lab in labels]), dtype=np.float32)
     t = t / np.linalg.norm(t, axis=1, keepdims=True)
     logits = 100.0 * np.asarray(emb.vectors, dtype=np.float32) @ t.T

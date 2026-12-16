@@ -2,7 +2,8 @@
 
 ``detect_objects()``, ``tag()``, ``date_model()`` and ``ocr()`` depend on
 models and programs that the tests replace with fakes. This script runs them
-for real on public-domain photographs from The Met and Wikimedia Commons and
+for real on public-domain photographs from the Art Institute of Chicago and
+Wikimedia Commons and
 checks that the results are sensible. It runs on GitHub Actions (workflow
 "Vision check"); run it by hand with
 
@@ -32,9 +33,11 @@ def main(report: str | None = None) -> int:
         lines.append(f"- {'ok' if ok else 'FAILED'}: **{name}**: {detail}")
         print(lines[-1], flush=True)
 
-    street = ia.search("met", "street", max_results=60, open_only=True)
-    street = street[street["image_url"].notna()].head(12)
-    check("Met photographs", len(street) >= 8, f"{len(street)} open photographs with images")
+    street = ia.combine(
+        *[ia.search("aic", q, max_results=40, open_only=True) for q in ("street", "crowd", "market")]
+    )
+    street = street[street["image_url"].notna()].drop_duplicates("photo_id").head(12)
+    check("Art Institute photographs", len(street) >= 8, f"{len(street)} open photographs with images")
 
     t = time.time()
     found = ia.detect_objects(street)
@@ -57,7 +60,7 @@ def main(report: str | None = None) -> int:
         "first image: " + ", ".join(f"{r.label} ({r.score:.2f})" for r in first.itertuples()),
     )
 
-    dated = ia.search("met", "photograph", max_results=200, open_only=True)
+    dated = ia.search("aic", "photograph", max_results=300, open_only=True)
     dated = dated[dated["image_url"].notna() & dated["date_start"].notna()].head(60)
     if len(dated) >= 30:
         model = ia.date_model(ia.embed(dated), dated, folds=3)

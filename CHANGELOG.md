@@ -12,6 +12,7 @@ All notable changes are listed here. The format follows
   York Times") give the news organisation; names with "agency" are agencies.
 - `ocr()` finds Tesseract in its usual install folders or `TESSERACT_CMD`,
   and says which languages are installed when one is missing.
+- `tag()` returns an empty table for no images.
 - Notebooks: the World Press Photo region no longer includes the format and
   keeps "West, Central, and South Asia" whole.
 
