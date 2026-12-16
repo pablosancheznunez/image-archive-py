@@ -4,9 +4,11 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.1] - 2026-12-16
 
-- The README no longer presents the package as the companion of photoarchive.
+- The package description no longer presents it as the companion of photoarchive.
+- The import under the former name and its command are removed: use
+  `import image_archives as ia` and `image-archives`.
 - The citation of the package (`CITATION.cff`, `bibliography()`) gives its
   Zenodo DOI, 10.5281/zenodo.25274619.
 
