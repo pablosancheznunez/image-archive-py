@@ -4,8 +4,10 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.3] - 2026-12-16
 
+- Author ORCID in the PyPI project links and the README; the README citation
+  uses the Zenodo DOI.
 - Documentation, docstrings and citation metadata describe the package on
   its own; the cross-language validation, rerun with this version, gives the
   same results as before.

@@ -6,6 +6,7 @@
 [![Python](https://img.shields.io/badge/python-3.10%E2%80%933.14-blue)](https://github.com/pablosancheznunez/image-archives/blob/main/pyproject.toml)
 [![PyPI](https://img.shields.io/pypi/v/image-archives)](https://pypi.org/project/image-archives/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25274619.svg)](https://doi.org/10.5281/zenodo.25274619)
+[![ORCID](https://img.shields.io/badge/ORCID-0000--0001--7845--9506-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0001-7845-9506)
 
 **Images across digital archives: access, harmonisation, rights and analysis.**
 
@@ -152,11 +153,13 @@ Una [guía en español](https://pablosancheznunez.com/image-archives/es/) resume
 
 ## Citation
 
+Author: Pablo Sánchez-Núñez ([ORCID 0000-0001-7845-9506](https://orcid.org/0000-0001-7845-9506)).
+
 If you use `image-archives`, please cite it (see [`CITATION.cff`](https://github.com/pablosancheznunez/image-archives/blob/main/CITATION.cff)):
 
 > Sánchez-Núñez, P. (2026). *image-archives: Images across digital archives:
-> access, harmonisation, rights and analysis* (Version 0.1.0) [Computer
-> software]. https://github.com/pablosancheznunez/image-archives
+> access, harmonisation, rights and analysis* [Computer software]. Zenodo.
+> https://doi.org/10.5281/zenodo.25274619
 
 ## Contributing
 
