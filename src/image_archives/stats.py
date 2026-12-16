@@ -115,17 +115,19 @@ def stratified_sample(
     take = _allocate(sizes, n, allocation, minimum)
     rng = np.random.default_rng(seed)
     parts = []
-    for name, k in take.items():
+    size_of = {str(key): int(v) for key, v in sizes.items()}
+    for key, k in take.items():
+        name = str(key)
         if k <= 0:
             continue
         idx = strata.index[strata.to_numpy() == name]
         pick = rng.choice(len(idx), size=int(k), replace=False)
         part = table.loc[idx[np.sort(pick)]].copy()
         part["stratum"] = name
-        part["stratum_size"] = int(sizes[name])
+        part["stratum_size"] = size_of[name]
         part["stratum_n"] = int(k)
-        part["inclusion_prob"] = k / sizes[name]
-        part["weight"] = sizes[name] / k
+        part["inclusion_prob"] = k / size_of[name]
+        part["weight"] = size_of[name] / k
         parts.append(part)
     out = pd.concat(parts) if parts else table.iloc[0:0].assign(stratum=None, weight=None)
     out.attrs["sampling"] = {"by": cols, "n": int(out.shape[0]), "allocation": allocation, "seed": seed}
@@ -272,7 +274,7 @@ def _diversity(counts: np.ndarray) -> dict[str, float]:
         "simpson": round(float(1 - (p**2).sum()), 4),
         "gini": round(gini, 4),
         "hhi": round(float((p**2).sum() * 10000), 1),
-        "top_share": round(float(p.max()), 4),
+        "top_share": round(float(np.max(p)), 4),
     }
 
 
@@ -441,7 +443,7 @@ def cramers_v(
     Returns ``v``, ``chi2``, ``df``, ``p_value`` and ``n``.
     """
     t = pd.crosstab(pd.Series(list(x), name="x"), pd.Series(list(y), name="y")).to_numpy(dtype=float)
-    n = t.sum()
+    n = float(t.sum())
     r, k = t.shape
     if n == 0 or r < 2 or k < 2:
         return {"v": np.nan, "chi2": np.nan, "df": 0, "p_value": np.nan, "n": int(n)}
@@ -452,9 +454,9 @@ def cramers_v(
     if correct and n > 1:
         phi2 = max(0.0, phi2 - (k - 1) * (r - 1) / (n - 1))
         r_, k_ = r - (r - 1) ** 2 / (n - 1), k - (k - 1) ** 2 / (n - 1)
-        denom = min(k_ - 1, r_ - 1)
+        denom = float(min(k_ - 1, r_ - 1))
     else:
-        denom = min(k - 1, r - 1)
+        denom = float(min(k - 1, r - 1))
     v = math.sqrt(phi2 / denom) if denom > 0 else np.nan
     return {"v": round(v, 4), "chi2": round(chi2, 3), "df": df, "p_value": chi2_sf(chi2, df), "n": int(n)}
 

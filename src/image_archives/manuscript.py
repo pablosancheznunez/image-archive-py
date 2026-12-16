@@ -249,7 +249,7 @@ def _pct(x: float) -> str:
     return f"{100 * x:.0f}%" if x >= 0.01 or x == 0 else "<1%"
 
 
-_TEXT = {
+_TEXT: dict[str, dict[str, Any]] = {
     "en": {
         "and": "and",
         "corpus": "The corpus comprises {n:,} photographs from {k} {colls} ({detail}), retrieved {when} with image-archives {v} [@image_archives].",
@@ -284,7 +284,7 @@ _TEXT = {
     },
 }
 
-_REUSE = {
+_REUSE: dict[str, dict[str, str]] = {
     "en": {
         "open": "open",
         "attribution": "with attribution",
@@ -367,7 +367,9 @@ def methods_text(
     shares = reuse.value_counts(normalize=True)
     rights = t["rights"].format(
         p=_pct(float(reuse.isin(REUSABLE).mean())),
-        detail=", ".join(f"{_REUSE[language].get(k, k)} {_pct(float(v))}" for k, v in shares.items()),
+        detail=", ".join(
+            f"{_REUSE[language].get(str(k), str(k))} {_pct(float(v))}" for k, v in shares.items()
+        ),
     )
     bases = sorted(set(table["legal_basis"].dropna().astype(str))) if "legal_basis" in table else []
     if bases and not reuse.isin(REUSABLE).all():
