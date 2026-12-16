@@ -53,6 +53,7 @@ METHOD_REFERENCES: dict[str, str] = {
   title = {{image-archives: Images across digital archives: access, harmonisation, rights and analysis}},
   version = {{{__version__}}},
   year = {{2026}},
+  doi = {{10.5281/zenodo.25274619}},
   url = {{https://pablosancheznunez.com/image-archives/}}
 }}""",
     "krippendorff2004": """@book{krippendorff2004,

@@ -3,6 +3,8 @@ message: "If you use image-archives, please cite it as below."
 type: software
 title: "image-archives: Images across digital archives: access, harmonisation, rights and analysis"
 version: 0.2.0
+doi: 10.5281/zenodo.25274619
+date-released: 2026-12-16
 authors:
   - family-names: "Sánchez-Núñez"
     given-names: "Pablo"

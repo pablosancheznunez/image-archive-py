@@ -6,11 +6,8 @@ colecciones. Es la versión en Python del paquete de R
 [photoarchive](https://github.com/pablosancheznunez/photoarchive): las dos
 comparten esquema y dan los mismos resultados.
 
-Antes se llamaba **archive-image** (la versión 0.1.0 está en PyPI con ese
-nombre). Hasta que se publique `image-archives` 0.2.0, instala la versión
-actual desde GitHub:
-`pip install git+https://github.com/pablosancheznunez/image-archives`. El
-código que importa `archive_image` sigue funcionando, con un aviso.
+Antes se llamaba **archive-image** (versión 0.1.0). El código que importa
+`archive_image` sigue funcionando, con un aviso.
 
 ## Instalación
 

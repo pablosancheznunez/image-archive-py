@@ -4,13 +4,13 @@
 [![Docs](https://github.com/pablosancheznunez/image-archives/actions/workflows/docs.yml/badge.svg)](https://pablosancheznunez.com/image-archives/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/pablosancheznunez/image-archives/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%E2%80%933.14-blue)](https://github.com/pablosancheznunez/image-archives/blob/main/pyproject.toml)
+[![PyPI](https://img.shields.io/pypi/v/image-archives)](https://pypi.org/project/image-archives/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25274619.svg)](https://doi.org/10.5281/zenodo.25274619)
 
 **Images across digital archives: access, harmonisation, rights and analysis.**
 
-> Formerly **archive-image**: version 0.1.0 is on PyPI under that name.
-> Until `image-archives` 0.2.0 is published, install the current version from
-> GitHub: `pip install git+https://github.com/pablosancheznunez/image-archives`.
-> Code that imports `archive_image` keeps working, with a warning.
+> Formerly **archive-image** (0.1.0). Code that imports `archive_image` keeps
+> working, with a warning.
 
 `image-archives` brings images from museums, libraries and archives into one
 table, makes their rights explicit and measures what they look like, so that

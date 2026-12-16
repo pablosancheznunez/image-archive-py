@@ -4,6 +4,11 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+- The citation of the package (`CITATION.cff`, `bibliography()`) gives its
+  Zenodo DOI, 10.5281/zenodo.25274619.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added
