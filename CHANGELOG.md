@@ -4,7 +4,7 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-18
 
 - **New name: image-archive.** The package is now `image-archive` on PyPI,
   `import image_archive`, the command `image-archive`, and the repository
