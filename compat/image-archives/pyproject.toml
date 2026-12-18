@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "image-archives"
+version = "0.3.0"
+description = "image-archives is now image-archive: this package installs image-archive and keeps old code working."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Pablo Sánchez-Núñez", email = "psancheznunez@outlook.com" }]
+dependencies = ["image-archive>=0.3.0"]
+classifiers = [
+  "Development Status :: 7 - Inactive",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+]
+
+[project.scripts]
+image-archives = "image_archives._cli:main"
+
+[project.urls]
+Homepage = "https://github.com/pablosancheznunez/image-archive-py"
+Documentation = "https://pablosancheznunez.com/image-archive-py/"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/image_archives"]

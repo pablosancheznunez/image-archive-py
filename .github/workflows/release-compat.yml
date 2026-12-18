@@ -1,0 +1,45 @@
+name: Release image-archives (former name)
+
+# Publishes compat/image-archives, the package under the former name that
+# only installs image-archive and keeps `import image_archives` working.
+# Run it by hand once, after image-archive 0.3.0 is on PyPI. PyPI must trust
+# it first: on pypi.org, project "image-archives", Publishing, add a trusted
+# publisher with owner "pablosancheznunez", repository "image-archive-py",
+# workflow "release-compat.yml", environment "pypi".
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install build twine
+      - run: python -m build compat/image-archives --outdir dist
+      - run: twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  pypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/image-archives/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
