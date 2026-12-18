@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use image-archive, please cite it as below."
 type: software
 title: "image-archive: Images across digital archives: access, harmonisation, rights and analysis"
-version: 0.3.0
+version: 0.4.0
 doi: 10.5281/zenodo.25274619
 date-released: 2026-12-18
 authors:
