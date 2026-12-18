@@ -7,8 +7,8 @@ from different archives can be stacked with `ia.combine()`.
 Identify yourself first; archives ask for it and it is polite:
 
 ```python
-import image_archives as ia
-ia.configure(contact="you@example.org", cache="~/.cache/image-archives")
+import image_archive as ia
+ia.configure(contact="you@example.org", cache="~/.cache/image-archive")
 ```
 
 ## IIIF

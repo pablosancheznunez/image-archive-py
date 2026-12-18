@@ -1,13 +1,13 @@
 # Sharing data and results
 
 A study of photographs ends in a paper, but its data should outlive it:
-reviewers want to check it, and other researchers to reuse it. image-archives
+reviewers want to check it, and other researchers to reuse it. image-archive
 writes three things that need nothing else to be opened.
 
 ## A data package to deposit
 
 ```python
-import image_archives as ia
+import image_archive as ia
 
 photos = ia.bulk("nga")
 measures = ia.features(photos[photos["reuse"] == "open"])
@@ -26,7 +26,7 @@ The folder holds:
 
 | File | What it is |
 | --- | --- |
-| `data/photos.csv` | One row per photograph, in the schema of image-archives |
+| `data/photos.csv` | One row per photograph, in the schema of image-archive |
 | `data/dictionary.csv` | Meaning, type and completeness of every column |
 | `data/measures.csv` | The image measures, if given |
 | `analyses/` | Every analysis, one CSV per table, with its notes |
@@ -63,7 +63,7 @@ file; see [Texts, places and reports](texts.md#a-report-of-the-collection).
 ## From the command line
 
 ```bash
-image-archives package photos.csv -o nga-photographs --title "NGA photographs" --creator "Your Name"
-image-archives explore photos.csv -o map.html --measures features.csv --colour-by process
-image-archives report photos.csv -o report.html --features features.csv
+image-archive package photos.csv -o nga-photographs --title "NGA photographs" --creator "Your Name"
+image-archive explore photos.csv -o map.html --measures features.csv --colour-by process
+image-archive report photos.csv -o report.html --features features.csv
 ```

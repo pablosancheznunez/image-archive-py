@@ -1,7 +1,7 @@
 import pytest
 from conftest import load_text
 
-import image_archives as ia
+import image_archive as ia
 
 ENDPOINT = "https://repo.example.org/oai"
 

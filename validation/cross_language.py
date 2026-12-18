@@ -1,4 +1,4 @@
-"""Compare image-archives (Python) with the R implementation on the same images.
+"""Compare image-archive (Python) with the R implementation on the same images.
 
 Run ``Rscript validation/r_reference.R validation/images validation/r_reference``
 first, then ``python validation/cross_language.py``. Writes
@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-import image_archives as ia
+import image_archive as ia
 
 HERE = Path(__file__).parent
 REF = HERE / "r_reference"
@@ -79,7 +79,7 @@ def main() -> int:
 
     # Perceptual hashes, bit by bit.
     ref = pd.read_csv(REF / "dhash.csv", dtype=str)
-    from image_archives.dedup import dhash_all, hash_hex
+    from image_archive.dedup import dhash_all, hash_hex
 
     same_bits = total = identical = 0
     for p in IMAGES:

@@ -29,7 +29,7 @@ def test_first_notebook_runs_offline(tmp_path, monkeypatch):
         src = "".join(c["source"])
         if c["cell_type"] != "code" or "%pip" in src:
             continue
-        src = src.replace('cache="~/.cache/image-archives", ', "")  # keep the test's private cache
+        src = src.replace('cache="~/.cache/image-archive", ', "")  # keep the test's private cache
         exec(compile(ast.parse(src), "notebook", "exec"), ns)
     assert (tmp_path / "first_steps.csv").exists()
     mpl.pyplot.close("all")

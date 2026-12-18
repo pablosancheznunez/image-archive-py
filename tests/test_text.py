@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-import image_archives as ia
+import image_archive as ia
 
 R = Path(__file__).parent / "parity" / "r"
 
@@ -86,7 +86,7 @@ def test_report_is_self_contained(tmp_path, example):
 
 
 def test_analysis_save_and_cli(tmp_path, example):
-    from image_archives.cli import main
+    from image_archive.cli import main
 
     paths = ia.text(example, by="source").save(tmp_path / "tx")
     assert {p.name for p in paths} >= {"text_terms.csv", "text_keyness.csv", "text_notes.json"}
@@ -133,7 +133,7 @@ def test_package_is_reproducible(tmp_path, example):
     )
     crate = json.loads((root / "ro-crate-metadata.json").read_text(encoding="utf-8"))
     ids = {e["@id"] for e in crate["@graph"]}
-    assert {"./", "ro-crate-metadata.json", "data/photos.csv", "DATASHEET.md", "#image-archives"} <= ids
+    assert {"./", "ro-crate-metadata.json", "data/photos.csv", "DATASHEET.md", "#image-archive"} <= ids
     sheet = (root / "DATASHEET.md").read_text(encoding="utf-8")
     assert "A. Researcher" in sheet and "research" in sheet and "| aic | 11 |" in sheet
     with pytest.raises(ValueError):

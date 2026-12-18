@@ -6,7 +6,7 @@ These functions follow the *media visualisation* approach of Cultural
 Analytics: the images themselves are the marks.
 
 ```python
-import image_archives as ia
+import image_archive as ia
 
 photos = ia.example()
 study = ia.analysis_table(photos, ia.features(photos))
@@ -28,7 +28,7 @@ ia.show_grid(photos)                       # thumbnails with captions, in Jupyte
 
 `montage()`, `image_plot()` and `palette_strip()` return Pillow images and need
 no other package; `timeline()` needs matplotlib
-(`pip install "image-archives[plot]"`).
+(`pip install "image-archive[plot]"`).
 
 !!! warning "Rights"
     Montages and image plots follow the same rights gate as every analysis:

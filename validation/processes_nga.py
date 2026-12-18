@@ -19,11 +19,11 @@ from pathlib import Path
 
 import pandas as pd
 
-import image_archives as ia
+import image_archive as ia
 
 HERE = Path(__file__).parent
 
-# Catalogued technique -> accepted process identifiers of image-archives.
+# Catalogued technique -> accepted process identifiers of image-archive.
 REFERENCE = {
     "gelatin silver print": {"gelatin_silver"},
     "inkjet print": {"inkjet"},

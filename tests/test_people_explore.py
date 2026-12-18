@@ -5,8 +5,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import image_archives as ia
-from image_archives import people
+import image_archive as ia
+from image_archive import people
 
 pytest.importorskip("cv2")
 

@@ -3,8 +3,8 @@ import pandas as pd
 import pytest
 from PIL import Image
 
-import image_archives as ia
-from image_archives.vision import _words
+import image_archive as ia
+from image_archive.vision import _words
 
 
 def _images(tmp_path, n=2):

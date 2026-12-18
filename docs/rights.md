@@ -2,7 +2,7 @@
 
 Studying images at scale raises questions of copyright, of the terms of each
 archive, and of what computational measures can and cannot say.
-`image-archives` makes these questions explicit instead of hiding them.
+`image-archive` makes these questions explicit instead of hiding them.
 
 ## Reuse categories
 

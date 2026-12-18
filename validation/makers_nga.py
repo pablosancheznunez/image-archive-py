@@ -2,13 +2,13 @@
 
 The National Gallery of Art (Washington) publishes, for many of its
 photographers, the Wikidata item its staff linked them to. These links were
-made independently of image-archives, so they are a reference to measure how
+made independently of image-archive, so they are a reference to measure how
 often link_makers() proposes the right person.
 
     python validation/makers_nga.py FOLDER_WITH_NGA_FILES [N]
 
 FOLDER_WITH_NGA_FILES holds objects.csv, objects_constituents.csv and
-constituents.csv (image_archives.bulk("nga") downloads them). N photographers
+constituents.csv (image_archive.bulk("nga") downloads them). N photographers
 are sampled at random (seed 1, default 200) and linked twice: with the life
 dates the museum gives, and with the name alone. Results go to
 validation/results/.
@@ -22,10 +22,10 @@ from pathlib import Path
 
 import pandas as pd
 
-import image_archives as ia
+import image_archive as ia
 
 HERE = Path(__file__).parent
-CONTACT = "https://github.com/pablosancheznunez/image-archives-py"
+CONTACT = "https://github.com/pablosancheznunez/image-archive-py"
 
 
 def reference(folder: Path, n: int) -> pd.DataFrame:

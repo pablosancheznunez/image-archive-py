@@ -1,7 +1,7 @@
 # Codebooks, coders and reliability
 
 Content analysis needs a codebook, coders who apply it to the same images,
-and a measure of how far they agree. image-archives keeps the three together.
+and a measure of how far they agree. image-archive keeps the three together.
 
 ## A codebook
 
@@ -65,7 +65,7 @@ ia.compare_coders(pd.concat([codes, model]), candidate="claude-opus-5-5", refere
 clip = ia.code_clip(sample, book, embeddings=emb)                 # zero-shot with CLIP, offline
 ```
 
-`code_model()` needs `pip install "image-archives[models]"` and an
+`code_model()` needs `pip install "image-archive[models]"` and an
 Anthropic API key; it records refusals and invalid answers instead of
 guessing. Compare a model with the people before using it, and report the
 comparison: it is a check, not a replacement for coders.

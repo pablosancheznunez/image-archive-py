@@ -1,4 +1,4 @@
-"""Check that every source still answers, and answers in the shape image-archives expects.
+"""Check that every source still answers, and answers in the shape image-archive expects.
 
 Archives change their APIs and pages without notice. This script makes one
 small request to each source and checks that rows come back with the fields
@@ -24,9 +24,9 @@ from pathlib import Path
 
 import pandas as pd
 
-import image_archives as ia
+import image_archive as ia
 
-CONTACT = "https://github.com/pablosancheznunez/image-archives-py"
+CONTACT = "https://github.com/pablosancheznunez/image-archive-py"
 GETTY_MANIFEST = "https://media.getty.edu/iiif/manifest/3/86799362-7307-44e9-a4c1-e6fead097465"
 OAI = "https://digital.library.illinois.edu/oai-pmh"
 BASIS = "Text and data mining for scientific research (EU Directive 2019/790, art. 3)"
@@ -100,7 +100,7 @@ def run() -> pd.DataFrame:
 def main() -> int:
     report = run()
     lines = [
-        f"Live check of image-archives {ia.__version__}",
+        f"Live check of image-archive {ia.__version__}",
         "",
         "| Source | Status | Rows | Seconds | Problem |",
         "| --- | --- | --- | --- | --- |",

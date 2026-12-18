@@ -1,15 +1,15 @@
 import pytest
 
-import image_archives as ia
-from image_archives import http
-from image_archives.http import Response
+import image_archive as ia
+from image_archive import http
+from image_archive.http import Response
 
 
 def test_user_agent_names_package_and_contact():
     http.configure(contact="me@example.org")
     try:
         ua = http.user_agent()
-        assert ua.startswith(f"image-archives/{ia.__version__}") and "me@example.org" in ua
+        assert ua.startswith(f"image-archive/{ia.__version__}") and "me@example.org" in ua
         assert "other" in http.user_agent("other")
     finally:
         http.configure(contact="")
@@ -55,7 +55,7 @@ def test_headers_sent_and_aic_identification():
     with http.use_transport(transport):
         http.get("https://api.artic.edu/api/v1/x", headers={"X-Test": "1"})
         http.get("https://example.org/")
-    assert seen["https://api.artic.edu/api/v1/x"]["AIC-User-Agent"].startswith("image-archives/")
+    assert seen["https://api.artic.edu/api/v1/x"]["AIC-User-Agent"].startswith("image-archive/")
     assert seen["https://api.artic.edu/api/v1/x"]["X-Test"] == "1"
     assert "AIC-User-Agent" not in seen["https://example.org/"]
 

@@ -3,8 +3,8 @@ import json
 import pytest
 from conftest import load_json
 
-import image_archives as ia
-from image_archives import apis
+import image_archive as ia
+from image_archive import apis
 
 MET = "https://collectionapi.metmuseum.org/public/collection"
 

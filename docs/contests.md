@@ -1,6 +1,6 @@
 # Photojournalism contests
 
-Contests decide which photographs of the news are remembered. image-archives
+Contests decide which photographs of the news are remembered. image-archive
 reads their lists of winners into one table, so that the questions of a study
 can be asked of all of them at once: who wins, for which outlets, whether a
 few agencies dominate, and whether that has changed.
@@ -9,7 +9,7 @@ few agencies dominate, and whether that has changed.
 
 ```python
 import pandas as pd
-import image_archives as ia
+import image_archive as ia
 
 ia.CONTESTS                                            # the contests that can be named
 feature = ia.winners("pulitzer_feature_photography")   # 1968 onwards

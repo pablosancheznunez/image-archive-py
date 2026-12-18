@@ -4,8 +4,8 @@ from urllib.parse import parse_qs, urlsplit
 import pandas as pd
 import pytest
 
-import image_archives as ia
-from image_archives.places import _queries
+import image_archive as ia
+from image_archive.places import _queries
 
 
 def _entity(qid, label, lat=None):

@@ -1,7 +1,7 @@
 # Texts, places and reports
 
 Photographs come with words: titles, captions, the stories of press photo
-contests, jury comments, museum labels, keywords. image-archives reads them
+contests, jury comments, museum labels, keywords. image-archive reads them
 together, adds countries and continents to the places the records name, and
 writes a report of a whole collection in a single HTML file.
 
@@ -10,7 +10,7 @@ The test suite checks all three on the example collection.
 ## What the texts say
 
 ```python
-import image_archives as ia
+import image_archive as ia
 
 photos = ia.example()
 words = ia.text(photos, by="source")
@@ -110,7 +110,7 @@ whose rights allow reuse and that are held locally.
 From the command line:
 
 ```bash
-image-archives text photos.csv --by source -o results/
-image-archives places photos.csv -o photos_places.csv
-image-archives report photos.csv -o collection.html --features features.csv
+image-archive text photos.csv --by source -o results/
+image-archive places photos.csv -o photos_places.csv
+image-archive report photos.csv -o collection.html --features features.csv
 ```

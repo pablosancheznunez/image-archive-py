@@ -7,9 +7,9 @@ import pandas as pd
 import pytest
 from conftest import FIXTURES, load_json, load_text
 
-import image_archives as ia
-from image_archives import webpages
-from image_archives.cli import main
+import image_archive as ia
+from image_archive import webpages
+from image_archive.cli import main
 
 GETTY_ID = "824e3b27-232b-4444-a470-bd2eebe370a1"
 GETTY_URI = f"https://data.getty.edu/museum/collection/object/{GETTY_ID}"
@@ -455,7 +455,7 @@ def test_bulk_download_streams_and_fails_cleanly(tmp_path, monkeypatch):
     monkeypatch.setattr(requests, "get", fake_get)
     dest = tmp_path / "sub" / "ok.csv"
     ia.bulkfiles._download("https://example.org/ok.csv", dest)
-    assert dest.read_bytes() == b"a,b\n1,2\n" and "image-archives" in seen["ua"]
+    assert dest.read_bytes() == b"a,b\n1,2\n" and "image-archive" in seen["ua"]
     with pytest.raises(ia.ArchiveError, match="HTTP 500"):
         ia.bulkfiles._download("https://example.org/bad.csv", tmp_path / "bad.csv")
     assert not (tmp_path / "bad.csv").exists()
@@ -495,7 +495,7 @@ def test_bulk_keeps_the_table_once_read(monkeypatch):
 
 
 def test_wpp_story_without_newsletter_invitation():
-    from image_archives.webpages import _wpp_clean
+    from image_archive.webpages import _wpp_clean
 
     story = "He trains every day. Are you a photographer and/or passionate about press freedom? Sign up."
     assert _wpp_clean(story) == "He trains every day."
@@ -503,7 +503,7 @@ def test_wpp_story_without_newsletter_invitation():
 
 
 def test_nga_dates_prefer_the_displayed_date():
-    from image_archives.bulkfiles import _nga_dates
+    from image_archive.bulkfiles import _nga_dates
 
     # The NGA gives 1819-1869 as begin and end years of a print it dates 1855.
     assert _nga_dates({"displaydate": "1855", "beginyear": 1819, "endyear": 1869}) == {

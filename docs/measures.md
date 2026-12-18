@@ -38,7 +38,7 @@ hash alone. `similarity` is the correlation of the two images once aligned.
 ## People
 
 ```bash
-pip install "image-archives[people]"
+pip install "image-archive[people]"
 ```
 
 ```python
@@ -54,7 +54,7 @@ lower bounds and check a sample.
 ## Embeddings
 
 ```bash
-pip install "image-archives[embeddings]"
+pip install "image-archive[embeddings]"
 ```
 
 ```python

@@ -4,6 +4,30 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+- **New name: image-archive.** The package is now `image-archive` on PyPI,
+  `import image_archive`, the command `image-archive`, and the repository
+  `image-archive-py`. The former `image-archives` gets a last version that
+  only installs `image-archive` and keeps `import image_archives` working,
+  with a warning. Environment variables are now `IMAGE_ARCHIVE_CONTACT` and
+  `IMAGE_ARCHIVE_CACHE` (the older `ARCHIVE_IMAGE_*` still work); bulk files
+  already downloaded to `~/.cache/image-archives` are still used; connectors
+  declared in the entry point group `image_archives.sources` are still found
+  (new ones use `image_archive.sources`).
+- **Models chosen by setting**: `configure(model=...)` and the environment
+  variable `IMAGE_ARCHIVE_MODEL` set the model `describe()` and
+  `code_model()` use when they get no `model` or `ask`; `"openai:<model>"`
+  and `"ollama:<model>"` choose the provider. New `default_model()`,
+  `asker_for()` and `openai_asker()` (OpenAI and local servers such as
+  Ollama, vLLM or LM Studio); `claude_asker()` is now exported.
+- **Reference tables updated without a release**: `update_catalogs()`,
+  `catalog_info()`, `reset_catalogs()` and `read_catalog()` for the sources,
+  processes, rights, themes, countries and stop words.
+- The contact can also be set with `IMAGE_ARCHIVE_CONTACT` (the older
+  `ARCHIVE_IMAGE_CONTACT` still works).
+- New page: Stability and updates (versions, deprecations, tables, models).
+
 ## [0.2.3] - 2026-12-16
 
 - Author ORCID in the PyPI project links and the README; the README citation

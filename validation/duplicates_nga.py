@@ -22,10 +22,10 @@ from pathlib import Path
 import pandas as pd
 from PIL import Image, ImageEnhance, ImageOps
 
-import image_archives as ia
+import image_archive as ia
 
 HERE = Path(__file__).parent
-CONTACT = "https://github.com/pablosancheznunez/image-archives-py"
+CONTACT = "https://github.com/pablosancheznunez/image-archive-py"
 
 
 def crop(im: Image.Image, f: float) -> Image.Image:

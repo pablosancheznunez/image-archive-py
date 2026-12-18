@@ -5,8 +5,8 @@ import pandas as pd
 import pytest
 from PIL import Image
 
-import image_archives as ia
-from image_archives.manuscript import METHOD_REFERENCES, USES
+import image_archive as ia
+from image_archive.manuscript import METHOD_REFERENCES, USES
 
 
 def _corpus(tmp_path=None, n=4):
@@ -62,7 +62,7 @@ def test_methods_text_english_and_spanish():
     assert "TDM for research" in en
     assert "by source with equal allocation (seed 1)" in en
     assert "violence α = 0.81 [0.70, 0.90], κ = 0.80" in en
-    assert "[@image_archives]" in en and "[@krippendorff2004]" in en
+    assert "[@image_archive]" in en and "[@krippendorff2004]" in en
     es = ia.methods_text(corpus, reliability=rel, language="es", cite="none")
     assert "El corpus reúne 4 fotografías de 2 colecciones" in es
     assert "α = 0,81" in es and "[@" not in es
@@ -75,7 +75,7 @@ def test_bibliography(tmp_path):
     bib = ia.bibliography(_corpus(), uses=["reliability", "trend"], file=tmp_path / "refs.bib")
     keys = re.findall(r"@\w+\{([^,]+),", bib)
     assert keys[:6] == [
-        "image_archives",
+        "image_archive",
         "krippendorff2004",
         "cohen1960",
         "mann1945",

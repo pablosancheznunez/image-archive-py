@@ -3,8 +3,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-import image_archives as ia
-from image_archives.table import COLUMNS, NUMERIC_COLUMNS, empty_table
+import image_archive as ia
+from image_archive.table import COLUMNS, NUMERIC_COLUMNS, empty_table
 
 
 def test_schema_describes_every_column_once():

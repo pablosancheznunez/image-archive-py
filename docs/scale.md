@@ -1,6 +1,6 @@
 # Large collections
 
-image-archives is meant to be used on thousands of images, from many archives,
+image-archive is meant to be used on thousands of images, from many archives,
 over days. Three settings help.
 
 ## Several images at a time
@@ -35,7 +35,7 @@ complete, and `manifest.csv` grows image by image.
 ## A cache on disk
 
 ```python
-ia.configure(cache="~/.cache/image-archives")
+ia.configure(cache="~/.cache/image-archive")
 ```
 
 API responses, manifests and OAI pages are kept on disk, so a notebook can be
@@ -60,7 +60,7 @@ images (two million pairs) take about a minute with `robust=True`.
 ## SQL on large tables
 
 A study that brings together hundreds of thousands of records is easier to
-query with SQL. With `pip install "image-archives[duckdb]"`:
+query with SQL. With `pip install "image-archive[duckdb]"`:
 
 ```python
 ia.sql("SELECT institution, count(*) AS n FROM photos GROUP BY 1", photos=photos)

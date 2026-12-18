@@ -2,8 +2,8 @@ name: Release
 
 # Publishes to PyPI when a GitHub release is published. PyPI must first
 # trust this workflow (trusted publishing): on pypi.org, add a pending
-# publisher for project "image-archives", owner "pablosancheznunez",
-# repository "image-archives-py", workflow "release.yml", environment "pypi".
+# publisher for project "image-archive", owner "pablosancheznunez",
+# repository "image-archive-py", workflow "release.yml", environment "pypi".
 # Zenodo archives every GitHub release and mints a DOI once the repository
 # is switched on at zenodo.org/account/settings/github; .zenodo.json gives
 # the metadata.
@@ -30,7 +30,7 @@ jobs:
       - name: The version matches the tag
         if: github.event_name == 'release'
         run: |
-          version=$(ls dist/*.whl | sed -E 's/.*image_archives-([^-]+)-.*/\1/')
+          version=$(ls dist/*.whl | sed -E 's/.*image_archive-([^-]+)-.*/\1/')
           test "v$version" = "${{ github.event.release.tag_name }}" || {
             echo "Tag ${{ github.event.release.tag_name }} does not match version $version"; exit 1; }
       - uses: actions/upload-artifact@v4
@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/image-archives/
+      url: https://pypi.org/project/image-archive/
     permissions:
       id-token: write
     steps:

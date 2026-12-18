@@ -3,8 +3,8 @@ import json
 import pytest
 from conftest import load_json
 
-import image_archives as ia
-from image_archives.iiif import iiif_value
+import image_archive as ia
+from image_archive.iiif import iiif_value
 
 
 def test_iiif_values_in_every_shape():

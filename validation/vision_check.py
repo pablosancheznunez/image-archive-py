@@ -7,7 +7,7 @@ Wikimedia Commons and
 checks that the results are sensible. It runs on GitHub Actions (workflow
 "Vision check"); run it by hand with
 
-    pip install "image-archives[embeddings,ocr]" torchvision
+    pip install "image-archive[embeddings,ocr]" torchvision
     python validation/vision_check.py [REPORT.md]
 """
 
@@ -17,9 +17,9 @@ import sys
 import time
 from pathlib import Path
 
-import image_archives as ia
+import image_archive as ia
 
-CONTACT = "https://github.com/pablosancheznunez/image-archives-py"
+CONTACT = "https://github.com/pablosancheznunez/image-archive-py"
 
 
 def main(report: str | None = None) -> int:

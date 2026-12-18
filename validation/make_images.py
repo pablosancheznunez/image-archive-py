@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image
 
-import image_archives as ia
+import image_archive as ia
 
 out = Path(__file__).parent / "images"
 out.mkdir(exist_ok=True)

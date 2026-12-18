@@ -2,16 +2,16 @@ import json
 
 import pytest
 
-import image_archives as ia
-from image_archives.http import Response
-from image_archives.policy import RobotsRules, parse_robots, robots_allowed
+import image_archive as ia
+from image_archive.http import Response
+from image_archive.policy import RobotsRules, parse_robots, robots_allowed
 
 ROBOTS = """
 # comment
 User-agent: badbot
 Disallow: /
 
-User-agent: image-archives
+User-agent: image-archive
 User-agent: other
 Disallow: /private
 Allow: /private/open
@@ -25,7 +25,7 @@ Crawl-delay: notanumber
 
 
 def test_parse_robots_picks_the_named_group():
-    r = parse_robots(ROBOTS, "image-archives/0.1")
+    r = parse_robots(ROBOTS, "image-archive/0.1")
     assert r.disallow == ["/private"] and r.allow == ["/private/open"] and r.crawl_delay == 3
 
 

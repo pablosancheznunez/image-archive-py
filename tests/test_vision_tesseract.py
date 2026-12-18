@@ -2,8 +2,8 @@ import os
 
 import pytest
 
-import image_archives as ia
-from image_archives import vision
+import image_archive as ia
+from image_archive import vision
 
 
 class FakeTesseract:

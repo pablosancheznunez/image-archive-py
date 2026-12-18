@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-import image_archives as ia
+import image_archive as ia
 
 
 @pytest.fixture(scope="module")

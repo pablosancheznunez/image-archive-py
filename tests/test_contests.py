@@ -5,9 +5,9 @@ import json
 import pandas as pd
 import pytest
 
-import image_archives as ia
-from image_archives import contests
-from image_archives.webpages import _wpp_label, wpp_parse_archive_detail, wpp_parse_archive_listing
+import image_archive as ia
+from image_archive import contests
+from image_archive.webpages import _wpp_label, wpp_parse_archive_detail, wpp_parse_archive_listing
 
 WPP_ARCHIVE_LISTING = """
 <div class="winners-teaser">
@@ -246,7 +246,7 @@ def test_getty_images_api(monkeypatch):
 
 
 def test_freelancers_staff_and_more_newspapers():
-    from image_archives.contests import _split_spot, outlet_type
+    from image_archive.contests import _split_spot, outlet_type
 
     assert _split_spot(
         "Photo staff of the Oakland Tribune, California, for photographs of the earthquake"
@@ -261,7 +261,7 @@ def test_freelancers_staff_and_more_newspapers():
 
 
 def test_credits_naming_several_outlets():
-    from image_archives.contests import normalise_outlet, outlet_type
+    from image_archive.contests import normalise_outlet, outlet_type
 
     assert normalise_outlet("Panos Pictures, for NPR") == "Panos Pictures"
     assert normalise_outlet("for The New York Times") == "The New York Times"

@@ -5,8 +5,8 @@ import pandas as pd
 import pytest
 from PIL import Image
 
-import image_archives as ia
-from image_archives.coding import krippendorff_alpha
+import image_archive as ia
+from image_archive.coding import krippendorff_alpha
 
 NAN = np.nan
 # Krippendorff (2011), "Computing Krippendorff's alpha-reliability": 4 coders x 12 units.
@@ -221,3 +221,44 @@ def test_code_clip_with_given_embeddings():
     assert out.set_index("photo_id")["value"].to_dict() == {"a": "yes", "b": "no"}
     assert set(out["coder"]) == {"clip:fake"}
     assert (out["score"] > 0.99).all()
+
+
+def test_default_model_follows_configure_and_environment(monkeypatch):
+    import image_archive as ia
+    from image_archive import coding
+    from image_archive.http import _settings
+
+    monkeypatch.setattr(_settings, "model", None)
+    monkeypatch.delenv("IMAGE_ARCHIVE_MODEL", raising=False)
+    assert ia.default_model() == coding.DEFAULT_MODEL
+    monkeypatch.setenv("IMAGE_ARCHIVE_MODEL", "openai:gpt-5")
+    assert ia.default_model() == "openai:gpt-5"
+    ia.configure(model="ollama:qwen2.5vl:7b")
+    assert ia.default_model() == "ollama:qwen2.5vl:7b"
+    assert coding._model_name(ia.default_model()) == "ollama:qwen2.5vl:7b"
+    assert coding._model_name("anthropic:claude-opus-5-5") == "claude-opus-5-5"
+
+
+def test_openai_asker_parses_answer(monkeypatch):
+    import requests
+
+    from image_archive.coding import openai_asker
+
+    class Fake:
+        status_code = 200
+
+        def json(self):
+            return {"model": "qwen", "choices": [{"message": {"content": 'Sure: {"scene": "street"}'}}]}
+
+    sent = {}
+
+    def post(url, json, headers, timeout):
+        sent.update(url=url, body=json)
+        return Fake()
+
+    monkeypatch.setattr(requests, "post", post)
+    ask = openai_asker("qwen", base_url="http://localhost:11434/v1", strict_schema=False)
+    out = ask(b"jpeg", "Code it.", {"type": "object"})
+    assert out == {"scene": "street", "_model": "qwen"}
+    assert sent["url"].endswith("/chat/completions")
+    assert "response_format" not in sent["body"]

@@ -1,7 +1,7 @@
 # Command line
 
 ```text
-image-archives [--contact EMAIL] [--workers N] <command> ...
+image-archive [--contact EMAIL] [--workers N] <command> ...
 
 Getting photographs
   search SOURCE [QUERY]    met, aic, cma, getty, europeana, smithsonian, commons
@@ -28,14 +28,14 @@ Other
   sources | schema
 ```
 
-If your system does not let the `image-archives` executable run (managed
-Windows computers sometimes block it), `python -m image_archives` does the
+If your system does not let the `image-archive` executable run (managed
+Windows computers sometimes block it), `python -m image_archive` does the
 same.
 
 Every command that produces a table writes CSV to standard output, or to
 `-o FILE` (CSV, TSV, JSON or Parquet by extension).
 
 ```bash
-image-archives --contact you@example.org search aic street --max 100 -o street.csv
-image-archives features street.csv -o street_features.csv
+image-archive --contact you@example.org search aic street --max 100 -o street.csv
+image-archive features street.csv -o street_features.csv
 ```

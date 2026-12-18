@@ -10,16 +10,16 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).parent
-REPO = "pablosancheznunez/image-archives-py"
+REPO = "pablosancheznunez/image-archive-py"
 INSTALL = (
-    "# On Colab or a fresh environment: install image-archives with the notebook extras.\n"
-    '%pip install -q "image-archives[notebook]"'
+    "# On Colab or a fresh environment: install image-archive with the notebook extras.\n"
+    '%pip install -q "image-archive[notebook]"'
 )
 SETUP = (
-    "import image_archives as ia\n"
+    "import image_archive as ia\n"
     "\n"
     "# Archives ask harvesters to say who they are: put your e-mail or web page here.\n"
-    'ia.configure(contact=None, cache="~/.cache/image-archives", workers=4)'
+    'ia.configure(contact=None, cache="~/.cache/image-archive", workers=4)'
 )
 
 
@@ -32,7 +32,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
     "01_first_steps.ipynb": [
         (
             "md",
-            "# First steps with image-archives\n\n{badge}\n\n"
+            "# First steps with image-archive\n\n{badge}\n\n"
             "This notebook uses the 20 public-domain photographs that come with the package, so it works "
             "offline. It shows the common table, the visual measures and the ways of looking at a collection.",
         ),
@@ -294,7 +294,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             'basis = "Text and data mining for scientific research (EU Directive 2019/790, art. 3)"\n'
             "# contact: your e-mail or web page (required)\n"
             'wpp = ia.web("world_press_photo", years=[2025], max_results=12,\n'
-            '               contact="https://github.com/pablosancheznunez/image-archives-py", legal_basis=basis)\n'
+            '               contact="https://github.com/pablosancheznunez/image-archive-py", legal_basis=basis)\n'
             'wpp[["title", "photographer", "award", "country", "camera"]]',
         ),
         (
@@ -476,7 +476,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
             "code",
             'basis = "Text and data mining for scientific research (EU Directive 2019/790, art. 3)"\n'
             'wpp = ia.web("world_press_photo", years=[2023, 2024, 2025],\n'
-            '             contact="https://github.com/pablosancheznunez/image-archives-py", legal_basis=basis)\n'
+            '             contact="https://github.com/pablosancheznunez/image-archive-py", legal_basis=basis)\n'
             'wpp["region"] = wpp["award"].str.extract(r"Contest - (.+?)(?: - (?:Singles|Stories|Long-Term Projects|Open Format))?$",\n'
             "                                     expand=False)\n"
             'wpp.groupby("region").size()',
@@ -532,7 +532,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         (
             "md",
             "Optionally, a model can code the same images as a third coder; `compare_coders()` says how far it "
-            'agrees with the people. It needs `pip install "image-archives[models]"` and an Anthropic key, and '
+            'agrees with the people. It needs `pip install "image-archive[models]"` and an Anthropic key, and '
             "is a check, not a replacement for the coders.",
         ),
         (
@@ -556,7 +556,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         (
             "md",
             "# Adding an archive: writing a connector\n\n{badge}\n\n"
-            "image-archives reads any IIIF manifest, any OAI-PMH repository and any folder of images. For an "
+            "image-archive reads any IIIF manifest, any OAI-PMH repository and any folder of images. For an "
             "archive with its own API, a connector of a few lines makes it searchable with `search()` like "
             "the built-in ones. Share it as a package and other researchers get it with `pip install`.",
         ),
@@ -594,7 +594,7 @@ NOTEBOOKS: dict[str, list[tuple[str, str]]] = {
         (
             "md",
             "## Sharing it\n\nPut the function in a package and declare it in its `pyproject.toml`:\n\n"
-            '```toml\n[project.entry-points."image_archives.sources"]\n'
+            '```toml\n[project.entry-points."image_archive.sources"]\n'
             'cma-prints = "my_package:connector"\n```\n\n'
             'where `connector = ia.Connector(id="cma-prints", search=search_cma_prints, name=...)`. '
             'After `pip install my-package`, `ia.search("cma-prints", ...)` works everywhere and '

@@ -1,23 +1,23 @@
 # Guía en español
 
-image-archives reúne fotografías de museos, bibliotecas y archivos en una sola
+image-archive reúne fotografías de museos, bibliotecas y archivos en una sola
 tabla, deja claros sus derechos, mide las imágenes y describe las
 colecciones.
 
 ## Instalación
 
 ```bash
-pip install image-archives
-pip install "image-archives[notebook,people]"  # con gráficos y caras
+pip install image-archive
+pip install "image-archive[notebook,people]"  # con gráficos y caras
 ```
 
 ## Primeros pasos
 
 ```python
-import image_archives as ia
+import image_archive as ia
 
 # Los archivos piden que quien descarga se identifique: un correo o una web.
-ia.configure(contact="https://tu-proyecto.example", cache="~/.cache/image-archives")
+ia.configure(contact="https://tu-proyecto.example", cache="~/.cache/image-archive")
 
 fotos = ia.example()                  # 20 fotografías de dominio público, sin conexión
 fotos[["title", "photographer", "date_text", "process", "reuse"]]
@@ -114,7 +114,7 @@ ia.reliability(codigos, book=libro)                             # alfa de Krippe
 ia.mann_kendall(serie)              # tendencia y pendiente de Sen
 ia.change_points(serie)             # periodos, elegidos por BIC
 ia.cramers_v(x, y); ia.cohens_d(a, b); ia.adjust_pvalues(p, "holm")
-ia.regress("color ~ decada + C(fuente)", datos, cluster="fuente")   # con "image-archives[stats]"
+ia.regress("color ~ decada + C(fuente)", datos, cluster="fuente")   # con "image-archive[stats]"
 ```
 
 ## Escribir el artículo
@@ -173,8 +173,8 @@ estudio completo; véase [Notebooks](notebooks.md).
 ## Línea de comandos
 
 ```bash
-image-archives search met "daguerreotype" -o fotos.csv
-image-archives features fotos.csv -o medidas.csv
-image-archives report fotos.csv -o informe.html --features medidas.csv
-image-archives package fotos.csv -o datos --title "Mi estudio" --creator "Nombre Apellido"
+image-archive search met "daguerreotype" -o fotos.csv
+image-archive features fotos.csv -o medidas.csv
+image-archive report fotos.csv -o informe.html --features medidas.csv
+image-archive package fotos.csv -o datos --title "Mi estudio" --creator "Nombre Apellido"
 ```

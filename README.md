@@ -1,16 +1,19 @@
-# image-archives
+# image-archive
 
-[![CI](https://github.com/pablosancheznunez/image-archives-py/actions/workflows/ci.yml/badge.svg)](https://github.com/pablosancheznunez/image-archives-py/actions/workflows/ci.yml)
-[![Docs](https://github.com/pablosancheznunez/image-archives-py/actions/workflows/docs.yml/badge.svg)](https://pablosancheznunez.com/image-archives-py/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/pablosancheznunez/image-archives-py/blob/main/LICENSE)
-[![Python](https://img.shields.io/badge/python-3.10%E2%80%933.14-blue)](https://github.com/pablosancheznunez/image-archives-py/blob/main/pyproject.toml)
-[![PyPI](https://img.shields.io/pypi/v/image-archives)](https://pypi.org/project/image-archives/)
+[![CI](https://github.com/pablosancheznunez/image-archive-py/actions/workflows/ci.yml/badge.svg)](https://github.com/pablosancheznunez/image-archive-py/actions/workflows/ci.yml)
+[![Docs](https://github.com/pablosancheznunez/image-archive-py/actions/workflows/docs.yml/badge.svg)](https://pablosancheznunez.com/image-archive-py/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/pablosancheznunez/image-archive-py/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%E2%80%933.14-blue)](https://github.com/pablosancheznunez/image-archive-py/blob/main/pyproject.toml)
+[![PyPI](https://img.shields.io/pypi/v/image-archive)](https://pypi.org/project/image-archive/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25274619.svg)](https://doi.org/10.5281/zenodo.25274619)
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0001--7845--9506-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0001-7845-9506)
 
 **Images across digital archives: access, harmonisation, rights and analysis.**
 
-`image-archives` brings images from museums, libraries and archives into one
+> Formerly `image-archives`: `pip install image-archive` and `import image_archive`.
+> Old code keeps working through the `image-archives` package, with a warning.
+
+`image-archive` brings images from museums, libraries and archives into one
 table, makes their rights explicit and measures what they look like, so that
 collections can be studied at scale: how photographic processes changed over
 time, who is represented and who is missing, how open each archive is, or how
@@ -20,7 +23,7 @@ the visual style of an archive evolved.
 
 | Step | Functions |
 | --- | --- |
-| **Access** | `read_iiif()` (IIIF Presentation 2 and 3, collections and annotations), `harvest()` (OAI-PMH, resumable), `search()` (The Met, Art Institute of Chicago, Cleveland Museum of Art, J. Paul Getty Museum, Europeana, Smithsonian, Wikimedia Commons, Rijksmuseum, Internet Archive, DPLA, and any archive added with a [connector](https://pablosancheznunez.com/image-archives-py/connectors/)), `bulk()` (whole collection files of The Met, MoMA, Cleveland and the National Gallery of Art), `web()` (World Press Photo and any site with schema.org or Open Graph, with robots.txt and TDM checks), `awards()` and `members()` (award winners and agency photographers, such as IPA or Magnum, from Wikidata), `read_folder()` (local images with EXIF and a metadata CSV), `iiif_region()` (details of images) |
+| **Access** | `read_iiif()` (IIIF Presentation 2 and 3, collections and annotations), `harvest()` (OAI-PMH, resumable), `search()` (The Met, Art Institute of Chicago, Cleveland Museum of Art, J. Paul Getty Museum, Europeana, Smithsonian, Wikimedia Commons, Rijksmuseum, Internet Archive, DPLA, and any archive added with a [connector](https://pablosancheznunez.com/image-archive-py/connectors/)), `bulk()` (whole collection files of The Met, MoMA, Cleveland and the National Gallery of Art), `web()` (World Press Photo and any site with schema.org or Open Graph, with robots.txt and TDM checks), `awards()` and `members()` (award winners and agency photographers, such as IPA or Magnum, from Wikidata), `read_folder()` (local images with EXIF and a metadata CSV), `iiif_region()` (details of images) |
 | **Harmonise** | One schema (`schema()`); dates such as *ca. 1936*, *1930s* or *s. XIX* parsed to year ranges; 27 photographic processes linked to the Getty AAT; rights statements classified as open, attribution, non-commercial, restricted or unknown |
 | **Respect rights** | Images that are not open are analysed only with an explicit `legal_basis`, and only in memory; robots.txt and TDM reservations (`site_policy()`); polite, identified requests |
 | **Measure images** | `features()` (tone, colour, palette, sharpness, composition), `qc()` (focus, motion blur, clipping), `vis()` (saliency, balance, clutter, colour harmony), `photo()` (tonal key, zones, depth of field), `duplicates()` (perceptual hashes across rotations, mirrors, crops and margins, verified pixel by pixel), `photo_people()` (faces detected, never identified, and shot scale), `embed()` (CLIP embeddings: search by text, similar images, clusters) |
@@ -38,11 +41,11 @@ the visual style of an archive evolved.
 ## Installation
 
 ```bash
-pip install image-archives
+pip install image-archive
 # optional extras
-pip install "image-archives[notebook,people,parquet,embeddings]"
+pip install "image-archive[notebook,people,parquet,embeddings]"
 # the development version
-pip install git+https://github.com/pablosancheznunez/image-archives-py
+pip install git+https://github.com/pablosancheznunez/image-archive-py
 ```
 
 Python 3.10 or later. The core needs only numpy, pandas, Pillow, requests and Beautiful Soup;
@@ -52,13 +55,13 @@ Anthropic SDK for `describe()` and `code_model()`; `[ocr]` pytesseract (with
 Tesseract installed); `[duckdb]` DuckDB.
 
 To start without installing anything, open the
-[notebooks](https://pablosancheznunez.com/image-archives-py/notebooks/) in Colab:
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pablosancheznunez/image-archives-py/blob/main/notebooks/01_first_steps.ipynb)
+[notebooks](https://pablosancheznunez.com/image-archive-py/notebooks/) in Colab:
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pablosancheznunez/image-archive-py/blob/main/notebooks/01_first_steps.ipynb)
 
 ## Example
 
 ```python
-import image_archives as ia
+import image_archive as ia
 
 ia.configure(contact="you@example.org")   # identifies your requests to archives
 
@@ -95,9 +98,9 @@ ia.export(ia.analysis_table(table, ia.features(table), ia.qc(table)), "study.csv
 The same from the command line:
 
 ```bash
-image-archives search aic street --max 50 -o street.csv
-image-archives features street.csv -o street_features.csv
-image-archives policy https://www.example.org/collection
+image-archive search aic street --max 50 -o street.csv
+image-archive features street.csv -o street_features.csv
+image-archive policy https://www.example.org/collection
 ```
 
 ## Responsible by design
@@ -121,7 +124,7 @@ image-archives policy https://www.example.org/collection
 
 The image measures were checked against an independent implementation in R.
 The folder
-[`validation/`](https://github.com/pablosancheznunez/image-archives-py/tree/main/validation) runs both on the same 24 images (20
+[`validation/`](https://github.com/pablosancheznunez/image-archive-py/tree/main/validation) runs both on the same 24 images (20
 photographs and four altered copies):
 
 * Dates, processes and rights: identical results.
@@ -149,15 +152,15 @@ open data of the National Gallery of Art:
 
 Every source is checked live each week.
 
-Una [guía en español](https://pablosancheznunez.com/image-archives-py/es/) resume el paquete.
+Una [guía en español](https://pablosancheznunez.com/image-archive-py/es/) resume el paquete.
 
 ## Citation
 
 Author: Pablo Sánchez-Núñez ([ORCID 0000-0001-7845-9506](https://orcid.org/0000-0001-7845-9506)).
 
-If you use `image-archives`, please cite it (see [`CITATION.cff`](https://github.com/pablosancheznunez/image-archives-py/blob/main/CITATION.cff)):
+If you use `image-archive`, please cite it (see [`CITATION.cff`](https://github.com/pablosancheznunez/image-archive-py/blob/main/CITATION.cff)):
 
-> Sánchez-Núñez, P. (2026). *image-archives: Images across digital archives:
+> Sánchez-Núñez, P. (2026). *image-archive: Images across digital archives:
 > access, harmonisation, rights and analysis* [Computer software]. Zenodo.
 > https://doi.org/10.5281/zenodo.25274619
 
@@ -165,7 +168,7 @@ If you use `image-archives`, please cite it (see [`CITATION.cff`](https://github
 
 Issues and pull requests are welcome, in particular connectors to new
 archives, which can also be published as separate packages. See
-[CONTRIBUTING.md](https://github.com/pablosancheznunez/image-archives-py/blob/main/CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/pablosancheznunez/image-archive-py/blob/main/CONTRIBUTING.md).
 
 ## License
 

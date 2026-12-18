@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import image_archives as ia
-from image_archives.stats import chi2_sf
+import image_archive as ia
+from image_archive.stats import chi2_sf
 
 
 def _population():

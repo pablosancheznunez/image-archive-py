@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-import image_archives as ia
-from image_archives import images
+import image_archive as ia
+from image_archive import images
 
 FIXTURES = Path(__file__).parent / "fixtures"
 ORIGINAL_TRANSPORT = ia.http._requests_transport

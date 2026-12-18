@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 from PIL import Image, ImageEnhance, ImageFilter
 
-import image_archives as ia
+import image_archive as ia
 
 HERE = Path(__file__).parent
 

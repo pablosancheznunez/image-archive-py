@@ -5,8 +5,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import image_archives as ia
-from image_archives.analysis import _t_quantile, wilson
+import image_archive as ia
+from image_archive.analysis import _t_quantile, wilson
 
 
 def test_decade_uses_the_middle_of_the_range():

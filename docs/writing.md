@@ -9,7 +9,7 @@ print(ia.methods_text(photos, sample=sample, reliability=rel, language="es"))
 
 `methods_text()` describes what was done from the tables themselves: the
 sources and how many images each gave, the date of retrieval and the
-version of image-archives, the span of dates, how many images are open and
+version of image-archive, the span of dates, how many images are open and
 the legal basis for the rest, the sample and its weights, and the
 reliability of every coded variable. Citations are in Pandoc form
 (`[@krippendorff2004]`), ready for Quarto or R Markdown; `cite="none"`
@@ -21,7 +21,7 @@ leaves them out.
 ia.bibliography(photos, uses=["reliability", "trend", "regression"], file="references.bib")
 ```
 
-BibTeX for image-archives, for the methods used (`ia.manuscript.USES`) and
+BibTeX for image-archive, for the methods used (`ia.manuscript.USES`) and
 one entry for every collection in the table, with its URL and date of
 access.
 

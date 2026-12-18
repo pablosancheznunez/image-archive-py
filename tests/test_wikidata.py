@@ -4,8 +4,8 @@ from urllib.parse import parse_qs, urlsplit
 import pandas as pd
 import pytest
 
-import image_archives as ia
-from image_archives.wikidata import _life_years, clean_name
+import image_archive as ia
+from image_archive.wikidata import _life_years, clean_name
 
 
 def claim(prop_value):

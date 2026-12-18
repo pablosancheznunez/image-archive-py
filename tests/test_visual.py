@@ -7,10 +7,10 @@ import pandas as pd
 import pytest
 from PIL import Image
 
-import image_archives as ia
-from image_archives import images
-from image_archives.images import ImageAccessWarning, conv3, luminance, pixels, reduce, srgb_to_lab
-from image_archives.visual import classify_harmony
+import image_archive as ia
+from image_archive import images
+from image_archive.images import ImageAccessWarning, conv3, luminance, pixels, reduce, srgb_to_lab
+from image_archive.visual import classify_harmony
 
 
 def _png(arr: np.ndarray, mode: str | None = None) -> bytes:

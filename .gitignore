@@ -13,5 +13,5 @@ coverage.xml
 htmlcov/
 validation/images_png/
 validation/r_reference_png/
-image-archives-cache/
+image-archive-cache/
 .DS_Store

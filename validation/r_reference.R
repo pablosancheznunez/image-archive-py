@@ -1,5 +1,5 @@
 # Reference measures computed with the R package photoarchive, to check that
-# image-archives (Python) gives the same results on the same images.
+# image-archive (Python) gives the same results on the same images.
 #
 # Usage: Rscript validation/r_reference.R <folder of images> <output folder>
 # Needs photoarchive >= 0.2.0.

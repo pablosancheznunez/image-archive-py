@@ -3,8 +3,8 @@ import math
 import pandas as pd
 import pytest
 
-import image_archives as ia
-from image_archives.normalise import parse_cm, parse_date
+import image_archive as ia
+from image_archive.normalise import parse_cm, parse_date
 
 
 @pytest.mark.parametrize(

@@ -1,6 +1,6 @@
 # Writing a connector
 
-image-archives reads any IIIF manifest, any OAI-PMH repository and any folder
+image-archive reads any IIIF manifest, any OAI-PMH repository and any folder
 of images, and searches six APIs. For another archive with its own API, a
 connector of a few lines makes it searchable with `search()`.
 
@@ -10,10 +10,10 @@ It receives the query and any of the options `max_results`, `object_type`,
 `open_only`, `date_from`, `date_to`, `key` and `delay` (only those it
 declares are passed), and returns rows with columns of the
 [schema](reference.md). `source_id` is required; `date_text`, `rights_text`,
-`process_text` and the maker fields are normalised by image-archives.
+`process_text` and the maker fields are normalised by image-archive.
 
 ```python
-import image_archives as ia
+import image_archive as ia
 from urllib.parse import quote
 
 
@@ -57,16 +57,16 @@ Put the connector in a package and declare it as an entry point:
 ```toml
 # pyproject.toml
 [project]
-name = "image-archives-mymuseum"
-dependencies = ["image-archives"]
+name = "image-archive-mymuseum"
+dependencies = ["image-archive"]
 
-[project.entry-points."image_archives.sources"]
-mymuseum = "image_archives_mymuseum:connector"
+[project.entry-points."image_archive.sources"]
+mymuseum = "image_archive_mymuseum:connector"
 ```
 
 ```python
-# image_archives_mymuseum/__init__.py
-import image_archives as ia
+# image_archive_mymuseum/__init__.py
+import image_archive as ia
 
 connector = ia.Connector(id="mymuseum", search=search_my_museum, name="My Museum")
 ```
@@ -80,7 +80,7 @@ gives a warning and does not affect the others.
 - Returns open images as `reuse == "open"`: pass the archive's licence text
   or URL in `rights_text`.
 - Keeps the archive's own words (`date_text`, `process_text`) and lets
-  image-archives normalise them.
+  image-archive normalise them.
 - Respects the archive's terms, rate limits and robots.txt
   (`ia.site_policy()`).
 - Comes with tests that use recorded responses, not the live API.

@@ -8,7 +8,7 @@ their results before relying on them.
 ## Text in images
 
 ```python
-ia.ocr(photos, lang="eng+spa")      # captions, signs, stamps; needs Tesseract and "image-archives[ocr]"
+ia.ocr(photos, lang="eng+spa")      # captions, signs, stamps; needs Tesseract and "image-archive[ocr]"
 ```
 
 ## Descriptions and tags

@@ -1,8 +1,8 @@
-site_name: image-archives
+site_name: image-archive
 site_description: Images across digital archives - access, harmonisation, rights and analysis
-site_url: https://pablosancheznunez.com/image-archives-py/
-repo_url: https://github.com/pablosancheznunez/image-archives-py
-repo_name: pablosancheznunez/image-archives-py
+site_url: https://pablosancheznunez.com/image-archive-py/
+repo_url: https://github.com/pablosancheznunez/image-archive-py
+repo_name: pablosancheznunez/image-archive-py
 edit_uri: edit/main/docs/
 copyright: Pablo Sánchez-Núñez, MIT License
 
@@ -39,6 +39,7 @@ nav:
       - Notebooks: notebooks.md
       - Command line: cli.md
   - Validation: validation.md
+  - Stability and updates: stability.md
   - Español: es.md
   - Reference: reference.md
   - Changelog: changelog.md

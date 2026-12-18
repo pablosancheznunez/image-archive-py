@@ -1,6 +1,6 @@
 # Cross-language validation
 
-The image measures of image-archives were also implemented independently in
+The image measures of image-archive were also implemented independently in
 R. This folder checks that both implementations give the same results on the
 same images.
 
@@ -9,7 +9,7 @@ same images.
    detection is tested too.
 2. `r_reference.R` computes every measure with the R implementation (version
    0.2.0) and writes them to `r_reference/`.
-3. `cross_language.py` computes the same measures with image-archives and writes
+3. `cross_language.py` computes the same measures with image-archive and writes
    `cross_language.csv`: for each measure, the largest difference, that
    difference relative to the spread of the measure across images, the
    correlations and the share of identical values.
@@ -20,7 +20,7 @@ Rscript validation/r_reference.R validation/images validation/r_reference
 python validation/cross_language.py
 ```
 
-## Results (R implementation 0.2.0; image-archives 0.1.0, unchanged in 0.2.2)
+## Results (R implementation 0.2.0; image-archive 0.1.0, unchanged in 0.2.2)
 
 * Dates, processes and rights: identical.
 * Perceptual hashes: 99.95% of bits identical on JPEG, 100% on lossless PNG;
@@ -40,7 +40,7 @@ The lossless subset in `tests/parity/` turns these results into tests.
 # Validation against reference data
 
 Agreeing with R shows that the two packages compute the same thing, not that
-it is right. The scripts below compare image-archives with references made
+it is right. The scripts below compare image-archive with references made
 independently of it, on public data of the National Gallery of Art,
 Washington (NGA, [open data](https://github.com/NationalGalleryOfArt/opendata),
 CC0). Each writes its tables to `results/`.

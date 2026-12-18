@@ -14,8 +14,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import image_archives as ia
-from image_archives.dedup import dhash_all, hash_hex
+import image_archive as ia
+from image_archive.dedup import dhash_all, hash_hex
 
 HERE = Path(__file__).parent / "parity"
 FILES = sorted(str(p) for p in (HERE / "images").glob("*.png"))

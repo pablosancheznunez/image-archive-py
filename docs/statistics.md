@@ -48,4 +48,4 @@ ia.mixed_model("brightness ~ decade", data, groups="source")
 ```
 
 Robust (HC1) or clustered standard errors. Needs
-`pip install "image-archives[stats]"` (statsmodels).
+`pip install "image-archive[stats]"` (statsmodels).

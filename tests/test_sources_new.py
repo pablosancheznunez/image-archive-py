@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 from conftest import load_json
 
-import image_archives as ia
+import image_archive as ia
 
 RIJKS_ID = "https://id.rijksmuseum.nl/200100940"
 

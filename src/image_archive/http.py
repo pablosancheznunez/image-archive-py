@@ -1,0 +1,359 @@
+"""Polite network access.
+
+Every request identifies the package and, when given, the researcher's
+contact; requests to the same host are spaced; ``429`` and ``503`` responses
+are retried once after the delay the server asks for; responses can be cached
+on disk. Tests and offline work replace the transport with
+:func:`use_transport`.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import json
+import os
+import threading
+import time
+from collections.abc import Callable, Iterator, Mapping
+from dataclasses import dataclass, field
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlsplit
+
+from ._version import __version__
+
+__all__ = ["Response", "cache_dir", "configure", "get", "get_json", "get_text", "use_transport", "user_agent"]
+
+
+@dataclass
+class Response:
+    """A response from an archive."""
+
+    url: str
+    status: int | None
+    body: bytes = b""
+    headers: Mapping[str, str] = field(default_factory=dict)
+    error: str | None = None
+    cached: bool = False
+
+    @property
+    def ok(self) -> bool:
+        """Whether the request succeeded (status 200)."""
+        return self.status == 200
+
+    def header(self, name: str) -> str | None:
+        """Return a header, ignoring case."""
+        low = name.lower()
+        for k, v in self.headers.items():
+            if k.lower() == low:
+                return v
+        return None
+
+
+Transport = Callable[[str, Mapping[str, str], float], Response]
+
+
+@dataclass
+class _Settings:
+    contact: str | None = None
+    cache: Path | None = None
+    timeout: float = 30.0
+    transport: Transport | None = None
+    workers: int = 4
+    progress: bool = True
+    model: str | None = None
+
+
+_settings = _Settings(
+    contact=os.environ.get("IMAGE_ARCHIVE_CONTACT") or os.environ.get("ARCHIVE_IMAGE_CONTACT") or None,
+    model=os.environ.get("IMAGE_ARCHIVE_MODEL") or None,
+)
+_last_request: dict[str, float] = {}
+_lock = threading.Lock()
+
+
+def configure(
+    *,
+    contact: str | None = None,
+    cache: str | os.PathLike[str] | None = None,
+    timeout: float | None = None,
+    workers: int | None = None,
+    progress: bool | None = None,
+    model: str | None = None,
+) -> None:
+    """Set how image-archive identifies itself, where it caches responses and which model reads images.
+
+    Parameters
+    ----------
+    contact
+        An e-mail address or URL where archives can reach the researcher. It is
+        added to the user agent of every request; some archives and the
+        responsible harvesting of web pages require it. The environment
+        variable ``IMAGE_ARCHIVE_CONTACT`` (or the older
+        ``ARCHIVE_IMAGE_CONTACT``) is used when this is not set.
+    cache
+        Folder for the disk cache of pages and records. By default nothing is
+        written to disk unless a function is asked to cache.
+    timeout
+        Seconds to wait for each response.
+    workers
+        Images read, analysed or downloaded at the same time (4 by default;
+        1 for one at a time). Requests to the same archive are still spaced
+        by its delay, so more workers speed up collections drawn from several
+        archives and the analysis itself, not the pressure on any one server.
+    progress
+        Show progress bars for long tasks (needs the ``tqdm`` package).
+    model
+        The vision-language model used by :func:`describe` and
+        :func:`code_model` when they are not given ``ask`` or ``model``: a
+        Claude model (``"claude-opus-5-5"``), or a provider and model,
+        ``"openai:gpt-5"`` or ``"ollama:qwen2.5vl:7b"``. The environment
+        variable ``IMAGE_ARCHIVE_MODEL`` is used when this is not set, so a
+        study can move to a newer or a local model without changing its code.
+
+    """
+    if contact is not None:
+        _settings.contact = contact or None
+    if cache is not None:
+        _settings.cache = Path(cache).expanduser()
+    if timeout is not None:
+        _settings.timeout = float(timeout)
+    if workers is not None:
+        if workers < 1:
+            raise ValueError("workers must be 1 or more.")
+        _settings.workers = int(workers)
+    if progress is not None:
+        _settings.progress = bool(progress)
+    if model is not None:
+        _settings.model = model or None
+
+
+def user_agent(contact: str | None = None) -> str:
+    """Return the user agent sent with every request."""
+    who = contact if contact is not None else _settings.contact
+    base = f"image-archive/{__version__} (https://github.com/pablosancheznunez/image-archive-py"
+    return base + (f"; {who})" if who else ")")
+
+
+def persistent_cache() -> Path:
+    """Return the folder for large files kept between sessions (bulk downloads, models).
+
+    It is the folder given to :func:`configure`, else the environment
+    variable ``IMAGE_ARCHIVE_CACHE`` (or the older ``ARCHIVE_IMAGE_CACHE``),
+    else ``~/.cache/image-archive``. A folder left by the package under its
+    former name, ``~/.cache/image-archives``, is still used if it is the only
+    one, so nothing is downloaded twice.
+    """
+    if _settings.cache is not None:
+        return Path(_settings.cache).expanduser()
+    env = os.environ.get("IMAGE_ARCHIVE_CACHE") or os.environ.get("ARCHIVE_IMAGE_CACHE")
+    if env:
+        return Path(env).expanduser()
+    new, old = Path("~/.cache/image-archive").expanduser(), Path("~/.cache/image-archives").expanduser()
+    return old if old.is_dir() and not new.exists() else new
+
+
+def cache_dir() -> Path:
+    """Return the folder used for cached responses.
+
+    It is the folder given to :func:`configure`, or ``image-archive-cache`` in
+    the system's temporary directory.
+    """
+    if _settings.cache is not None:
+        d = _settings.cache
+    else:
+        import tempfile
+
+        d = Path(tempfile.gettempdir()) / "image-archive-cache"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+@contextlib.contextmanager
+def use_transport(transport: Transport | Mapping[str, Any]) -> Iterator[None]:
+    """Replace network access inside a ``with`` block.
+
+    ``transport`` is either a function ``(url, headers, timeout) -> Response``
+    or a mapping from URLs (or URL prefixes) to bodies (``bytes``, ``str``,
+    or objects serialised as JSON); unknown URLs give a 404. Useful for tests,
+    for teaching and to replay recorded responses.
+
+    Examples
+    --------
+    >>> import image_archive as ia
+    >>> from image_archive.http import use_transport, get_json
+    >>> with use_transport({"https://example.org/a.json": {"ok": True}}):
+    ...     get_json("https://example.org/a.json")
+    {'ok': True}
+
+    """
+    if isinstance(transport, Mapping):
+        transport = _mapping_transport(transport)
+    previous = _settings.transport
+    _settings.transport = transport
+    try:
+        yield
+    finally:
+        _settings.transport = previous
+
+
+def _mapping_transport(responses: Mapping[str, Any]) -> Transport:
+    def fetch(url: str, headers: Mapping[str, str], timeout: float) -> Response:
+        body: Any = responses.get(url)
+        if body is None:
+            matches = [k for k in responses if url.startswith(k)]
+            if matches:
+                body = responses[max(matches, key=len)]
+        if body is None:
+            return Response(url, 404, b"", {}, "Not found")
+        if isinstance(body, Response):
+            return body
+        if isinstance(body, str):
+            body = body.encode("utf-8")
+        elif not isinstance(body, (bytes, bytearray)):
+            body = json.dumps(body).encode("utf-8")
+        return Response(url, 200, bytes(body), {})
+
+    return fetch
+
+
+def _requests_transport(url: str, headers: Mapping[str, str], timeout: float) -> Response:
+    import requests
+
+    try:
+        r = requests.get(url, headers=dict(headers), timeout=timeout, allow_redirects=True)
+    except requests.RequestException as e:
+        return Response(url, None, b"", {}, f"{type(e).__name__}: {e}")
+    return Response(url, r.status_code, r.content, dict(r.headers))
+
+
+def host_of(url: str) -> str:
+    """Return the host of a URL."""
+    return urlsplit(url).netloc.lower()
+
+
+def _wait_for_host(host: str, delay: float) -> None:
+    with _lock:
+        last = _last_request.get(host)
+        now = time.monotonic()
+        wait = 0.0 if last is None else delay - (now - last)
+        _last_request[host] = now + max(wait, 0.0)
+    if wait > 0:
+        time.sleep(wait)
+
+
+def _retry_after(r: Response, default: float) -> float:
+    value = r.header("Retry-After")
+    if not value:
+        return default
+    try:
+        return min(float(value), 300.0)
+    except ValueError:
+        try:
+            from datetime import datetime, timezone
+
+            when = parsedate_to_datetime(value)
+            return min(max((when - datetime.now(timezone.utc)).total_seconds(), 0.0), 300.0)
+        except (TypeError, ValueError):
+            return default
+
+
+def _cache_file(url: str) -> Path:
+    key = hashlib.sha256(url.encode("utf-8")).hexdigest()[:24]
+    return cache_dir() / "http" / f"{key}.bin"
+
+
+def get(
+    url: str,
+    *,
+    delay: float = 1.0,
+    cache: bool = False,
+    headers: Mapping[str, str] | None = None,
+    contact: str | None = None,
+) -> Response:
+    """Fetch a URL politely.
+
+    Parameters
+    ----------
+    url
+        Address to fetch.
+    delay
+        Minimum seconds between two requests to the same host.
+    cache
+        Read from and write to the disk cache (see :func:`cache_dir`).
+    headers
+        Extra headers.
+    contact
+        Contact added to the user agent, instead of the one set with
+        :func:`configure`.
+
+    Returns
+    -------
+    Response
+        Never raises for HTTP or network errors: check ``status`` and
+        ``error``.
+
+    """
+    if cache:
+        f = _cache_file(url)
+        if f.exists():
+            return Response(url, 200, f.read_bytes(), {}, None, cached=True)
+    h = {"User-Agent": user_agent(contact), "Accept-Encoding": "gzip, deflate"}
+    # The Art Institute of Chicago asks API and IIIF clients to identify themselves.
+    if host_of(url).endswith("artic.edu"):
+        h["AIC-User-Agent"] = h["User-Agent"]
+    if headers:
+        h.update(headers)
+    transport = _settings.transport
+    if transport is None:
+        _wait_for_host(host_of(url), delay)
+        res = _requests_transport(url, h, _settings.timeout)
+        if res.status in (429, 503):
+            time.sleep(_retry_after(res, max(delay * 4, 10.0)))
+            res = _requests_transport(url, h, _settings.timeout)
+    else:
+        res = transport(url, h, _settings.timeout)
+    if cache and res.ok:
+        f = _cache_file(url)
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(res.body)
+    return res
+
+
+class ArchiveError(RuntimeError):
+    """An archive did not return what was asked for."""
+
+
+def _check(res: Response) -> Response:
+    if not res.ok:
+        reason = res.error or f"HTTP {res.status}"
+        raise ArchiveError(f"{reason} for {_redact(res.url)}")
+    return res
+
+
+def _redact(url: str) -> str:
+    import re
+
+    return re.sub(r"((?:api_?key|wskey|key|token)=)[^&]+", r"\1***", url, flags=re.IGNORECASE)
+
+
+def get_json(url: str, **kwargs: Any) -> Any:
+    """Fetch a URL and parse it as JSON; raise :class:`ArchiveError` on failure."""
+    res = _check(get(url, **kwargs))
+    try:
+        return json.loads(res.body.decode("utf-8-sig"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise ArchiveError(f"{_redact(url)} did not return JSON: {e}") from e
+
+
+def get_text(url: str, **kwargs: Any) -> str:
+    """Fetch a URL as text; raise :class:`ArchiveError` on failure."""
+    res = _check(get(url, **kwargs))
+    return res.body.decode("utf-8", errors="replace")
+
+
+def get_bytes(url: str, **kwargs: Any) -> bytes:
+    """Fetch a URL as bytes; raise :class:`ArchiveError` on failure."""
+    return _check(get(url, **kwargs)).body

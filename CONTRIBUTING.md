@@ -1,4 +1,4 @@
-# Contributing to image-archives
+# Contributing to image-archive
 
 Thank you for helping. Bug reports, new connectors, corrections to the
 vocabularies of processes and rights, and examples of use are all welcome.
@@ -10,19 +10,19 @@ problems with an archive, include the URL that failed (without API keys).
 
 ## Adding an archive
 
-Most archives can be added without changing image-archives:
+Most archives can be added without changing image-archive:
 
 - IIIF manifests, OAI-PMH repositories and local folders already work.
 - Archives with their own API can be added as a connector, in your own code
-  or as a separate package (`image-archives-<archive>`). See
-  [Writing a connector](https://pablosancheznunez.com/image-archives-py/connectors/).
+  or as a separate package (`image-archive-<archive>`). See
+  [Writing a connector](https://pablosancheznunez.com/image-archive-py/connectors/).
 
 A connector may become a built-in source when the archive is large, open and
 stable. Open an issue first.
 
 ## Processes and rights
 
-The vocabularies in `src/image_archives/data/processes.csv` and `rights.csv`
+The vocabularies in `src/image_archive/data/processes.csv` and `rights.csv`
 are shared with the R package
 [photoarchive](https://github.com/pablosancheznunez/photoarchive). Changes
 must be made to both, with the Getty AAT identifier of new processes and
@@ -31,8 +31,8 @@ examples of the text that should match.
 ## Development
 
 ```bash
-git clone https://github.com/pablosancheznunez/image-archives-py
-cd image-archives
+git clone https://github.com/pablosancheznunez/image-archive-py
+cd image-archive
 python -m venv .venv && . .venv/bin/activate   # .venv\Scripts\activate on Windows
 pip install -e ".[dev]"
 pytest                      # tests never use the network
@@ -56,7 +56,7 @@ Be kind and assume good faith. Harassment is not tolerated.
 
 ## Releasing
 
-1. Update the version in `src/image_archives/_version.py`, `CITATION.cff` and
+1. Update the version in `src/image_archive/_version.py`, `CITATION.cff` and
    `CHANGELOG.md`, and push.
 2. On GitHub, publish a release with the tag `v` + version (for example
    `v0.1.0`). The `Release` workflow checks that the tag and the version
@@ -66,6 +66,6 @@ Be kind and assume good faith. Harassment is not tolerated.
    `.zenodo.json`. Add the DOI to `CITATION.cff` and the README.
 
 Once only, before the first release: on pypi.org, add a pending trusted
-publisher (project `image-archives`, owner `pablosancheznunez`, repository
-`image-archives`, workflow `release.yml`, environment `pypi`), and switch the
+publisher (project `image-archive`, owner `pablosancheznunez`, repository
+`image-archive`, workflow `release.yml`, environment `pypi`), and switch the
 repository on at zenodo.org/account/settings/github.

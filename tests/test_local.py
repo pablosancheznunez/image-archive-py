@@ -8,8 +8,8 @@ from conftest import FIXTURES
 from PIL import Image
 from PIL.TiffImagePlugin import IFDRational
 
-import image_archives as ia
-from image_archives.images import ImageAccessWarning
+import image_archive as ia
+from image_archive.images import ImageAccessWarning
 
 
 def _exif_jpeg(path: Path) -> None:
