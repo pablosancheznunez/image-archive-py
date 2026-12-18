@@ -168,6 +168,7 @@ def build_parser() -> argparse.ArgumentParser:
     pol.add_argument("url")
 
     sub.add_parser("app", help="open image-archive studio, the web interface, in the browser")
+    sub.add_parser("mcp", help="serve image-archive to AI assistants over MCP (needs image-archive[mcp])")
     sub.add_parser("sources", help="list the supported sources")
     sub.add_parser("schema", help="describe the columns of image tables")
     return p
@@ -196,6 +197,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         http.configure(workers=args.workers)
     if args.command == "app":
         return _run_app()
+    if args.command == "mcp":
+        from .mcp_server import main as serve
+
+        return serve()
     import image_archive as ia
 
     try:

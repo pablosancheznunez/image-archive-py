@@ -54,3 +54,18 @@ def test_english() -> None:
     at = start()
     at.sidebar.selectbox[0].set_value("English").run()
     assert at.header[0].value == "Gather images"
+
+
+def test_ready_question_and_methods() -> None:
+    at = start()
+    at.button[0].click().run()
+    at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[2]).run()
+    at.selectbox(key="recipe").set_value("¿Qué se puede reutilizar?").run()
+    next(b for b in at.button if b.label == "Responder").click().run()
+    assert not at.exception, at.exception
+    assert any("Hecho" in s.value for s in at.success)
+    assert "recipe_pack" in [b.key for b in at.get("download_button")]
+    at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[3]).run()
+    assert not at.exception, at.exception
+    assert 'ia.diversity(table, "reuse", by="source")' in at.code[0].value
+    assert any("##### Métodos" in m.value for m in at.markdown)

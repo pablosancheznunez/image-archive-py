@@ -4,6 +4,26 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-18
+
+### Added
+
+- **Ready questions** in the studio: *What can be reused?*, *Who and what is
+  represented?* and *What are the images like, and how do they change?* run
+  every analysis that answers them in one click and download as one results
+  pack (HTML report, Excel, Python code, methods text, BibTeX). The engine is
+  `image_archive.studio.recipes`.
+- **Methods text** in the studio (`image_archive.studio.methods.methods_text`):
+  the corpus paragraph of `methods_text()` plus one sentence per method used,
+  with references; references download as BibTeX.
+- The studio searches the Rijksmuseum, the Internet Archive and the Digital
+  Public Library of America, and `sources()` lists them.
+- **MCP server** (`image-archive mcp`, extra `mcp`): AI assistants gather
+  photographs, answer the ready questions and save results packs, with every
+  step recorded as code (`image_archive.mcp_server`).
+- **Hosting**: `streamlit_app.py`, `requirements.txt` and
+  `.streamlit/config.toml` let Streamlit Community Cloud host the studio.
+
 ## [0.4.0] - 2026-12-18
 
 ### Added

@@ -1,0 +1,54 @@
+name: Upcoming dependencies
+
+# Every Monday, run the tests against the newest releases and pre-releases of
+# every dependency (pandas, numpy, Streamlit, Altair, MCP...). If something is
+# about to break, an issue is opened (or updated) before users meet it, so the
+# package only needs a release when a dependency really changes.
+
+on:
+  schedule:
+    - cron: "47 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  upcoming:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+          allow-prereleases: true
+      - run: python -m pip install --upgrade --pre -e ".[dev,app,mcp]"
+      - id: tests
+        shell: bash
+        run: pytest -m "not network" -q 2>&1 | tee upcoming.log
+        continue-on-error: true
+      - name: Open an issue if the next versions break the package
+        if: steps.tests.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Upcoming dependency versions break the tests"
+          versions=$(python -m pip list --format=freeze | grep -iE '^(pandas|numpy|streamlit|altair|mcp|requests|pillow|networkx|openpyxl)==' | tr '\n' ' ')
+          body="The weekly run against the newest dependencies failed on $(date -u +%Y-%m-%d).
+
+          Versions: $versions
+
+          Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+          \`\`\`
+          $(tail -n 60 upcoming.log)
+          \`\`\`"
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
+          exit 1

@@ -1,0 +1,2 @@
+# For Streamlit Community Cloud: the hosted studio installs the released package.
+image-archive[app]

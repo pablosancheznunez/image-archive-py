@@ -29,6 +29,8 @@ from image_archive.studio.exports import (
     wall_html,
     zip_folder,
 )
+from image_archive.studio.methods import methods_text
+from image_archive.studio.recipes import RECIPES, results_pack, run_recipe, tables_of
 from image_archive.studio.theme import CSS, altair_theme
 
 warnings.filterwarnings("ignore", category=ia.ImageAccessWarning)
@@ -42,7 +44,18 @@ for key, value in STATE.items():
         st.session_state[key] = value if not isinstance(value, list | dict) else type(value)()
 S = st.session_state
 
-SEARCHABLE = ["met", "aic", "cma", "getty", "commons", "europeana", "smithsonian"]
+SEARCHABLE = [
+    "met",
+    "aic",
+    "cma",
+    "getty",
+    "rijksmuseum",
+    "commons",
+    "internet_archive",
+    "europeana",
+    "smithsonian",
+    "dpla",
+]
 
 
 def T(es: str, en: str) -> str:  # noqa: N802
@@ -209,7 +222,7 @@ def page_gather() -> None:
             limit = c3.number_input(T("Máximo", "Maximum"), 10, 5000, 100, step=50)
             open_only = st.checkbox(T("Solo imágenes reutilizables", "Reusable images only"))
             key = st.text_input(
-                T("Clave de API (Europeana, Smithsonian)", "API key (Europeana, Smithsonian)"),
+                T("Clave de API (Europeana, Smithsonian, DPLA)", "API key (Europeana, Smithsonian, DPLA)"),
                 type="password",
                 help=T("No se escribe en el código.", "It is not written into the code."),
             )
@@ -563,10 +576,61 @@ def tab_texts(t: pd.DataFrame) -> None:
     table(result["themes_by_group"])
 
 
+def ready_question(t: pd.DataFrame) -> None:
+    """One click runs every analysis that answers a research question."""
+    st.subheader(T("Responder una pregunta", "Answer a question"))
+    recipes = {T(*r.title): r for r in RECIPES.values()}
+    recipe = recipes[
+        st.selectbox(T("Pregunta", "Question"), list(recipes), key="recipe") or next(iter(recipes))
+    ]
+    st.caption(T(*recipe.question))
+    key = f"recipe:{recipe.id}"
+    if st.button(T("Responder", "Answer"), type="primary"):
+        with st.spinner(T("Calculando…", "Computing…")):
+            S.cache[key] = run_recipe(recipe, t)
+    if key not in S.cache:
+        return
+    results, skipped = S.cache[key]
+    for step in recipe.steps:
+        if step.name in results or step.name == "table":
+            record(step.code)
+    S.results.update(tables_of(results))
+    st.success(
+        T(
+            f"Hecho: {len(results)} análisis. Míralos aquí o descárgalos juntos.",
+            f"Done: {len(results)} analyses. See them here or download them together.",
+        )
+    )
+    if skipped:
+        st.caption(T("Sin datos para: ", "No data for: ") + ", ".join(T(*s.heading) for s in skipped))
+    headings = {s.name: T(*s.heading) for s in recipe.steps}
+    for name, value in results.items():
+        with st.expander(headings.get(name, name)):
+            for sub, df in tables_of({name: value}).items():
+                if len(tables_of({name: value})) > 1:
+                    st.caption(sub.removeprefix(f"{name}_").replace("_", " "))
+                if len(df):
+                    table(df, height=300)
+                else:
+                    st.caption(T("Nada que señalar con estos datos.", "Nothing to report with these data."))
+    pack = results_pack(recipe, t, results, S.code, lang=S.lang, skipped=skipped)
+    st.download_button(
+        T(
+            "Descargar la respuesta (informe, tablas, código y métodos)",
+            "Download the answer (report, tables, code and methods)",
+        ),
+        pack,
+        f"{recipe.id}.zip",
+        key="recipe_pack",
+    )
+    st.divider()
+
+
 def page_analyse() -> None:
     """Analyse rights, time and processes, makers, the images and their texts."""
     t = with_decade(S.table)
     st.header(T("Analizar", "Analyse"))
+    ready_question(S.table)
     tabs = st.tabs(
         [
             T("Derechos", "Rights"),
@@ -664,6 +728,22 @@ def page_export() -> None:
             "for example in Zenodo.",
         )
     )
+
+    st.subheader(T("Texto de métodos", "Methods text"))
+    st.caption(
+        T(
+            "Un borrador de la sección de datos y métodos de tu artículo, escrito a partir de la colección y de "
+            "lo que has hecho, con sus referencias. Revísalo y añade lo que solo tú sabes.",
+            "A draft of your paper's data and methods section, written from the collection and from what you "
+            "did, with its references. Check it and add what only you know.",
+        )
+    )
+    methods = methods_text(S.code, t, lang=S.lang)
+    with st.container(border=True, height=420):
+        st.markdown(methods.replace("## ", "##### "))
+    m1, m2 = st.columns(2)
+    m1.download_button(T("Métodos (Markdown)", "Methods (Markdown)"), methods, "methods.md", "text/markdown")
+    m2.download_button(T("Referencias (BibTeX)", "References (BibTeX)"), ia.bibliography(t), "references.bib")
 
     st.subheader(T("Código", "Code"))
     st.caption(

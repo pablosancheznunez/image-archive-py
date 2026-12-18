@@ -40,10 +40,15 @@ the visual style of an archive evolved.
 ## Without programming
 
 `image-archive app` opens **image-archive studio** in the browser, in Spanish or
-English: gather photographs (museum APIs, IIIF, OAI-PMH, your own images),
-look at them as prints with their labels, analyse rights, decades and
-processes, makers, the images and their texts, and export to Excel, a report,
-an interactive map, a data package and the Python code of every step.
+English (in one line: `uvx --from "image-archive[app]" image-archive app`):
+gather photographs (museum APIs, IIIF, OAI-PMH, your own images), look at them
+as prints with their labels, answer ready research questions in one click,
+analyse rights, decades and processes, makers, the images and their texts, and
+export to Excel, a report, an interactive map, a data package, a draft methods
+section with BibTeX and the Python code of every step.
+
+`image-archive mcp` serves the same questions to Claude and other AI assistants
+through the Model Context Protocol.
 
 ## Installation
 
@@ -53,6 +58,8 @@ pip install image-archive
 pip install "image-archive[notebook,people,parquet,embeddings]"
 # image-archive studio, the web interface: image-archive app
 pip install "image-archive[app]"
+# for AI assistants: image-archive mcp
+pip install "image-archive[mcp]"
 # the development version
 pip install git+https://github.com/pablosancheznunez/image-archive-py
 ```
