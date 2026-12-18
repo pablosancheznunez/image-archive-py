@@ -1,0 +1,8 @@
+{
+  "source": "contentcoding",
+  "commit": "a05c98b2fe1203e57f4e05a5b327bdbc16e8f65f",
+  "files": {
+    "src/image_archive/dedup.py": "cd2e1c37e7cababdae6c9a90c92cf5065dc011611809d290d035b417e94c0395",
+    "src/image_archive/embeddings.py": "109cdd20e04b7a08d49f74ac5decfd645d0bd8d65bb90bfcd365fdd4c57db0a8"
+  }
+}

@@ -1,10 +1,12 @@
-"""Finding the same image across archives with a perceptual hash.
+# Copied from contentcoding by its tools/sync.py: edit it there, not here.
+"""Finding the same image across sources with a perceptual hash.
 
-The hash is a 64-bit difference hash: the image is reduced,
+The hash is the 64-bit difference hash of photoarchive: the image is reduced,
 averaged on an 8 x 9 grid and each cell compared with its right neighbour. It
 is computed in all eight orientations, so the same image is found even when
 another copy is rotated or mirrored, slightly recropped, rescaled or saved at
-another quality.
+another quality. Hashes are identical to those of the R package, so the same
+image can be matched across analyses made in either language.
 
 Images of the same kind (dark portraits, landscapes with a bright sky) can
 have close hashes without being the same picture. Each pair found is
@@ -150,7 +152,7 @@ def duplicates(
     robust: bool = False,
     legal_basis: str | None = None,
 ) -> pd.DataFrame:
-    """Find the same image published by different archives (or twice in one).
+    """Find the same image published more than once (in several sources, or twice in one).
 
     Parameters
     ----------
@@ -186,14 +188,9 @@ def duplicates(
 
     Notes
     -----
-    The validation page reports how many altered copies each setting finds
-    and how many false pairs it gives.
-
-    Examples
-    --------
-    >>> import image_archive as ia
-    >>> ia.duplicates(ia.example()).columns.tolist()
-    ['photo_id_a', 'photo_id_b', 'distance', 'transform', 'similarity']
+    With the defaults the pairs are those of ``pa_duplicates()`` in the R
+    package photoarchive. The validation page reports how many altered copies
+    each setting finds and how many false pairs it gives.
 
     """
     cols = ["photo_id_a", "photo_id_b", "distance", "transform", "similarity"]

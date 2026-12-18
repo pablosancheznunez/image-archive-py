@@ -1,3 +1,4 @@
+# Copied from contentcoding by its tools/sync.py: edit it there, not here.
 """Image embeddings: search by text, find similar images and group a collection.
 
 Embeddings place images in a space where visual and semantic similarity is
