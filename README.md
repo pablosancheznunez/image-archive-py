@@ -11,7 +11,6 @@
 **Images across digital archives: access, harmonisation, rights and analysis.**
 
 > Formerly `image-archives`: `pip install image-archive` and `import image_archive`.
-> Old code keeps working through the `image-archives` package, with a warning.
 
 `image-archive` brings images from museums, libraries and archives into one
 table, makes their rights explicit and measures what they look like, so that

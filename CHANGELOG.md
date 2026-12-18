@@ -6,6 +6,11 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Removed
+
+- The `image-archives` package, which only redirected to `image-archive`, is
+  no longer on PyPI; install `image-archive` and `import image_archive`.
+
 ### Changed
 
 - `dedup` and `embeddings` are copies of contentcoding, the core shared with
