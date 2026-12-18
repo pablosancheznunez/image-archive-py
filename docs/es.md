@@ -9,6 +9,7 @@ colecciones.
 ```bash
 pip install image-archive
 pip install "image-archive[notebook,people]"  # con gráficos y caras
+pip install "image-archive[app]"  # image-archive studio: image-archive app
 ```
 
 ## Primeros pasos
@@ -178,3 +179,11 @@ image-archive features fotos.csv -o medidas.csv
 image-archive report fotos.csv -o informe.html --features medidas.csv
 image-archive package fotos.csv -o datos --title "Mi estudio" --creator "Nombre Apellido"
 ```
+
+## Sin programar
+
+`image-archive app` abre **image-archive studio** en el navegador, en español o
+inglés: reunir fotografías (museos, IIIF, OAI-PMH, imágenes propias), verlas
+como láminas con su cartela, analizar derechos, décadas y procesos, autores,
+imágenes y textos, y exportar a Excel, un informe, un mapa interactivo, un
+paquete de datos y el código Python de cada paso ([más](studio.md)).

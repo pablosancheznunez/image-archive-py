@@ -48,6 +48,7 @@ duckdb = ["duckdb>=1.0"]
 parquet = ["pyarrow>=12"]
 people = ["opencv-python-headless>=4.8,<5"]
 plot = ["matplotlib>=3.6"]
+app = ["streamlit>=1.40", "altair>=5", "openpyxl>=3.1"]
 notebook = ["matplotlib>=3.6", "tqdm>=4.60", "ipython>=8"]
 docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.25"]
 dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.17,<0.18", "mypy>=1.8", "pandas-stubs", "types-requests", "pyarrow>=12", "matplotlib>=3.6", "opencv-python-headless>=4.8,<5", "statsmodels>=0.14", "duckdb>=1.0"]
@@ -105,6 +106,7 @@ ignore = ["D105", "D107", "D203", "D213", "RUF001", "RUF002", "RUF003"]
 "notebooks/*" = ["D", "E501"]
 "src/image_archive/packages.py" = ["E501"]  # the datasheet is a Markdown template
 "src/image_archive/explorer.py" = ["E501"]  # the page is an HTML template
+"src/image_archive/app.py" = ["E501"]  # interface text in two languages
 "src/image_archive/manuscript.py" = ["E501"]  # BibTeX entries and text templates
 "tests/test_manuscript.py" = ["D", "E501"]
 "tests/test_vision.py" = ["D", "E501"]

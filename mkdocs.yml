@@ -20,6 +20,7 @@ theme:
 
 nav:
   - Home: index.md
+  - Studio (web interface): studio.md
   - Guide:
       - Getting images: access.md
       - Rights and responsible use: rights.md

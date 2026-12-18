@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: python -m pip install -e ".[dev]"
+      - run: python -m pip install -e ".[dev,app]"
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy src
@@ -45,7 +45,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           allow-prereleases: true
-      - run: python -m pip install -e ".[dev]"
+      - run: python -m pip install -e ".[dev,app]"
       - run: pytest --cov=image_archive --cov-report=term --cov-report=xml
       - name: Oldest supported dependencies
         if: matrix.python == '3.10' && matrix.os == 'ubuntu-latest'

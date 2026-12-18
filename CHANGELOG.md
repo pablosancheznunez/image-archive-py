@@ -6,6 +6,17 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **image-archive studio**, the web interface for people who do not program
+  (`pip install "image-archive[app]"`, then `image-archive app`): gather
+  photographs from museum APIs, IIIF, OAI-PMH, your own images, saved tables
+  and projects; look at them as mounted prints with museum labels; analyse
+  rights, decades and processes, makers, the images and their texts; and
+  export to Excel, CSV, a permissions tracker, the HTML report, the
+  interactive map, a data package and the Python code of every step. In
+  Spanish and English.
+
 ### Removed
 
 - The `image-archives` package, which only redirected to `image-archive`, is

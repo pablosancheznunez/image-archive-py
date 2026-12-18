@@ -37,12 +37,22 @@ the visual style of an archive evolved.
 | **Scale** | resumable harvests, a disk cache, parallel measures, and `sql()` / `to_duckdb()` to query large tables and Parquet files with DuckDB |
 | **Share** | `package()` writes a data package to deposit (Frictionless, RO-Crate and a datasheet); `explore()` an interactive map of a collection; `report()` a self-contained HTML report; `export()` to CSV, TSV, JSON or Parquet with a data dictionary; `.save()` writes any analysis as CSV; `build_manifest()` writes a IIIF manifest of a selection |
 
+## Without programming
+
+`image-archive app` opens **image-archive studio** in the browser, in Spanish or
+English: gather photographs (museum APIs, IIIF, OAI-PMH, your own images),
+look at them as prints with their labels, analyse rights, decades and
+processes, makers, the images and their texts, and export to Excel, a report,
+an interactive map, a data package and the Python code of every step.
+
 ## Installation
 
 ```bash
 pip install image-archive
 # optional extras
 pip install "image-archive[notebook,people,parquet,embeddings]"
+# image-archive studio, the web interface: image-archive app
+pip install "image-archive[app]"
 # the development version
 pip install git+https://github.com/pablosancheznunez/image-archive-py
 ```

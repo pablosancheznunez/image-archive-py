@@ -167,9 +167,24 @@ def build_parser() -> argparse.ArgumentParser:
     pol = sub.add_parser("policy", help="check robots.txt and text and data mining reservations of a URL")
     pol.add_argument("url")
 
+    sub.add_parser("app", help="open image-archive studio, the web interface, in the browser")
     sub.add_parser("sources", help="list the supported sources")
     sub.add_parser("schema", help="describe the columns of image tables")
     return p
+
+
+def _run_app() -> int:
+    import importlib.util
+    import subprocess
+    from pathlib import Path
+
+    if importlib.util.find_spec("streamlit") is None:
+        print('The studio needs Streamlit: pip install "image-archive[app]"', file=sys.stderr)
+        return 1
+    from .studio.theme import STREAMLIT_FLAGS
+
+    app = Path(__file__).with_name("app.py")
+    return subprocess.call([sys.executable, "-m", "streamlit", "run", str(app), *STREAMLIT_FLAGS])
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -179,6 +194,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         http.configure(contact=args.contact)
     if args.workers:
         http.configure(workers=args.workers)
+    if args.command == "app":
+        return _run_app()
     import image_archive as ia
 
     try:
