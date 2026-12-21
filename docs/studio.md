@@ -18,8 +18,13 @@ anything permanently:
 uvx --from "image-archive[app]" image-archive app
 ```
 
-The studio opens in the browser, in Spanish or English (choose in the
-sidebar). It looks like a study room: the photographs hang as prints in
+Without a terminal: download the installer for
+[Windows](https://github.com/pablosancheznunez/image-archive-py/releases/latest/download/install-image-archive-windows.bat) or
+[macOS](https://github.com/pablosancheznunez/image-archive-py/releases/latest/download/install-image-archive-mac.command) and double-click it. It installs
+what is needed and opens the studio; run it again to open the studio another
+day.
+
+The studio opens in the browser, in English (Spanish is in the sidebar). It looks like a study room: the photographs hang as prints in
 white mounts, each with a museum label that says what it is, who made it,
 where it is held and whether it can be reused.
 
@@ -37,6 +42,11 @@ where it is held and whether it can be reused.
 * **My images**: image files from this computer, with their embedded
   metadata. They are copied to a temporary folder and do not leave the
   computer.
+* **My own catalogue (spreadsheet)**: any table of photographs (Excel or CSV,
+  any separator or encoding). Download the template or upload your own; the
+  studio guesses which column is the title, photographer, date, technique,
+  rights…, you check it, and dates, processes and rights are normalised
+  ([`read_spreadsheet()`](reference.md)).
 * **Saved table** written by image-archive, or **a project** saved in step 4.
 
 Tick *Add to the images I have* to put several archives together.
@@ -74,8 +84,21 @@ engine is `image_archive.studio.recipes`.
 | Makers | Nationality or gender of the photographers, with confidence intervals | `representation()` |
 | Images | Tone, colour, focus and exposure, palettes, repeated images | `features()`, `qc()`, `duplicates()`, `palette_strip()` |
 | Texts | Frequent terms and themes of titles, captions and descriptions | `text()` |
+| Sample and code | A stratified random sample with the sentence that reports it; coding its images here, one at a time, with a codebook built in a table; Krippendorff's alpha between coders | `stratified_sample()`, `codebook()`, `reliability()` |
+
+Under every result, *What it means and how to report it* explains the measure
+in plain words, gives a sentence to adapt for the paper and names its
+limitations.
 
 ## 4. Export
+
+* **Plate for the paper**: choose up to 12 photographs and the studio lays
+  them out with a letter each, and writes their captions with title, maker,
+  date, institution, accession and rights; images that are not open are
+  flagged as needing permission ([`plate()`](reference.md)).
+* **Paper draft (Word)**: the collection and the methods with their
+  references, a sentence, an APA table and a figure for each result,
+  limitations and data availability; figures as PNG (300 dpi) and SVG.
 
 * **Excel** with the image table and every table computed, **CSV** of the
   images, and a **permissions** tracker of what each image needs before it is

@@ -4,6 +4,29 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-21
+
+### Added
+
+- **Paper draft (Word)** in the studio: the collection and the methods with
+  references, a sentence, an APA table and a figure for each result,
+  limitations and data availability; figures as PNG (300 dpi) and SVG. The
+  ready questions' zip carries it too.
+- **What it means and how to report it** under every result in the studio.
+- **Own catalogues**: `read_spreadsheet()` reads any table of photographs, with
+  the columns guessed and checked in the studio, and a template.
+- Studio tab **Sample and code**: a stratified random sample with the sentence
+  that reports it, coding its images one at a time with a codebook built in a
+  table, and Krippendorff's alpha between coders.
+- **Plates** in the studio, with a caption, credit and rights line per
+  photograph.
+- Installers for Windows and macOS are attached to every release.
+
+### Changed
+
+- The studio opens in English (Spanish stays in the sidebar).
+- `plate()` does not blow up small images: cells shrink to the largest image.
+
 ## [0.5.0] - 2026-12-18
 
 ### Added
