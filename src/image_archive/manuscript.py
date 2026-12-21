@@ -605,6 +605,9 @@ def plate(
         raise ValueError(f"At most {len(labels)} photographs per plate.")
     from .plots import _thumbnail
 
+    images = {str(r["photo_id"]): _thumbnail(allowed[str(r["photo_id"])], side, square=False) for r in rows}
+    # Small images are not blown up (they would print blurred): the cells shrink to the largest of them.
+    side = min(side, max(max(im.size) for im in images.values()))
     n = len(rows)
     cols = min(columns, n)
     nrows = -(-n // cols)
@@ -618,7 +621,7 @@ def plate(
     captions, ids, to_clear = [], [], []
     for i, r in enumerate(rows):
         pid = str(r["photo_id"])
-        im = _thumbnail(allowed[pid], side, square=False)
+        im = images[pid]
         x0 = gap + (i % cols) * (side + gap)
         y0 = gap + (i // cols) * (side + label_h + gap)
         canvas.paste(im, (x0 + (side - im.width) // 2, y0 + (side - im.height) // 2))

@@ -93,6 +93,13 @@ METHODS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "Trends were tested with the Mann-Kendall test and Sen's slope.",
         ("mann1945", "kendall1975", "sen1968"),
     ),
+    "stratified_sample": (
+        "Para la codificación manual se extrajo una muestra aleatoria estratificada (Cochran, 1977); los estratos, "
+        "el reparto y la semilla figuran en el código.",
+        "For manual coding, a stratified random sample was drawn (Cochran, 1977); the strata, allocation and seed "
+        "are given in the code.",
+        ("cochran1977",),
+    ),
     "reliability": (
         "La fiabilidad entre codificadores se midió con el alfa de Krippendorff.",
         "Intercoder reliability was measured with Krippendorff's alpha.",
@@ -102,6 +109,7 @@ METHODS: dict[str, tuple[str, str, tuple[str, ...]]] = {
 
 #: References in plain text; keys found in :data:`image_archive.manuscript.METHOD_REFERENCES` also go to BibTeX.
 REFERENCES: dict[str, str] = {
+    "cochran1977": "Cochran, W. G. (1977). Sampling techniques (3rd ed.). Wiley.",
     "rightsstatements": "RightsStatements.org (2016). Rights statements for cultural heritage. https://rightsstatements.org",
     "shannon": "Shannon, C. E. (1948). A mathematical theory of communication. Bell System Technical Journal, 27(3), 379-423.",
     "jost": "Jost, L. (2006). Entropy and diversity. Oikos, 113(2), 363-375.",

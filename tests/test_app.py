@@ -82,3 +82,27 @@ def test_paper_draft() -> None:
     assert not at.exception, at.exception
     labels = [b.label for b in at.get("download_button")]
     assert "Draft (Word)" in labels and "Figures (PNG and SVG)" in labels
+
+
+def test_sample_code_and_plate() -> None:
+    at = start()
+    at.button[0].click().run()  # load the example
+    at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[2]).run()
+    assert not at.exception, at.exception
+    at.number_input(key="sample_n").set_value(4).run()
+    assert any("stratified random sample of 4" in i.value for i in at.info)
+    for coder in ("ana", "ben"):
+        at.text_input(key="image_coder").set_value(coder).run()
+        for _ in range(4):
+            for r in [r for r in at.radio if r.key and r.key.startswith("image:")]:
+                r.set_value(r.options[0])
+            at.button(key="image_next").click().run()
+            assert not at.exception, at.exception
+    assert any("Krippendorff" in c.value for c in at.caption)
+    at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[3]).run()
+    ids = at.multiselect(key="plate_ids").options[:2]
+    at.multiselect(key="plate_ids").set_value([o.split("(")[-1].rstrip(")") for o in ids]).run()
+    at.button(key="plate_go").click().run()
+    assert not at.exception, at.exception
+    assert "Plate (PNG, 300 dpi)" in [b.label for b in at.get("download_button")]
+    assert "ia.stratified_sample(" in at.code[0].value and "ia.plate(" in at.code[0].value
