@@ -135,6 +135,34 @@ def table(df: pd.DataFrame | pd.Series, height: int | None = None) -> None:
         st.dataframe(df, hide_index=True)
 
 
+def pick_columns(frame: pd.DataFrame, roles: list[Any]) -> dict[str, str | None] | None:
+    """Ask which column of someone's spreadsheet is which; return the choice, or None while a required one is missing."""
+    from image_archive.columns import apply_columns, guess_columns
+
+    guesses = guess_columns(frame, roles)
+    st.markdown(T("**¿Qué columna es cada cosa?** Lo he adivinado por los nombres y los valores; corrígelo si hace falta.",
+                  "**Which column is which?** Guessed from the names and values; correct it if needed."))  # fmt: skip
+    none = T("(ninguna)", "(none)")
+    options = [none, *map(str, frame.columns)]
+    mapping: dict[str, str | None] = {}
+    cells = st.columns(3)
+    for k, role in enumerate(roles):
+        guess = guesses.get(role.name)
+        label = T(*role.description).split(". ")[0].rstrip(".") + (" *" if role.required else "")
+        choice = cells[k % 3].selectbox(label, options, index=options.index(guess) if guess in options else 0,
+                                        key=f"column:{role.name}", help=T(*role.description))  # fmt: skip
+        mapping[role.name] = None if choice == none else choice
+    chosen = [r.name for r in roles if mapping[r.name]]
+    if chosen:
+        st.caption(T("Así se leerán las primeras filas:", "This is how the first rows will be read:"))
+        st.dataframe(apply_columns(frame.head(5), mapping)[chosen], hide_index=True)
+    missing = [T(*r.description).split(". ")[0].rstrip(".") for r in roles if r.required and not mapping[r.name]]
+    if missing:
+        st.warning(T("Falta indicar: ", "Still needed: ") + ", ".join(missing))
+        return None
+    return mapping
+
+
 def fail(where: str, error: Exception) -> NoReturn:
     """Say what went wrong and stop this page."""
     st.error(f"{where}: {error}")
@@ -192,6 +220,55 @@ with st.sidebar:
 
 
 # -- 1. gather -------------------------------------------------------------------------------------
+
+
+def own_spreadsheet(add: bool) -> None:
+    """Read someone's own catalogue of images, with the columns they name."""
+    from image_archive.columns import read_spreadsheet, template
+    from image_archive.studio.roles import ROLES
+
+    st.caption(
+        T(
+            "El inventario de tu archivo o colección en Excel, CSV, JSON o Parquet, una fila por imagen. Las fechas, "
+            "técnicas y derechos se normalizan como los de los archivos, para poder compararlos.",
+            "The inventory of your archive or collection in Excel, CSV, JSON or Parquet, one row per image. Dates, "
+            "techniques and rights are normalised as the archives' are, so they can be compared.",
+        )
+    )
+    st.download_button(
+        T("Plantilla vacía (Excel)", "Empty template (Excel)"),
+        template(ROLES, S.lang),
+        "image_archive_template.xlsx",
+    )
+    upload = st.file_uploader(
+        T("Tu hoja de cálculo", "Your spreadsheet"),
+        type=["xlsx", "xls", "csv", "tsv", "txt", "json", "jsonl", "parquet"],
+    )
+    if upload is None:
+        return
+    try:
+        frame = read_spreadsheet(upload.getvalue(), upload.name)
+    except Exception as e:
+        fail(T("Lectura", "Reading"), e)
+    mapping = pick_columns(frame, ROLES)
+    if mapping is None:
+        return
+    source = st.text_input(
+        T("Nombre corto de la colección", "Short name of the collection"), "own", max_chars=40
+    )
+    if not st.button(T("Leer", "Read"), type="primary"):
+        return
+    columns = {column: role for role, column in mapping.items() if column and column != role}
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / upload.name
+        path.write_bytes(upload.getvalue())
+        try:
+            found = ia.read_spreadsheet(path, columns, source=source or "own")
+        except Exception as e:
+            fail(T("Tabla", "Table"), e)
+    code = [f"table = ia.read_spreadsheet({upload.name!r}, {columns!r}, source={source or 'own'!r})"]
+    load(found, upload.name, code, add=add)
+    st.rerun()
 
 
 def page_gather() -> None:
@@ -363,6 +440,13 @@ def page_gather() -> None:
             st.rerun()
 
     elif source == 5:
+        kinds = [
+            T("Mi propio catálogo (hoja de cálculo)", "My own catalogue (spreadsheet)"),
+            T("Tabla de image-archive", "image-archive table"),
+        ]
+        if kinds.index(st.radio(T("Tipo de tabla", "Kind of table"), kinds, horizontal=True)) == 0:
+            own_spreadsheet(add)
+            return
         upload = st.file_uploader(
             T(
                 "Tabla escrita por image-archive (CSV, JSON, Parquet)",

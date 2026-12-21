@@ -10,15 +10,17 @@ guesses for the person to confirm, and :func:`apply_columns` renames them.
 
 from __future__ import annotations
 
+import csv
 import io
 import re
 import unicodedata
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 import pandas as pd
 
-__all__ = ["Role", "apply_columns", "guess_columns", "template"]
+__all__ = ["Role", "apply_columns", "guess_columns", "read_spreadsheet", "template"]
 
 
 @dataclass(frozen=True)
@@ -112,3 +114,50 @@ def template(roles: Sequence[Role], lang: str = "en") -> bytes:
         data.to_excel(xl, sheet_name="datos" if i == 0 else "data", index=False)
         guide.to_excel(xl, sheet_name="guía" if i == 0 else "guide", index=False)
     return out.getvalue()
+
+
+def read_spreadsheet(source: str | Path | bytes, name: str | None = None) -> pd.DataFrame:
+    """Read a spreadsheet as text columns: Excel, CSV or TSV (any separator), JSON or Parquet.
+
+    ``source`` is a path or the file's bytes (then ``name`` gives its
+    extension). CSV files are read in UTF-8 or, failing that, Windows-1252,
+    with the separator guessed (comma, semicolon, tab or bar), as Excel in
+    Spanish saves them with semicolons.
+    """
+    if isinstance(source, bytes):
+        data, suffix = source, Path(name or "").suffix.lower()
+    else:
+        path = Path(source)
+        data, suffix = path.read_bytes(), path.suffix.lower()
+    buffer = io.BytesIO(data)
+    if suffix in (".xlsx", ".xlsm", ".xls"):
+        return pd.read_excel(buffer, dtype=str)
+    if suffix == ".parquet":
+        return pd.read_parquet(buffer).astype("string").astype(object)
+    if suffix in (".json", ".jsonl", ".ndjson"):
+        return pd.read_json(buffer, lines=suffix != ".json", dtype=False).astype(object)
+    text = ""
+    for encoding in ("utf-8-sig", "cp1252", "latin-1"):  # latin-1 reads any byte
+        try:
+            text = data.decode(encoding)
+            break
+        except UnicodeDecodeError:
+            continue
+    return pd.read_csv(
+        io.StringIO(text), sep=_separator(text, suffix), dtype=str, keep_default_na=False, na_values=[""]
+    )
+
+
+def _separator(text: str, suffix: str) -> str:
+    """Guess the separator from the header line, where cells hold no separators of their own."""
+    if suffix == ".tsv":
+        return "\t"
+    header = text.lstrip().split("\n", 1)[0]
+    counts = {sep: header.count(sep) for sep in (",", ";", "\t", "|")}
+    best = max(counts, key=lambda k: counts[k])
+    if counts[best]:
+        return best
+    try:
+        return csv.Sniffer().sniff(text[:20000], delimiters=",;\t|").delimiter
+    except csv.Error:
+        return ","

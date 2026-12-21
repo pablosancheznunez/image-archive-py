@@ -20,6 +20,13 @@ __all__ = ["BIBTEX_KEYS", "METHODS", "REFERENCES", "methods_text"]
 
 #: Sentence for each function, in Spanish and English, and the references it cites.
 METHODS: dict[str, tuple[str, str, tuple[str, ...]]] = {
+    "read_spreadsheet": (
+        "El catálogo propio se importó de una hoja de cálculo, indicando qué columna contenía cada dato, y sus "
+        "fechas, procesos y derechos se normalizaron como los de los archivos.",
+        "The authors' own catalogue was imported from a spreadsheet, stating which column held each field, and "
+        "its dates, processes and rights were normalised as those of the archives.",
+        (),
+    ),
     "openness": (
         "Los derechos de cada registro se clasificaron como de reutilización abierta, con restricciones o "
         "desconocidos, a partir de la declaración de derechos del archivo, y se estimó qué obras deberían "

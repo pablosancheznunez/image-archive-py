@@ -159,3 +159,35 @@ def read_table(path: str | os.PathLike[str]) -> pd.DataFrame:
             encoding="utf-8-sig",
         )
     return conform(df)
+
+
+def read_spreadsheet(
+    path: str | os.PathLike[str],
+    columns: Mapping[str, str] | None = None,
+    *,
+    source: str = "own",
+) -> pd.DataFrame:
+    """Read your own catalogue of images from a spreadsheet (Excel, CSV with any separator, JSON or Parquet).
+
+    ``columns`` says which of your columns is which column of the image table:
+    ``{"Autor": "photographer", "Fecha": "date_text", "Técnica": "medium"}``
+    (see :func:`image_archive.schema`). Columns already named as in the table
+    need no entry. Dates, processes and rights are normalised as for the
+    archives; rows without ``source_id`` are numbered, and ``source`` names
+    the collection.
+    """
+    from .columns import read_spreadsheet as read_any
+    from .table import new_table
+
+    raw = read_any(Path(path))
+    rename = {k: v for k, v in (columns or {}).items() if k in raw.columns}
+    raw = raw.drop(columns=[v for v in rename.values() if v in raw.columns and v not in rename])
+    raw = raw.rename(columns=rename)
+    rows = []
+    for i, rec in enumerate(raw.to_dict("records"), start=1):
+        rec = {k: v for k, v in rec.items() if not (isinstance(v, float) and pd.isna(v))}
+        rec.setdefault("source", source)
+        rec.setdefault("source_id", str(i))
+        rec.setdefault("photo_id", f"{rec['source']}:{rec['source_id']}")
+        rows.append(rec)
+    return new_table(rows)

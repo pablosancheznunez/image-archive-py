@@ -20,7 +20,7 @@ import math
 import numbers
 import re
 import zipfile
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Any
@@ -36,6 +36,7 @@ __all__ = [
     "describe",
     "draft_note",
     "figure_files",
+    "flow_figure",
     "fmt",
     "pct",
     "unique_headings",
@@ -449,6 +450,57 @@ def _save(fig: Any, title: str, note: str) -> Figure:
     fig.savefig(svg, format="svg", bbox_inches="tight")
     plt.close(fig)
     return Figure(title, png.getvalue(), svg.getvalue(), note)
+
+
+def flow_figure(
+    steps: Sequence[tuple[str, int]],
+    removed: Mapping[int, tuple[str, int]] | None = None,
+    *,
+    title: str = "",
+    lang: str = "en",
+    note: str = "",
+) -> Figure:
+    """Draw a flow diagram in the manner of PRISMA: how many records went in at each step and why some left.
+
+    ``steps`` are ``(label, n)`` from top to bottom; ``removed[i]`` is the
+    ``(reason, n)`` of the records that left between step ``i`` and the next,
+    drawn to the side.
+    """
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    removed = dict(removed or {})
+    height = 1.25 * len(steps)
+    fig, ax = plt.subplots(figsize=(6.5, max(2.5, height)))
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, height)
+    ax.axis("off")
+    box = {"boxstyle": "square,pad=0.6", "facecolor": "white", "edgecolor": "#222222", "linewidth": 0.8}
+    ys = [height - 0.6 - 1.25 * i for i in range(len(steps))]
+    for i, (label, n) in enumerate(steps):
+        ax.text(
+            3.2,
+            ys[i],
+            f"{label}\n(n = {fmt(n, lang)})",
+            ha="center",
+            va="center",
+            fontsize=8.5,
+            bbox=box,
+            wrap=True,
+        )
+        if i + 1 < len(steps):
+            ax.annotate("", xy=(3.2, ys[i + 1] + 0.38), xytext=(3.2, ys[i] - 0.38),
+                        arrowprops={"arrowstyle": "-|>", "color": "#222222", "linewidth": 0.8})  # fmt: skip
+        if i in removed:
+            reason, k = removed[i]
+            middle = (ys[i] + ys[i + 1]) / 2 if i + 1 < len(steps) else ys[i] - 0.6
+            side = f"{reason}\n(n = {fmt(k, lang)})"
+            arrow = {"arrowstyle": "<|-", "color": "#222222", "linewidth": 0.8}
+            ax.annotate(side, xy=(3.2, middle), xytext=(8.0, middle), ha="center", va="center", fontsize=8,
+                        bbox=box, arrowprops=arrow)  # fmt: skip
+    return _save(fig, title, note)
 
 
 def auto_figure(

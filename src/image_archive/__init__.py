@@ -84,7 +84,7 @@ from .dedup import duplicates
 from .embeddings import Embeddings, embed
 from .example import example, sources
 from .explorer import explore
-from .files import dictionary, export, read_table
+from .files import dictionary, export, read_spreadsheet, read_table
 from .http import ArchiveError, configure
 from .iiif import build_manifest, iiif_image_url, iiif_region, parse_manifest, read_annotations, read_iiif
 from .images import ImageAccessWarning, read_image
@@ -282,6 +282,7 @@ __all__ = [
     "read_folder",
     "read_iiif",
     "read_image",
+    "read_spreadsheet",
     "read_table",
     "recipes",
     "register_source",
