@@ -447,7 +447,10 @@ def page_gather() -> None:
             T("Mi propio catálogo (hoja de cálculo)", "My own catalogue (spreadsheet)"),
             T("Tabla de image-archive", "image-archive table"),
         ]
-        if kinds.index(st.radio(T("Tipo de tabla", "Kind of table"), kinds, horizontal=True)) == 0:
+        if (
+            kinds.index(st.radio(T("Tipo de tabla", "Kind of table"), kinds, horizontal=True) or kinds[0])
+            == 0
+        ):
             own_spreadsheet(add)
             return
         upload = st.file_uploader(
@@ -920,7 +923,7 @@ def code_images_here(
                 st.warning(T("Responde a todas las preguntas.", "Answer every question."))
             else:
                 for name, value in answers.items():
-                    store[(book.title, coder, ids[i], name)] = value
+                    store[(book.title, coder, ids[i], name)] = str(value)
                 st.session_state[pos_key] = i + 1
                 st.rerun()
         if i > 0 and b2.button(T("Anterior", "Back"), key="image_back"):
@@ -975,7 +978,7 @@ def plate_section(t: pd.DataFrame) -> None:
         str(r.photo_id): f"{r.title or r.photo_id} ({r.photo_id})"
         for r in t[["photo_id", "title"]].itertuples()
     }
-    picked = st.multiselect(T("Fotografías", "Photographs"), list(names), format_func=names.get,
+    picked = st.multiselect(T("Fotografías", "Photographs"), list(names), format_func=lambda k: names.get(k, k),
                             max_selections=12, key="plate_ids")  # fmt: skip
     if not picked:
         return
