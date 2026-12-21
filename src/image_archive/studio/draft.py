@@ -61,8 +61,16 @@ def results_of(
                     continue  # a working table that the paper does not show
             else:
                 heading = known.get(name) or (EXPLAIN[fn].get("title", lang) if fn in EXPLAIN else name)
-                title = heading if titles[i].lower() in heading.lower() else f"{heading}: {titles[i][:1].lower()}{titles[i][1:]}"
-                limits = f"{EXPLAIN[fn].get('title', lang)}: {EXPLAIN[fn].get('limits', lang)}" if fn in EXPLAIN else ""
+                title = (
+                    heading
+                    if titles[i].lower() in heading.lower()
+                    else f"{heading}: {titles[i][:1].lower()}{titles[i][1:]}"
+                )
+                limits = (
+                    f"{EXPLAIN[fn].get('title', lang)}: {EXPLAIN[fn].get('limits', lang)}"
+                    if fn in EXPLAIN
+                    else ""
+                )
                 out.append(Result(f"{name}_{part}", title, value, measure_for(fn, part), limits))
                 continue
         explain = EXPLAIN.get(fn)

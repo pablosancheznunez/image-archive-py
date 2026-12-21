@@ -793,7 +793,9 @@ def tab_sample_code(t: pd.DataFrame) -> None:
     by = c1.multiselect(T("Estratos", "Strata"), candidates, default=candidates[:1], key="sample_by")
     n = int(c2.number_input(T("Tamaño", "Size"), 2, max(2, len(t)), min(30, len(t)), key="sample_n"))
     labels = {T(*v): k for k, v in ALLOCATIONS.items()}
-    allocation = labels[c3.selectbox(T("Reparto", "Allocation"), list(labels), key="sample_alloc") or next(iter(labels))]
+    allocation = labels[
+        c3.selectbox(T("Reparto", "Allocation"), list(labels), key="sample_alloc") or next(iter(labels))
+    ]
     seed = int(c4.number_input(T("Semilla", "Seed"), 1, 10_000, 1, key="sample_seed"))
     if not by:
         st.info(T("Elige al menos un estrato.", "Choose at least one stratum."))
