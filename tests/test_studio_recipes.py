@@ -31,7 +31,7 @@ def test_recipes_answer_on_the_example(recipe) -> None:
     assert set(results) == {s.name for s in recipe.steps} - {"table"}
     code = ["table = ia.example()"] + [s.code for s in recipe.steps]
     pytest.importorskip("openpyxl")
-    pack = zipfile.ZipFile(io.BytesIO(results_pack(recipe, table, results, code, lang="es")))
+    pack = zipfile.ZipFile(io.BytesIO(results_pack(recipe, table, results, code, lang="es", paper=False)))
     assert {"report.html", "tables.xlsx", "analysis.py", "methods.md", "references.bib"} <= set(
         pack.namelist()
     )

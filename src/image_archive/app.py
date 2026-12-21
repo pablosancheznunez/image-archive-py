@@ -38,7 +38,7 @@ st.set_page_config(page_title="image-archive studio", page_icon=":material/photo
 st.markdown(CSS, unsafe_allow_html=True)
 alt.theme.register("image_archive", enable=True)(altair_theme)  # type: ignore[arg-type]
 
-STATE: dict[str, Any] = {"lang": "es", "table": None, "code": [], "results": {}, "label": "", "cache": {}}
+STATE: dict[str, Any] = {"lang": "en", "table": None, "code": [], "results": {}, "label": "", "cache": {}}
 for key, value in STATE.items():
     if key not in st.session_state:
         st.session_state[key] = value if not isinstance(value, list | dict) else type(value)()
@@ -94,7 +94,34 @@ def compute(name: str, code: str, fn: Callable[[], Any]) -> Any:
         for k, v in result.tables.items():
             S.results[f"{name}_{k}"] = v
     record(code)
+    about(code, result)
     return result
+
+
+def about(code: str, result: Any = None) -> None:
+    """Explain a result: what it measures, a sentence to report it, its limits and what to watch in these data."""
+    from image_archive.paper import warnings as data_warnings
+    from image_archive.studio.explain import EXPLAIN, function_of, measure_for, summarise
+
+    fn = function_of(code)
+    e = EXPLAIN.get(fn or "")
+    notes: list[str] = []
+    if isinstance(result, pd.DataFrame | pd.Series) and len(result):
+        try:
+            notes = data_warnings(summarise(fn, result), S.lang, measure=measure_for(fn))
+        except Exception:  # a warning must never break the page
+            notes = []
+    if e is None and not notes:
+        return
+    with st.popover(
+        T("Qué significa y cómo contarlo", "What it means and how to report it"), icon=":material/help:"
+    ):
+        if e is not None:
+            st.markdown(f"**{e.get('title', S.lang)}.** {e.get('what', S.lang)}")
+            st.markdown(f"**{T('En el artículo', 'In the paper')}:** {e.get('report', S.lang)}")
+            st.markdown(f"**{T('Limitaciones', 'Limitations')}:** {e.get('limits', S.lang)}")
+        for note in notes:
+            st.warning(note, icon=":material/warning:")
 
 
 def table(df: pd.DataFrame | pd.Series, height: int | None = None) -> None:
@@ -138,8 +165,8 @@ WORDS = {
 with st.sidebar:
     st.title("image-archive studio")
     S.lang = {"Español": "es", "English": "en"}[
-        st.selectbox("Idioma / Language", ["Español", "English"], index=0 if S.lang == "es" else 1)
-        or "Español"
+        st.selectbox("Language · Idioma", ["English", "Español"], index=0 if S.lang == "en" else 1)
+        or "English"
     ]
     steps = [
         T("1. Reunir", "1. Gather"),
@@ -604,8 +631,10 @@ def ready_question(t: pd.DataFrame) -> None:
     if skipped:
         st.caption(T("Sin datos para: ", "No data for: ") + ", ".join(T(*s.heading) for s in skipped))
     headings = {s.name: T(*s.heading) for s in recipe.steps}
+    codes = {s.name: s.code for s in recipe.steps}
     for name, value in results.items():
         with st.expander(headings.get(name, name)):
+            about(codes.get(name, ""), value)
             for sub, df in tables_of({name: value}).items():
                 if len(tables_of({name: value})) > 1:
                     st.caption(sub.removeprefix(f"{name}_").replace("_", " "))
@@ -613,13 +642,16 @@ def ready_question(t: pd.DataFrame) -> None:
                     table(df, height=300)
                 else:
                     st.caption(T("Nada que señalar con estos datos.", "Nothing to report with these data."))
-    pack = results_pack(recipe, t, results, S.code, lang=S.lang, skipped=skipped)
+    packed = f"{key}:pack:{S.lang}"
+    if packed not in S.cache:
+        with st.spinner(T("Escribiendo el borrador del artículo…", "Writing the paper draft…")):
+            S.cache[packed] = results_pack(recipe, t, results, S.code, lang=S.lang, skipped=skipped)
     st.download_button(
         T(
-            "Descargar la respuesta (informe, tablas, código y métodos)",
-            "Download the answer (report, tables, code and methods)",
+            "Descargar la respuesta (informe, tablas, código, métodos y borrador en Word)",
+            "Download the answer (report, tables, code, methods and Word draft)",
         ),
-        pack,
+        S.cache[packed],
         f"{recipe.id}.zip",
         key="recipe_pack",
     )
@@ -653,6 +685,47 @@ def page_analyse() -> None:
 
 
 # -- 4. export -------------------------------------------------------------------------------------
+
+
+def paper_section(t: pd.DataFrame) -> None:
+    """Offer the Word draft of the paper and its figures, written on request (it takes a few seconds)."""
+    st.subheader(T("Borrador del artículo", "Paper draft"))
+    st.caption(
+        T(
+            "Un documento de Word con la colección y el método, sus referencias, una frase, una tabla APA y una "
+            "figura para cada resultado, las limitaciones y la disponibilidad de datos. Ábrelo, corrígelo y "
+            "escribe lo que falta.",
+            "A Word document with the collection and the method, their references, a sentence, an APA table and "
+            "a figure for each result, the limitations and the data availability statement. Open it, correct it "
+            "and write what is missing.",
+        )
+    )
+    if not S.results:
+        st.caption(
+            T(
+                "Analiza algo en los pasos anteriores para tener resultados que contar.",
+                "Analyse something in the earlier steps to have results to report.",
+            )
+        )
+        return
+    title = st.text_input(T("Título provisional", "Working title"), S.label or "", key="paper_title")
+    key = f"paper:{S.lang}:{title}:{len(S.code)}:{','.join(S.results)}"
+    if key not in S.cache and st.button(T("Escribir el borrador", "Write the draft"), type="primary"):
+        from image_archive.studio.draft import figures_zip, paper_draft
+
+        with st.spinner(
+            T("Escribiendo el borrador, las tablas y las figuras…", "Writing the draft, tables and figures…")
+        ):
+            S.cache[key] = (
+                paper_draft(S.results, S.code, t, lang=S.lang, title=title or None),
+                figures_zip(S.results, S.code, lang=S.lang),
+            )
+    if key in S.cache:
+        doc, figs = S.cache[key]
+        name = (S.label or "image-archive").replace(" ", "_")[:40]
+        d1, d2 = st.columns(2)
+        d1.download_button(T("Borrador (Word)", "Draft (Word)"), doc, f"{name}_paper.docx", type="primary")
+        d2.download_button(T("Figuras (PNG y SVG)", "Figures (PNG and SVG)"), figs, f"{name}_figures.zip")
 
 
 def page_export() -> None:
@@ -728,6 +801,8 @@ def page_export() -> None:
             "for example in Zenodo.",
         )
     )
+
+    paper_section(t)
 
     st.subheader(T("Texto de métodos", "Methods text"))
     st.caption(

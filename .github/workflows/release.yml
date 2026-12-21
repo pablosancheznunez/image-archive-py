@@ -53,3 +53,16 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  installers:
+    # The double-click installers in install/, attached to the release so that
+    # releases/latest/download/<file> always gives the current ones.
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release upload "${{ github.event.release.tag_name }}" install/install-* --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

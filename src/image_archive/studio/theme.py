@@ -36,6 +36,8 @@ STREAMLIT_FLAGS = [
     f"--theme.backgroundColor={COLOURS['mat']}",
     f"--theme.secondaryBackgroundColor={COLOURS['board']}",
     f"--theme.textColor={COLOURS['sepia']}",
+    "--server.showEmailPrompt=false",
+    "--browser.gatherUsageStats=false",
 ]
 
 _FONTS = (

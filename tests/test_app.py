@@ -20,7 +20,7 @@ def start() -> AppTest:
 def test_opens_on_gather() -> None:
     at = start()
     assert not at.exception
-    assert at.header[0].value == "Reunir imágenes"
+    assert at.header[0].value == "Gather images"
 
 
 def test_example_through_every_step() -> None:
@@ -44,28 +44,41 @@ def test_measure_images() -> None:
     at = start()
     at.button[0].click().run()
     at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[2]).run()
-    measure = next(b for b in at.button if b.label == "Medir las imágenes")
+    measure = next(b for b in at.button if b.label == "Measure the images")
     measure.click().run()
     assert not at.exception, at.exception
-    assert any("Control de calidad" in m.value for m in at.markdown)
+    assert any("Quality control" in m.value for m in at.markdown)
 
 
-def test_english() -> None:
+def test_spanish() -> None:
     at = start()
-    at.sidebar.selectbox[0].set_value("English").run()
-    assert at.header[0].value == "Gather images"
+    at.sidebar.selectbox[0].set_value("Español").run()
+    assert at.header[0].value == "Reunir imágenes"
 
 
 def test_ready_question_and_methods() -> None:
     at = start()
     at.button[0].click().run()
     at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[2]).run()
-    at.selectbox(key="recipe").set_value("¿Qué se puede reutilizar?").run()
-    next(b for b in at.button if b.label == "Responder").click().run()
+    at.selectbox(key="recipe").set_value("What can be reused?").run()
+    next(b for b in at.button if b.label == "Answer").click().run()
     assert not at.exception, at.exception
-    assert any("Hecho" in s.value for s in at.success)
+    assert any("Done" in s.value for s in at.success)
     assert "recipe_pack" in [b.key for b in at.get("download_button")]
     at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[3]).run()
     assert not at.exception, at.exception
     assert 'ia.diversity(table, "reuse", by="source")' in at.code[0].value
-    assert any("##### Métodos" in m.value for m in at.markdown)
+    assert any("##### Methods" in m.value for m in at.markdown)
+
+
+def test_paper_draft() -> None:
+    at = start()
+    at.button[0].click().run()
+    at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[2]).run()
+    at.selectbox(key="recipe").set_value("What can be reused?").run()
+    next(b for b in at.button if b.label == "Answer").click().run()
+    at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[3]).run()
+    next(b for b in at.button if b.label == "Write the draft").click().run()
+    assert not at.exception, at.exception
+    labels = [b.label for b in at.get("download_button")]
+    assert "Draft (Word)" in labels and "Figures (PNG and SVG)" in labels
