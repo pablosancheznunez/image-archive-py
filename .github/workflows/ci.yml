@@ -37,8 +37,7 @@ jobs:
         include:
           - os: windows-latest
             python: "3.13"
-          - os: macos-latest
-            python: "3.13"
+          # macOS runners stayed queued until cancelled; conda-forge builds and tests on macOS.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
