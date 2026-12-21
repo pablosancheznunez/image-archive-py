@@ -340,7 +340,7 @@ def describe(
     if s.kind == "time":
         d = df[[s.time, s.value]].dropna()
         if d[s.time].duplicated().any():
-            d = d.groupby(s.time, as_index=False)[s.value].agg("mean" if s.share else "sum")
+            d = pd.DataFrame(d.groupby(s.time, as_index=False)[s.value].agg("mean" if s.share else "sum"))
         d = d.sort_values(s.time)
         if len(d) < 2:
             return None
