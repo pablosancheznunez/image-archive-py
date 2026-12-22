@@ -196,9 +196,10 @@ WORDS = {
 
 def reference_section() -> None:
     """Show which reference tables are in use and let the person update them, without a new release."""
-    with st.expander(T("Datos de referencia", "Reference data"), icon=":material/update:"):
+    with st.expander(T("Datos de referencia", "Reference data")):
         info = ia.catalog_info()
         dates = info.loc[info["source"] == "updated", "retrieved"].dropna()
+        newest = str(dates.max())[:10]
         st.caption(
             T(
                 "Las tablas que usa image-archive: los archivos, los derechos, las técnicas y los países.",
@@ -206,7 +207,7 @@ def reference_section() -> None:
             )
             + " "
             + (
-                T(f"Actualizadas el {dates.max()[:10]}.", f"Updated on {dates.max()[:10]}.")
+                T(f"Actualizadas el {newest}.", f"Updated on {newest}.")
                 if len(dates)
                 else T(
                     "Son las que vinieron con el programa.", "They are the ones that came with the program."

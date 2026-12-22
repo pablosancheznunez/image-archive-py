@@ -1,3 +1,6 @@
 * text=auto eol=lf
 *.jpg binary
 *.png binary
+# Windows reads labels in .bat files reliably only with CRLF; macOS needs LF
+*.bat text eol=crlf
+*.command text eol=lf
