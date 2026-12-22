@@ -255,7 +255,8 @@ def reference_note() -> str:
     info = info[info["source"] == "updated"]
     if info.empty:
         return ""
-    names = "; ".join(f"{r.catalog} ({r.retrieved[:10]}, SHA-256 {r.sha256[:12]})" for r in info.itertuples())
+    rows = info[["catalog", "retrieved", "sha256"]].astype(str).to_numpy().tolist()
+    names = "; ".join(f"{name} ({day[:10]}, SHA-256 {digest[:12]})" for name, day, digest in rows)
     title = T("Datos de referencia", "Reference data")
     text = T(
         "Tablas de referencia de image-archive actualizadas: ", "Updated reference tables of image-archive: "
