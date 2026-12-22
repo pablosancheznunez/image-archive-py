@@ -166,9 +166,12 @@ def pick_columns(frame: pd.DataFrame, roles: list[Any]) -> dict[str, str | None]
     return mapping
 
 
-def fail(where: str, error: Exception) -> NoReturn:
-    """Say what went wrong and stop this page."""
-    st.error(f"{where}: {error}")
+def fail(where: str, error: Exception, *, source: bool = False) -> NoReturn:
+    """Say what went wrong and stop this page; with ``source``, that a site did not answer."""
+    if source:
+        source_failed(where, error)
+    else:
+        st.error(f"{where}: {error}")
     st.stop()
     raise AssertionError  # st.stop() does not return
 
@@ -189,6 +192,83 @@ WORDS = {
     },
     "en": {},
 }
+
+
+def reference_section() -> None:
+    """Show which reference tables are in use and let the person update them, without a new release."""
+    with st.expander(T("Datos de referencia", "Reference data"), icon=":material/update:"):
+        info = ia.catalog_info()
+        dates = info.loc[info["source"] == "updated", "retrieved"].dropna()
+        st.caption(
+            T(
+                "Las tablas que usa image-archive: los archivos, los derechos, las técnicas y los países.",
+                "The tables image-archive uses: archives, rights, processes and countries.",
+            )
+            + " "
+            + (
+                T(f"Actualizadas el {dates.max()[:10]}.", f"Updated on {dates.max()[:10]}.")
+                if len(dates)
+                else T(
+                    "Son las que vinieron con el programa.", "They are the ones that came with the program."
+                )
+            )
+        )
+        if st.button(T("Actualizar", "Update"), key="reference_update"):
+            with st.spinner(T("Descargando las tablas…", "Downloading the tables…")):
+                S.reference = ia.update_catalogs()["status"].tolist()
+            if "updated" in S.reference:
+                S.cache = {}
+            st.rerun()
+        if len(dates) and st.button(
+            T("Volver a las originales", "Go back to the originals"), key="reference_reset"
+        ):
+            ia.reset_catalogs()
+            S.cache, S.reference = {}, None
+            st.rerun()
+        status = S.get("reference")
+        if not status:
+            return
+        if any("differ" in s for s in status):
+            st.warning(
+                T(
+                    "Las tablas nuevas necesitan una versión más reciente de image-archive: abre otra vez el instalador.",
+                    "The new tables need a newer version of image-archive: run the installer again.",
+                )
+            )
+        elif any(s.startswith("not updated") for s in status):
+            st.warning(
+                T(
+                    "No se han podido descargar todas las tablas. Las que tenías siguen en uso; prueba más tarde.",
+                    "Not every table could be downloaded. The ones you had are still in use; try again later.",
+                )
+            )
+        elif "updated" in status:
+            st.success(T("Tablas actualizadas.", "Tables updated."))
+        else:
+            st.success(T("Ya tenías las últimas.", "You already had the latest."))
+
+
+def reference_note() -> str:
+    """Return the paragraph of the methods that says which updated tables were used (empty if none)."""
+    info = ia.catalog_info()
+    info = info[info["source"] == "updated"]
+    if info.empty:
+        return ""
+    names = "; ".join(f"{r.catalog} ({r.retrieved[:10]}, SHA-256 {r.sha256[:12]})" for r in info.itertuples())
+    title = T("Datos de referencia", "Reference data")
+    text = T(
+        "Tablas de referencia de image-archive actualizadas: ", "Updated reference tables of image-archive: "
+    )
+    return f"\n\n## {title}\n\n{text}{names}.\n"
+
+
+def source_failed(where: str, error: Exception) -> None:
+    """Say that a source did not answer and that the rest still works."""
+    st.error(f"{where}: {error}")
+    st.info(T(
+        "Lo que ya tenías sigue aquí. Puede ser un fallo pasajero de esta fuente: prueba dentro de un rato o usa otra.",
+        "What you already had is still here. This source may be down for a while: try again later or use another one.",
+    ))  # fmt: skip
 
 
 # -- sidebar ---------------------------------------------------------------------------------------
@@ -212,6 +292,7 @@ with st.sidebar:
     else:
         st.info(T("Empieza reuniendo imágenes.", "Start by gathering images."))
     st.divider()
+    reference_section()
     st.caption(
         T(
             "image-archive reúne las fotografías de museos, bibliotecas y archivos en una tabla, con sus "
@@ -354,7 +435,7 @@ def page_gather() -> None:
                         key=key or None,
                     )
                 except Exception as e:
-                    fail(names.get(where, where), e)
+                    fail(names.get(where, where), e, source=True)
             if found.empty:
                 st.warning(
                     T(
@@ -385,7 +466,7 @@ def page_gather() -> None:
                 try:
                     found = ia.read_iiif(url.strip(), follow=follow, max_manifests=int(limit))
                 except Exception as e:
-                    fail("IIIF", e)
+                    fail("IIIF", e, source=True)
             call = f"ia.read_iiif({url.strip()!r}, follow={follow}, max_manifests={int(limit)})"
             load(found, "IIIF", [f"table = {call}"], add=add)
             st.rerun()
@@ -405,7 +486,7 @@ def page_gather() -> None:
                 try:
                     found = ia.harvest(endpoint.strip(), set=subset.strip() or None, max_records=int(limit))
                 except Exception as e:
-                    fail("OAI-PMH", e)
+                    fail("OAI-PMH", e, source=True)
             call = (
                 f"ia.harvest({endpoint.strip()!r}, set={subset.strip() or None!r}, max_records={int(limit)})"
             )
@@ -1152,7 +1233,7 @@ def page_export() -> None:
             "did, with its references. Check it and add what only you know.",
         )
     )
-    methods = methods_text(S.code, t, lang=S.lang)
+    methods = methods_text(S.code, t, lang=S.lang) + reference_note()
     with st.container(border=True, height=420):
         st.markdown(methods.replace("## ", "##### "))
     m1, m2 = st.columns(2)

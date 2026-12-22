@@ -52,3 +52,13 @@ def test_update_reports_unreachable_tables():
 def test_unknown_catalog():
     with pytest.raises(ValueError, match="Unknown catalog"):
         ia.read_catalog("nope.csv")
+
+
+def test_the_default_model_is_a_table(monkeypatch):
+    monkeypatch.delenv("IMAGE_ARCHIVE_MODEL", raising=False)
+    shipped = ia.default_model()
+    with use_transport({URL + "models.csv": "provider,model\nanthropic,claude-next\n"}):
+        assert ia.update_catalogs("models.csv").loc[0, "status"] == "updated"
+    assert ia.default_model() == "claude-next"
+    ia.reset_catalogs()
+    assert ia.default_model() == shipped

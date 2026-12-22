@@ -35,6 +35,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from .catalogs import read_catalog
 from .http import _settings
 from .images import ImagesLike, image_inputs, read_image
 
@@ -482,9 +483,16 @@ def default_model() -> str:
     """Return the model used when a function is given neither ``ask`` nor ``model``.
 
     It is the one set with ``configure(model=...)``, else the environment
-    variable ``IMAGE_ARCHIVE_MODEL``, else :data:`DEFAULT_MODEL`.
+    variable ``IMAGE_ARCHIVE_MODEL``, else the one in the reference table
+    ``models.csv``, which :func:`image_archive.update_catalogs` keeps up to
+    date without a new release, else :data:`DEFAULT_MODEL`.
     """
-    return _settings.model or os.environ.get("IMAGE_ARCHIVE_MODEL") or DEFAULT_MODEL
+    return _settings.model or os.environ.get("IMAGE_ARCHIVE_MODEL") or _suggested_model() or DEFAULT_MODEL
+
+
+def _suggested_model() -> str | None:
+    models = read_catalog("models.csv").set_index("provider")["model"]
+    return str(models["anthropic"]) if "anthropic" in models.index else None
 
 
 def asker_for(model: str | None = None, *, effort: str | None = None) -> Asker:

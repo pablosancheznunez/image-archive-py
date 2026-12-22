@@ -52,3 +52,12 @@ jobs:
             gh issue create --title "$title" --body "$body"
           fi
           exit 1
+      - name: Close the issue once they work again
+        if: steps.tests.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(gh issue list --state open --search "Upcoming dependency versions break the tests in:title" --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue close "$number" --comment "The tests pass again with the newest dependencies."
+          fi

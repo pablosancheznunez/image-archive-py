@@ -45,6 +45,11 @@ ia.catalog_info()        # which copy of each table is in use, with its date and
 ia.reset_catalogs()      # go back to the tables shipped with the package
 ```
 
+The new tables are in use at once. In the studio, **Reference data** in the
+sidebar does the same with a button, says from which day the tables are, and
+goes back to the originals; the methods text names the updated tables, with
+their date and checksum.
+
 A downloaded table is kept only if it has exactly the columns (or fields) of
 the shipped one, so an update can never break the code that reads it.
 `update_catalogs(ref="v1.0.0")` takes the tables of a given release, for an
@@ -66,8 +71,27 @@ The environment variable `IMAGE_ARCHIVE_MODEL` does the same without
 touching the code, and `ia.default_model()` says which model is in use. A
 `model=` or `ask=` given to a function always wins.
 
+The default model is a table too, `models.csv`: when it is retired,
+`update_catalogs()` brings its successor. The name you set always wins.
+
+## Dependencies: installed in the versions that were tested
+
+The double-click installers use the versions of pandas, Streamlit and the rest
+listed in
+[`install/constraints.txt`](https://github.com/pablosancheznunez/image-archive-py/blob/main/install/constraints.txt),
+which the tests run against, so a new release of one of them cannot break a new
+installation. If they do not suit the Python on the computer, the latest ones
+are installed. With `pip` you can use the same list:
+
+```
+pip install -c https://raw.githubusercontent.com/pablosancheznunez/image-archive-py/main/install/constraints.txt "image-archive[app]"
+```
+
 ## Sources that change
 
 Archives change their APIs and pages without notice. Every week a live check
 on GitHub Actions asks each source and opens an issue when one breaks.
 
+A source is asked twice, and the issue is opened only when it fails two weeks in a
+row and closed when it recovers. In the studio, a source that does not answer
+leaves your data as they were, and the other sources and steps still work.

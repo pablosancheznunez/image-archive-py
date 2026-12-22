@@ -33,7 +33,7 @@ import pandas as pd
 
 from . import http
 from ._util import num1, plain_text, str1, strs, to_json, utc_now
-from .catalogs import read_catalog
+from .catalogs import on_change, read_catalog
 from .policy import RobotsRules, parse_robots, robots_allowed, site_policy
 from .table import new_table
 
@@ -420,6 +420,9 @@ def _wpp_label(label: str | None) -> dict[str, Any]:
 @lru_cache(maxsize=1)
 def _countries() -> pd.DataFrame:
     return read_catalog("countries.csv")
+
+
+on_change(_countries.cache_clear)
 
 
 def country_in_text(text: str | None) -> str | None:

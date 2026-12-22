@@ -106,3 +106,19 @@ def test_sample_code_and_plate() -> None:
     assert not at.exception, at.exception
     assert "Plate (PNG, 300 dpi)" in [b.label for b in at.get("download_button")]
     assert "ia.stratified_sample(" in at.code[0].value and "ia.plate(" in at.code[0].value
+
+
+def test_reference_data_can_be_updated(monkeypatch, tmp_path) -> None:
+    import pandas as pd
+
+    import image_archive as pkg
+
+    monkeypatch.setenv("IMAGE_ARCHIVE_DATA", str(tmp_path))
+    answers = iter([["updated"], ["not updated: timeout"], ["not updated: its columns differ"]])
+    monkeypatch.setattr(pkg, "update_catalogs", lambda: pd.DataFrame({"status": next(answers)}))
+    at = start()
+    expected = [("success", "Tables updated"), ("warning", "still in use"), ("warning", "newer version")]
+    for kind, text in expected:
+        at.button(key="reference_update").click().run()
+        assert not at.exception, at.exception
+        assert any(text in m.value for m in getattr(at.sidebar, kind))

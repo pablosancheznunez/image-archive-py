@@ -10,7 +10,13 @@ export PATH="$HOME/.local/bin:$PATH"
 if ! command -v uv >/dev/null 2>&1; then
   curl -LsSf https://astral.sh/uv/install.sh | sh
 fi
-if ! uv tool install --upgrade --python 3.12 "image-archive[app]"; then
+# First with the versions image-archive was tested with; if that fails, with the latest ones.
+tested="$(mktemp -d)/constraints.txt"
+install_tested() {
+  curl -fsSL -o "$tested" https://raw.githubusercontent.com/pablosancheznunez/image-archive-py/main/install/constraints.txt &&
+    uv tool install --upgrade --python 3.12 --constraints "$tested" "image-archive[app]"
+}
+if ! install_tested && ! uv tool install --upgrade --python 3.12 "image-archive[app]"; then
   echo
   echo "  Installation failed. Check the internet connection and try again."
   read -r -p "  Press Enter to close "

@@ -2,8 +2,9 @@
 
 The package ships with reference tables: the archives it knows, the
 photographic processes and their Getty AAT terms, rights statements, themes,
-countries and stop words. Archives change their terms and addresses more often
-than the package needs new code, so these tables can be updated on their own:
+countries, stop words and the vision model used by default. Archives change
+their terms and addresses more often than the package needs new code, so these
+tables can be updated on their own:
 
 >>> import image_archive as ia
 >>> ia.update_catalogs()          # doctest: +SKIP
@@ -26,7 +27,7 @@ import io
 import json
 import os
 import sys
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from datetime import datetime, timezone
 from importlib import resources
 from pathlib import Path
@@ -59,10 +60,23 @@ CATALOGS: tuple[str, ...] = (
     "themes.csv",
     "countries.csv",
     "stopwords.csv",
+    "models.csv",
 )
 """Tables that :func:`update_catalogs` can update."""
 
 _RECORD = "catalogs.json"
+_REFRESH: list[Callable[[], object]] = []
+
+
+def on_change(refresh: Callable[[], object]) -> Callable[[], object]:
+    """Register a function that reloads a table kept in memory when the tables change."""
+    _REFRESH.append(refresh)
+    return refresh
+
+
+def _refresh() -> None:
+    for refresh in _REFRESH:
+        refresh()
 
 
 def data_dir() -> Path:
@@ -200,8 +214,8 @@ def update_catalogs(names: str | Iterable[str] | None = None, *, ref: str = "mai
 
     Notes
     -----
-    Tables already loaded in this session keep their values until Python is
-    restarted.
+    The new tables are in use at once, and stay in use in later sessions until
+    :func:`reset_catalogs`.
 
     """
     chosen = [names] if isinstance(names, str) else list(names or CATALOGS)
@@ -237,6 +251,7 @@ def update_catalogs(names: str | Iterable[str] | None = None, *, ref: str = "mai
     if record:
         folder.mkdir(parents=True, exist_ok=True)
         (folder / _RECORD).write_text(json.dumps(record, indent=2), encoding="utf-8")
+    _refresh()
     return pd.DataFrame(rows, columns=["catalog", "status", "rows", "sha256"])
 
 
@@ -256,6 +271,7 @@ def reset_catalogs(names: str | Iterable[str] | None = None) -> None:
         path.write_text(json.dumps(record, indent=2), encoding="utf-8")
     else:
         path.unlink(missing_ok=True)
+    _refresh()
 
 
 def catalog_info() -> pd.DataFrame:
