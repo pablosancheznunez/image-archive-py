@@ -24,7 +24,7 @@ stable. Open an issue first.
 
 The vocabularies in `src/image_archive/data/processes.csv` and `rights.csv`
 are shared with the R package
-[photoarchive](https://github.com/pablosancheznunez/photoarchive). Changes
+`photoarchive`. Changes
 must be made to both, with the Getty AAT identifier of new processes and
 examples of the text that should match.
 
