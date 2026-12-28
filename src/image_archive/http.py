@@ -225,7 +225,7 @@ def _requests_transport(url: str, headers: Mapping[str, str], timeout: float) ->
     try:
         r = requests.get(url, headers=dict(headers), timeout=timeout, allow_redirects=True)
     except requests.RequestException as e:
-        return Response(url, None, b"", {}, f"{type(e).__name__}: {e}")
+        return Response(url, None, b"", {}, _redact(f"{type(e).__name__}: {e}"))
     return Response(url, r.status_code, r.content, dict(r.headers))
 
 
@@ -318,8 +318,18 @@ def get(
     if cache and res.ok:
         f = _cache_file(url)
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_bytes(res.body)
+        write_whole(f, res.body)
     return res
+
+
+def write_whole(path: Path, body: bytes) -> None:
+    """Write a cached file in one step, so that an interrupted run never leaves half of it."""
+    part = path.with_name(f"{path.name}.{os.getpid()}-{threading.get_ident()}.part")
+    part.write_bytes(body)
+    try:
+        part.replace(path)
+    except OSError:  # Windows: another thread is reading the same answer, already stored
+        part.unlink(missing_ok=True)
 
 
 class ArchiveError(RuntimeError):
@@ -333,10 +343,11 @@ def _check(res: Response) -> Response:
     return res
 
 
-def _redact(url: str) -> str:
+def _redact(text: str) -> str:
+    """Hide the keys in a URL, or in an error message that quotes one."""
     import re
 
-    return re.sub(r"((?:api_?key|wskey|key|token)=)[^&]+", r"\1***", url, flags=re.IGNORECASE)
+    return re.sub(r"((?:api_?key|wskey|key|token)=)[^&\s]+", r"\1***", text, flags=re.IGNORECASE)
 
 
 def get_json(url: str, **kwargs: Any) -> Any:

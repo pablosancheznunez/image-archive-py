@@ -137,3 +137,17 @@ def test_requests_transport_returns_responses(monkeypatch):
     monkeypatch.setattr(requests, "get", lambda *a, **k: Fake())
     r = ORIGINAL_TRANSPORT("https://x.org", {}, 1)
     assert r.ok and r.body == b"ok" and r.header("content-type") == "text/plain"
+
+
+def test_keys_do_not_reach_error_messages(monkeypatch):
+    import requests
+    from conftest import ORIGINAL_TRANSPORT
+
+    def fail(url, **kwargs):
+        raise requests.ConnectionError(f"Max retries exceeded with url: {url} (Caused by timeout)")
+
+    monkeypatch.setattr(http, "_requests_transport", ORIGINAL_TRANSPORT)
+    monkeypatch.setattr(requests, "get", fail)
+    with pytest.raises(http.ArchiveError) as e:
+        http.get_json("https://keys.example.org/s?q=a&wskey=SECRET")
+    assert "SECRET" not in str(e.value) and "Caused by timeout" in str(e.value)

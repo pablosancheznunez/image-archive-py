@@ -120,9 +120,9 @@ def stratified_sample(
         name = str(key)
         if k <= 0:
             continue
-        idx = strata.index[strata.to_numpy() == name]
-        pick = rng.choice(len(idx), size=int(k), replace=False)
-        part = table.loc[idx[np.sort(pick)]].copy()
+        rows = np.flatnonzero(strata.to_numpy() == name)  # positions: labels may repeat after a concat
+        pick = rng.choice(len(rows), size=int(k), replace=False)
+        part = table.iloc[rows[np.sort(pick)]].copy()
         part["stratum"] = name
         part["stratum_size"] = size_of[name]
         part["stratum_n"] = int(k)

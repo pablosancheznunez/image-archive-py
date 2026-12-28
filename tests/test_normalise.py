@@ -127,3 +127,9 @@ def test_rights_vocabulary():
 )
 def test_parse_cm(text, expected):
     assert parse_cm(text) == expected
+
+
+def test_full_dates_are_not_read_as_ranges():
+    got = ia.parse_dates(["1905-07-01", "2005-07-12", "1905/07/01", "1876-77", "1910-12"])
+    assert got["start"].tolist() == [1905, 2005, 1905, 1876, 1910]
+    assert got["end"].tolist() == [1905, 2005, 1905, 1877, 1912]

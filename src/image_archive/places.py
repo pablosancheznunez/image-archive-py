@@ -196,7 +196,7 @@ def geocode(
         if q in by_id:
             lat, lon, label = by_id[q]
             out.loc[i, ["lat", "lon", "geo_source", "geo_match"]] = [lat, lon, f"wikidata:{q}", label]
-    done = out["geo_source"].notna() & (out["geo_source"] != "record") | (had & ~overwrite)
+    done = out["geo_source"].notna() & (out["geo_source"] != "record") | (had & (not overwrite))
     texts = out.loc[~done, "place_text"].map(lambda v: None if is_missing(v) else str(v).strip())
     found: dict[str, tuple[float, float, str, str | None]] = {}
     for text in texts.dropna().unique():

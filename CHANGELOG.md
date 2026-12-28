@@ -4,6 +4,19 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.7.1] - 2026-12-28
+
+### Fixed
+
+- Full dates such as 1905-07-01 were read as ranges of years (1905-1907); now they give
+  one year. Check the results if your collection has dates like these.
+- Coding sheets saved by Excel keep the categories "None" and "NA", and CSV files saved
+  by Excel in Spanish (semicolons, Windows accents) can be read.
+- Error messages no longer show API keys.
+- `stratified_sample()` gives the right size when the table has repeated row labels.
+- Ready for Python 3.16.
+- The live and dependency checks on GitHub Actions run on request, not every week.
+
 ## [0.7.0] - 2026-12-22
 
 ### Changed

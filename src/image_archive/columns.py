@@ -131,7 +131,8 @@ def read_spreadsheet(source: str | Path | bytes, name: str | None = None) -> pd.
         data, suffix = path.read_bytes(), path.suffix.lower()
     buffer = io.BytesIO(data)
     if suffix in (".xlsx", ".xlsm", ".xls"):
-        return pd.read_excel(buffer, dtype=str)
+        # Only empty cells are missing: "NA" or "None" may be a category or a name.
+        return pd.read_excel(buffer, dtype=str, keep_default_na=False, na_values=[""])
     if suffix == ".parquet":
         return pd.read_parquet(buffer).astype("string").astype(object)
     if suffix in (".json", ".jsonl", ".ndjson"):

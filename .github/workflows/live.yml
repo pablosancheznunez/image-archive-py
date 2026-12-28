@@ -1,11 +1,9 @@
 name: Live check
 
-# Every Monday, one small request to each archive. When a source fails two
-# weeks in a row, an issue is opened (or updated) with the report.
+# Run by hand from the Actions tab (it is not scheduled): one small request to each archive. When a source fails in two
+# runs in a row, an issue is opened (or updated) with the report.
 
 on:
-  schedule:
-    - cron: "17 6 * * 1"
   workflow_dispatch:
 
 permissions:

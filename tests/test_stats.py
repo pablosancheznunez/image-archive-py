@@ -117,3 +117,9 @@ def test_regression_with_clusters_and_mixed_model():
     mm = ia.mixed_model("y ~ x", d.dropna(), groups="archive").set_index("term")
     assert mm.loc["x", "estimate"] == pytest.approx(2, abs=0.1)
     assert float(np.asarray(mm.attrs["random_variance"]).ravel()[0]) > 0.3
+
+
+def test_stratified_sample_of_a_table_with_repeated_labels():
+    table = pd.concat([pd.DataFrame({"source": ["a"] * 10, "n": range(k, k + 10)}) for k in (0, 10)])
+    out = ia.stratified_sample(table, "source", 6)
+    assert len(out) == 6 and out["n"].is_unique

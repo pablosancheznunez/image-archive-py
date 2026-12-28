@@ -1,13 +1,11 @@
 name: Upcoming dependencies
 
-# Every Monday, run the tests against the newest releases and pre-releases of
+# Run by hand from the Actions tab (it is not scheduled): run the tests against the newest releases and pre-releases of
 # every dependency (pandas, numpy, Streamlit, Altair, MCP...). If something is
 # about to break, an issue is opened (or updated) before users meet it, so the
 # package only needs a release when a dependency really changes.
 
 on:
-  schedule:
-    - cron: "47 6 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -36,7 +34,7 @@ jobs:
         run: |
           title="Upcoming dependency versions break the tests"
           versions=$(python -m pip list --format=freeze | grep -iE '^(pandas|numpy|streamlit|altair|mcp|requests|pillow|networkx|openpyxl)==' | tr '\n' ' ')
-          body="The weekly run against the newest dependencies failed on $(date -u +%Y-%m-%d).
+          body="The run against the newest dependencies failed on $(date -u +%Y-%m-%d).
 
           Versions: $versions
 

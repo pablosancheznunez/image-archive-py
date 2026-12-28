@@ -36,6 +36,7 @@ import numpy as np
 import pandas as pd
 
 from .catalogs import read_catalog
+from .columns import read_spreadsheet
 from .http import _settings
 from .images import ImagesLike, image_inputs, read_image
 
@@ -365,11 +366,7 @@ def read_codes(
             if path.suffix.lower() == ".json":
                 frames.append(_label_studio_codes(json.loads(path.read_text("utf-8"))))
                 continue
-            d = (
-                pd.read_excel(path, dtype=str)
-                if path.suffix.lower() in (".xlsx", ".xls")
-                else pd.read_csv(path, dtype=str, keep_default_na=False)
-            )
+            d = read_spreadsheet(path)  # also CSV files that Excel saved with semicolons
         if {"variable", "value"} <= set(d.columns):
             long = d[[c for c in CODE_COLUMNS if c in d.columns]].copy()
         else:
@@ -386,7 +383,7 @@ def read_codes(
             )
         if "coder" not in long or long["coder"].fillna("").eq("").all():
             long["coder"] = name or "coder"
-        long["coder"] = long["coder"].replace("", name or "coder")
+        long["coder"] = long["coder"].fillna("").replace("", name or "coder")
         frames.append(long)
     out = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=CODE_COLUMNS)
     out["value"] = out["value"].astype("object").where(out["value"].notna(), None)

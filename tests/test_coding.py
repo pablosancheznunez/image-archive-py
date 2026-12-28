@@ -262,3 +262,15 @@ def test_openai_asker_parses_answer(monkeypatch):
     assert out == {"scene": "street", "_model": "qwen"}
     assert sent["url"].endswith("/chat/completions")
     assert "response_format" not in sent["body"]
+
+
+def test_sheets_saved_by_excel(tmp_path):
+    pytest.importorskip("openpyxl")
+    book = ia.codebook({"frame": {"question": "Frame?", "categories": ["None", "risk"]}})
+    pd.DataFrame({"photo_id": ["1", "2"], "coder": "ana", "frame": ["None", "risk"]}).to_excel(
+        tmp_path / "a.xlsx", index=False
+    )
+    (tmp_path / "b.csv").write_bytes("photo_id;coder;frame\n1;José;risk\n".encode("cp1252"))
+    codes = ia.read_codes([tmp_path / "a.xlsx", tmp_path / "b.csv"], book=book)
+    assert codes["value"].tolist() == ["None", "risk", "risk"]
+    assert codes["coder"].tolist() == ["ana", "ana", "José"]

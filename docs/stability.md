@@ -89,9 +89,9 @@ pip install -c https://raw.githubusercontent.com/pablosancheznunez/image-archive
 
 ## Sources that change
 
-Archives change their APIs and pages without notice. Every week a live check
-on GitHub Actions asks each source and opens an issue when one breaks.
+Archives change their APIs and pages without notice. A live check on
+GitHub Actions, run on request, asks each source and opens an issue when one breaks.
 
-A source is asked twice, and the issue is opened only when it fails two weeks in a
+A source is asked twice, and the issue is opened only when it fails in two runs in a
 row and closed when it recovers. In the studio, a source that does not answer
 leaves your data as they were, and the other sources and steps still work.
