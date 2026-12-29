@@ -32,7 +32,11 @@ same call continues from the last page. `download()` resumes by itself:
 images already in the folder are not requested again, files appear only when
 complete, and `manifest.csv` grows image by image.
 
-## A cache on disk
+## Nothing stays on disk unless you ask
+
+Pages already read are kept in memory and collection files in a temporary
+folder; both go when Python closes. To keep them between sessions, give a
+folder:
 
 ```python
 ia.configure(cache="~/.cache/image-archive")
@@ -44,8 +48,8 @@ the folder to fetch everything anew.
 
 ## Whole collections, once
 
-`bulk()` downloads a museum's collection file once and keeps it. The first
-read builds the table of photographs and keeps it too: reading the National
+With such a folder, `bulk()` downloads a museum's collection file once and
+keeps it. The first read builds the table of photographs and keeps it too: reading the National
 Gallery of Art's 23,301 photographs again takes 0.7 seconds instead of 15.
 `bulk(..., update=True)` asks the museum (one HEAD request) whether the file
 has changed and downloads it again only if so. Every row records when the

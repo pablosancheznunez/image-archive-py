@@ -150,7 +150,7 @@ image-archive policy https://www.example.org/collection
 * **Provenance.** Every record keeps the request URL, the date of retrieval
   and the full original record (`source_record`). API keys are never stored.
 * **Polite access.** Requests identify the package and your contact, are
-  spaced per host, honour `Retry-After`, and can be cached on disk.
+  spaced per host, honour `Retry-After`, and are kept on disk only if you give a folder.
   `site_policy()` reads robots.txt (RFC 9309) and TDM reservations (TDMRep).
 * **Measures are proxies.** Saliency, harmony or "complexity" are
   computational descriptions, not judgements of quality. Embeddings carry the

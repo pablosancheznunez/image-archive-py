@@ -8,7 +8,7 @@ Identify yourself first; archives ask for it and it is polite:
 
 ```python
 import image_archive as ia
-ia.configure(contact="you@example.org", cache="~/.cache/image-archive")
+ia.configure(contact="you@example.org")
 ```
 
 ## IIIF
@@ -56,7 +56,7 @@ Biblioteca Virtual del Patrimonio Bibliográfico (Spain).
 ## Whole collections in one file
 
 The Met, MoMA, the Cleveland Museum of Art and the National Gallery of Art
-(Washington) publish their whole collection as CSV files. `bulk()` downloads it once to the cache and keeps the
+(Washington) publish their whole collection as CSV files. `bulk()` downloads it and reads the
 photographs: every photograph the museum holds, not only what a search
 returns.
 

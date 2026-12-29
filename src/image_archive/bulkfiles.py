@@ -120,7 +120,8 @@ def _fetch(url: str, dest: Path, update: bool, label: str, size: str) -> None:
     if dest.exists() and not (update and _changed(url, dest)):
         return
     warnings.warn(
-        f"Downloading {label} ({size}) to {dest.parent}; it is reused next time.",
+        f"Downloading {label} ({size}). It is deleted when Python closes, unless "
+        "configure(cache=...) gives a folder to keep it.",
         stacklevel=4,
     )
     _download(url, dest)
@@ -193,9 +194,9 @@ def bulk(
         Art, Washington).
     file
         A file already downloaded (for ``"nga"``, the folder with its four
-        files). If ``None``, the files are downloaded once to the cache
-        folder (``configure(cache=...)``, or ``~/.cache/image-archive``) and
-        reused afterwards.
+        files). If ``None``, the files are downloaded to the folder given to
+        ``configure(cache=...)`` and reused afterwards; without it, to a
+        temporary folder that is deleted when Python closes.
     max_results
         Maximum number of photographs.
     chunksize

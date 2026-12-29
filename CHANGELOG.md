@@ -4,6 +4,17 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Nothing is left on the computer unless you ask. Pages already read were kept in the temporary
+  folder, and collection files (up to 340 MB) in `~/.cache/image-archive`; now pages stay in memory
+  and files in a temporary folder that is deleted when Python closes. To keep them between
+  sessions, as before: `ia.configure(cache="~/.cache/image-archive")`. The old folders can be
+  deleted.
+- Images uploaded to the web interface are deleted when it closes.
+
 ## [0.7.3] - 2026-12-29
 
 ### Fixed

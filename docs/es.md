@@ -18,7 +18,7 @@ pip install "image-archive[app]"  # image-archive studio: image-archive app
 import image_archive as ia
 
 # Los archivos piden que quien descarga se identifique: un correo o una web.
-ia.configure(contact="https://tu-proyecto.example", cache="~/.cache/image-archive")
+ia.configure(contact="https://tu-proyecto.example")
 
 fotos = ia.example()                  # 20 fotografías de dominio público, sin conexión
 fotos[["title", "photographer", "date_text", "process", "reuse"]]

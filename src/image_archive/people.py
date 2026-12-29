@@ -62,7 +62,7 @@ def _yunet_model() -> Path:
     import requests
 
     warnings.warn(
-        f"Downloading the YuNet face detector (230 KB) to {path.parent}; it is reused next time.",
+        f"Downloading the YuNet face detector (230 KB) to {path.parent}.",
         stacklevel=4,
     )
     r = requests.get(YUNET_URL, headers={"User-Agent": http.user_agent()}, timeout=http._settings.timeout)

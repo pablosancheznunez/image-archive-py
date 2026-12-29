@@ -511,7 +511,7 @@ def page_gather() -> None:
             accept_multiple_files=True,
         )
         if files and st.button(T("Leer las imágenes", "Read the images"), type="primary"):
-            folder = Path(tempfile.mkdtemp(prefix="image_archive_studio_"))
+            folder = Path(tempfile.mkdtemp(dir=ia.http.session_folder()))
             for f in files:
                 (folder / Path(f.name).name).write_bytes(f.getvalue())
             try:
