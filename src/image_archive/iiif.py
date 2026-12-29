@@ -240,7 +240,9 @@ def parse_manifest(doc: Mapping[str, Any], url: str | None = None) -> pd.DataFra
                 "title": title,
                 "photographer": maker_name.strip() or None,
                 "photographer_bio": maker if maker_bio.strip() else None,
-                "date_text": _pick(cmd, "^date|creat|publication|issued|fecha|datum|^year|año")
+                "date_text": _pick(
+                    cmd, r"^date|^created?\b(?! by)|creation|publication|issued|fecha|datum|^year|año"
+                )
                 or str1(doc.get("navDate")),
                 "medium": _pick(cmd, "medium|technique|técnica|material|format|physical"),
                 "place_text": _pick(cmd, "place|location|lugar|spatial|coverage|country|país"),
@@ -313,7 +315,7 @@ def read_iiif(
         ``manifest``, ``label`` and ``type``.
 
     """
-    doc = http.get_json(url, delay=delay, cache=True)
+    doc = http.get_object(url, delay=delay, cache=True)
     if _type(doc) == "Collection":
         items = doc.get("items") or [*(doc.get("manifests") or []), *(doc.get("collections") or [])]
         listing = pd.DataFrame(

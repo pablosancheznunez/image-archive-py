@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import os
 import re
 import threading
@@ -377,6 +378,9 @@ def download(
     root.mkdir(parents=True, exist_ok=True)
     skipped = 0
     tasks: list[tuple[Any, str, Path, pd.Series, bool]] = []
+    names: dict[str, str] = {}
+    wanted: dict[Path, Any] = {}
+    again: list[tuple[Any, Any]] = []
     for i, r in out.iterrows():
         first, second = (
             ("image_thumbnail", "image_url") if size == "thumbnail" else ("image_url", "image_thumbnail")
@@ -399,7 +403,15 @@ def download(
             )
         m = re.search(r"\.(jpe?g|png|tiff?)(\?.*)?$", str(url), re.IGNORECASE)
         ext = m.group(1).lower() if m else "jpg"
-        dest = sub / (re.sub(r"[^A-Za-z0-9_.-]", "_", str(r["photo_id"])) + "." + ext)
+        pid = str(r["photo_id"])
+        name = re.sub(r"[^A-Za-z0-9_.-]", "_", pid)
+        if not pid.isascii() or names.setdefault(name.lower(), pid) != pid:  # another record has this name
+            name += "_" + hashlib.sha256(pid.encode("utf-8")).hexdigest()[:8]
+        dest = sub / f"{name}.{ext}"
+        if dest in wanted:  # the same record twice
+            again.append((i, wanted[dest]))
+            continue
+        wanted[dest] = i
         if dest.exists():  # downloaded before (this is how an interrupted download resumes)
             out.at[i, "image_local"] = dest.resolve().as_posix()
             continue
@@ -439,6 +451,8 @@ def download(
         for i, done in progress(pool.map(fetch, tasks), total=len(tasks), desc="downloads"):
             if done is not None:
                 out.at[i, "image_local"] = done.resolve().as_posix()
+    for i, first in again:
+        out.loc[i, "image_local"] = out.loc[first, "image_local"]
     if failed:
         warnings.warn(
             f"{len(failed)} image(s) could not be downloaded: {', '.join(failed[:5])}"

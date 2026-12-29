@@ -136,3 +136,15 @@ def test_methods_name_the_updated_tables(monkeypatch) -> None:
     at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[-1]).run()
     assert not at.exception, at.exception
     assert any("x.csv (2026-12-22, SHA-256 abababababab)" in m.value for m in at.markdown)
+
+
+@pytest.mark.parametrize("n", [0, 1])
+def test_one_image_or_none(n) -> None:
+    import image_archive as ia
+
+    at = AppTest.from_file(str(APP), default_timeout=300)
+    at.session_state["table"] = ia.example().head(n)
+    at.run()
+    for step in (1, 2, 3):
+        at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[step]).run()
+        assert not at.exception, (step, at.exception)

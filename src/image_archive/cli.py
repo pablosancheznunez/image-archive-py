@@ -8,6 +8,7 @@ such a table.
 from __future__ import annotations
 
 import argparse
+import io
 import sys
 from collections.abc import Callable, Sequence
 from typing import Any, cast
@@ -24,7 +25,9 @@ def _write(df: pd.DataFrame, out: str | None) -> None:
         files = export(df, out)
         print(f"Wrote {len(df)} rows to {files[0]}", file=sys.stderr)
     else:
-        df.drop(columns=[c for c in ("source_record",) if c in df.columns]).to_csv(sys.stdout, index=False)
+        df.drop(columns=[c for c in ("source_record",) if c in df.columns]).to_csv(
+            sys.stdout, index=False, lineterminator="\n"
+        )
 
 
 def _read(path: str) -> pd.DataFrame:
@@ -190,6 +193,8 @@ def _run_app() -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the command line interface."""
+    if isinstance(sys.stdout, io.TextIOWrapper):  # Windows writes files in its own code page otherwise
+        sys.stdout.reconfigure(encoding="utf-8")
     args = build_parser().parse_args(argv)
     if args.contact:
         http.configure(contact=args.contact)

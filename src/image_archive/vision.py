@@ -287,6 +287,8 @@ def tag(
     emb = embeddings if embeddings is not None else embed(x, legal_basis=legal_basis)
     if emb.text_encoder is None:
         raise ValueError("tag() needs embeddings with a text encoder (a CLIP model).")
+    if not len(labels):
+        raise ValueError("tag() needs at least one label.")
     if len(emb.ids) == 0:
         return pd.DataFrame(columns=["photo_id", "rank", "label", "score"])
     t = np.asarray(emb.text_encoder([template.format(lab) for lab in labels]), dtype=np.float32)
@@ -444,6 +446,7 @@ def date_model(
 
     """
     years = table.set_index(table["photo_id"].astype(str))[year].map(_year_of)
+    years = years[~years.index.duplicated()]
     ids = [i for i in embeddings.ids if i in years.index and np.isfinite(years.get(i, np.nan))]
     if len(ids) < max(10, folds * 2):
         raise ValueError(

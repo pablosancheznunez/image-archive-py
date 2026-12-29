@@ -35,6 +35,7 @@ from __future__ import annotations
 import os
 import re
 import time
+import warnings
 from collections.abc import Callable, Mapping
 from typing import Any
 from urllib.parse import quote, urlsplit
@@ -203,7 +204,7 @@ def _search_met(
         if date_to is not None:
             url += f"&dateEnd={date_to}"
         url += f"&limit=100&offset={offset}"
-        res = http.get_json(url, delay=delay)
+        res = http.get_object(url, delay=delay)
         got = res.get("objectIDs") or []
         ids.extend(got)
         offset += 100
@@ -213,7 +214,7 @@ def _search_met(
     for oid in ids[:n]:
         url = f"{_MET}/v1/objects/{oid}"
         try:
-            obj = http.get_json(url, delay=max(delay, 0.1))
+            obj = http.get_object(url, delay=max(delay, 0.1))
         except http.ArchiveError:
             continue
         rows.append(normalise_met(obj, _prov("api", url)))
@@ -290,12 +291,19 @@ def _search_aic(query: str | None, n: int, object_type: str | None, delay: float
         if object_type:
             url += f"&query[term][artwork_type_title.keyword]={_enc(object_type.capitalize())}"
         url += f"&limit=100&page={page}&fields={_AIC_FIELDS}"
-        res = http.get_json(url, delay=delay)
+        res = http.get_object(url, delay=delay)
         iiif = (res.get("config") or {}).get("iiif_url") or "https://www.artic.edu/iiif/2"
         data = res.get("data") or []
         rows.extend(normalise_aic(o, _prov("api", url), iiif=iiif) for o in data)
         page += 1
-        if not data or len(rows) >= n or page > ((res.get("pagination") or {}).get("total_pages") or 0):
+        total = (res.get("pagination") or {}).get("total_pages") or 0
+        if not data or len(rows) >= n or page > total:
+            break
+        if page > 10:
+            warnings.warn(
+                "The Art Institute of Chicago gives at most 1,000 results per search; narrow the query.",
+                stacklevel=4,
+            )
             break
     return rows
 
@@ -388,7 +396,7 @@ def _search_cma(
             url += f"&created_after={date_from}"
         if date_to is not None:
             url += f"&created_before={date_to}"
-        res = http.get_json(url, delay=delay)
+        res = http.get_object(url, delay=delay)
         data = res.get("data") or []
         rows.extend(normalise_cma(o, _prov("api", url)) for o in data)
         skip += 100
@@ -486,7 +494,7 @@ def _search_europeana(
         if open_only:
             url += "&reusability=open"
         url += f"&profile=rich&rows=100&start={start}"
-        res = http.get_json(url, delay=delay)
+        res = http.get_object(url, delay=delay)
         items = res.get("items") or []
         rows.extend(normalise_europeana(o, _prov("api", url)) for o in items)
         start += 100
@@ -562,7 +570,7 @@ def _search_smithsonian(
             f"https://api.si.edu/openaccess/api/v1.0/{endpoint}?api_key={_enc(key)}&q={_enc(q)}"
             f"&rows=100&start={start}"
         )
-        res = http.get_json(url, delay=max(delay, 1.0))
+        res = http.get_object(url, delay=max(delay, 1.0))
         if isinstance(res, Mapping) and res.get("error"):
             err = res["error"]
             raise http.ArchiveError(f"Smithsonian answered {err.get('code', '')}: {err.get('message', '')}")
@@ -598,9 +606,8 @@ def normalise_smithsonian(obj: Mapping[str, Any], prov: Mapping[str, Any] | None
     media = (dn.get("online_media") or {}).get("media") or []
     imgs = [m for m in media if m.get("type") == "Images"]
     img = imgs[0] if imgs else {}
-    open_ = str1((img.get("usage") or {}).get("access")) == "CC0" or (
-        str1((dn.get("metadata_usage") or {}).get("access")) == "CC0" and bool(img)
-    )
+    # The rights of the image, not of its record: the metadata are CC0 even when the image is not.
+    open_ = str1((img.get("usage") or {}).get("access")) == "CC0"
     return {
         "source": "smithsonian",
         "source_id": str1(obj.get("id")),
@@ -658,7 +665,7 @@ def _search_getty_images(
             url += f"&date_from={int(date_from)}-01-01"
         if date_to:
             url += f"&date_to={int(date_to)}-12-31"
-        res = http.get_json(
+        res = http.get_object(
             url, delay=max(delay, 1.0), headers={"Api-Key": key, "Accept": "application/json"}
         )
         got = res.get("images") or []
@@ -716,7 +723,7 @@ _MEDIAWIKI_BUSY = ("maxlag", "cirrussearch-too-busy-error", "ratelimited", "read
 def _mediawiki_json(url: str, delay: float, attempts: int = 4) -> Any:
     """Read the MediaWiki API, which reports errors with HTTP 200 in the JSON body."""
     for attempt in range(attempts):
-        res = http.get_json(url, delay=delay)
+        res = http.get_object(url, delay=delay)
         err = res.get("error") if isinstance(res, Mapping) else None
         if not err:
             return res
@@ -824,7 +831,7 @@ def _search_getty(query: str | None, n: int, photo: bool, delay: float) -> list[
             pass  # the title search alone still answers
     rows = []
     for uri in uris[: int(n)]:
-        obj = http.get_json(uri, delay=delay, cache=True, headers={"Accept": "application/ld+json"})
+        obj = http.get_object(uri, delay=delay, cache=True, headers={"Accept": "application/ld+json"})
         rows.append(normalise_getty(obj, _prov("api", uri)))
     return rows
 
@@ -934,7 +941,7 @@ def _search_internet_archive(
     page = 1
     while len(rows) < n:
         url = f"{IA_SEARCH}?q={_enc(q)}{fields}&rows={min(100, n)}&page={page}&output=json"
-        res = http.get_json(url, delay=delay).get("response") or {}
+        res = http.get_object(url, delay=delay).get("response") or {}
         docs = res.get("docs") or []
         rows.extend(normalise_internet_archive(d, _prov("api", url)) for d in docs)
         if not docs or page * min(100, n) >= int(res.get("numFound") or 0):
@@ -991,12 +998,12 @@ def _search_rijksmuseum(query: str | None, n: int, photo: bool, delay: float) ->
     rows: list[dict[str, Any]] = []
     next_url: str | None = url
     while next_url and len(rows) < n:
-        page = http.get_json(next_url, delay=delay)
+        page = http.get_object(next_url, delay=delay)
         for item in page.get("orderedItems") or []:
             if len(rows) >= n:
                 break
             obj_url = str(item.get("id"))
-            obj = http.get_json(obj_url, delay=delay, headers={"Accept": "application/ld+json"})
+            obj = http.get_object(obj_url, delay=delay, headers={"Accept": "application/ld+json"})
             rows.append(normalise_rijksmuseum(obj, _prov("api", obj_url)))
         next_url = (page.get("next") or {}).get("id")
     return rows
@@ -1146,7 +1153,7 @@ def _search_dpla(
             url += f"&sourceResource.date.after={int(date_from)}"
         if date_to:
             url += f"&sourceResource.date.before={int(date_to)}"
-        res = http.get_json(url, delay=delay)
+        res = http.get_object(url, delay=delay)
         docs = res.get("docs") or []
         rows.extend(normalise_dpla(d, _prov("api", url)) for d in docs)
         if not docs or page * min(100, n) >= int(res.get("count") or 0):

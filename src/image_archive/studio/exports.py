@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from .._version import __version__
+from ..columns import excel_ready
 from ..table import conform
 from .theme import REUSE_COLOURS
 
@@ -72,21 +73,21 @@ def to_excel(sheets: Mapping[str, pd.DataFrame | pd.Series]) -> bytes:
         for name, table in sheets.items():
             sheet = re.sub(r"[\[\]:*?/\\]", " ", str(name))[:31] or "Sheet"
             base, n = sheet, 2
-            while sheet in used:
+            while sheet.lower() in used:  # Excel does not tell capitals apart
                 sheet = f"{base[:28]} {n}"
                 n += 1
-            used.add(sheet)
-            flat(table).to_excel(writer, sheet_name=sheet, index=False)
+            used.add(sheet.lower())
+            excel_ready(flat(table)).to_excel(writer, sheet_name=sheet, index=False)
     return buffer.getvalue()
 
 
 def thumbnail(path: str | Path, side: int = 320) -> str | None:
     """Return a local image as a JPEG data URI no larger than ``side`` pixels, or None if unreadable."""
-    from PIL import Image
+    from PIL import Image, ImageOps
 
     try:
         with Image.open(path) as im:
-            im = im.convert("RGB")
+            im = ImageOps.exif_transpose(im).convert("RGB")
             im.thumbnail((side, side))
             buffer = io.BytesIO()
             im.save(buffer, format="JPEG", quality=82)

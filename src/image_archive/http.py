@@ -13,6 +13,7 @@ import contextlib
 import hashlib
 import json
 import os
+import re
 import threading
 import time
 from collections.abc import Callable, Iterator, Mapping
@@ -345,8 +346,6 @@ def _check(res: Response) -> Response:
 
 def _redact(text: str) -> str:
     """Hide the keys in a URL, or in an error message that quotes one."""
-    import re
-
     return re.sub(r"((?:api_?key|wskey|key|token)=)[^&\s]+", r"\1***", text, flags=re.IGNORECASE)
 
 
@@ -359,10 +358,41 @@ def get_json(url: str, **kwargs: Any) -> Any:
         raise ArchiveError(f"{_redact(url)} did not return JSON: {e}") from e
 
 
+def get_object(url: str, **kwargs: Any) -> dict[str, Any]:
+    """Fetch a URL whose JSON must be an object; raise :class:`ArchiveError` if it is anything else."""
+    data = get_json(url, **kwargs)
+    if not isinstance(data, dict):
+        raise ArchiveError(f"{_redact(url)} did not return the answer expected.")
+    return data
+
+
+_CHARSET = re.compile(rb"""(?:charset|encoding)\s*=\s*["']?\s*([\w.:-]+)""", re.IGNORECASE)
+
+
+def decode(res: Response) -> str:
+    """Return the text of a page in the encoding it declares, or in UTF-8.
+
+    The encoding is looked for in the headers and at the top of the page (cached
+    pages keep no headers); a page that is valid UTF-8 is always read as such.
+    """
+    try:
+        return res.body.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        pass
+    declared = _CHARSET.search((res.header("Content-Type") or "").encode("ascii", "ignore"))
+    declared = declared or _CHARSET.search(res.body[:4096])
+    name = declared.group(1).decode("ascii", "ignore").lower() if declared else "utf-8"
+    if name in ("iso-8859-1", "latin-1", "latin1", "us-ascii", "ascii"):
+        name = "cp1252"  # what browsers read under these names
+    try:
+        return res.body.decode(name, errors="replace")
+    except LookupError:
+        return res.body.decode("utf-8", errors="replace")
+
+
 def get_text(url: str, **kwargs: Any) -> str:
     """Fetch a URL as text; raise :class:`ArchiveError` on failure."""
-    res = _check(get(url, **kwargs))
-    return res.body.decode("utf-8", errors="replace")
+    return decode(_check(get(url, **kwargs)))
 
 
 def get_bytes(url: str, **kwargs: Any) -> bytes:

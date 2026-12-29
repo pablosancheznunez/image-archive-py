@@ -36,7 +36,7 @@ import numpy as np
 import pandas as pd
 
 from .catalogs import read_catalog
-from .columns import read_spreadsheet
+from .columns import excel_ready, read_spreadsheet, said
 from .http import _settings
 from .images import ImagesLike, image_inputs, read_image
 
@@ -203,8 +203,8 @@ def codebook(
                     str(first["question"]),
                     [str(c) for c in g["category"]],
                     defs,
-                    str(first.get("level") or "nominal") if "level" in g else "nominal",
-                    str(inst) if inst not in (None, "") else None,
+                    said(first.get("level")) or "nominal" if "level" in g else "nominal",
+                    said(inst) or None,
                 )
             )
         return Codebook(out, title=title, version=version)
@@ -268,7 +268,7 @@ def coding_sheet(
     path = Path(file)
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.suffix.lower() in (".xlsx", ".xls"):
-        sheet.to_excel(path, index=False)
+        excel_ready(sheet).to_excel(path, index=False)
     else:
         sheet.to_csv(path, index=False, lineterminator="\n")
     book.save(path.with_name(path.stem + "_codebook.csv"))
@@ -750,6 +750,10 @@ def code_model(
                     "codebook": f"{book.title} v{book.version}",
                 }
             )
+    if not rows:
+        return pd.DataFrame(
+            columns=["photo_id", "coder", "variable", "value", "rationale", "status", "codebook"]
+        )
     return pd.DataFrame(rows)
 
 
@@ -926,6 +930,21 @@ def reliability(
                 "kappa": round(float(np.nanmean(kappas)), 3) if kappas else np.nan,
                 "reading": reading if np.isfinite(alpha) else None,
             }
+        )
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "variable",
+                "level",
+                "coders",
+                "units",
+                "agreement",
+                "alpha",
+                "alpha_low",
+                "alpha_high",
+                "kappa",
+                "reading",
+            ]
         )
     return pd.DataFrame(rows)
 

@@ -48,11 +48,11 @@ def _layout(values: np.ndarray) -> np.ndarray:
 
 
 def _thumb(path: str, side: int) -> str | None:
-    from PIL import Image
+    from PIL import Image, ImageOps
 
     try:
         with Image.open(path) as im:
-            im = im.convert("RGB")
+            im = ImageOps.exif_transpose(im).convert("RGB")
             im.thumbnail((side, side))
             buf = io.BytesIO()
             im.save(buf, "JPEG", quality=80)

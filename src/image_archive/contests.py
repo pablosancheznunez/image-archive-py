@@ -231,7 +231,10 @@ def _frame(rows: list[dict[str, Any]]) -> pd.DataFrame:
     out["outlet"] = out["outlet"].map(normalise_outlet)
     out["outlet_type"] = out["outlet"].map(outlet_type)
     out["staff"] = (
-        out["photographer"].fillna("").str.fullmatch(r"(?i)(the )?staff( of .*)?|staff photographers")
+        out["photographer"]
+        .astype(object)
+        .fillna("")
+        .str.fullmatch(r"(?i)(the )?staff( of .*)?|staff photographers")
     )
     out.loc[out["staff"], "photographer"] = None
     out["year"] = pd.to_numeric(out["year"], errors="coerce").astype("Int64")
@@ -289,7 +292,10 @@ def _pulitzer(contest: str, delay: float) -> pd.DataFrame:
 
     page = _WIKI_PAGES[contest]
     url = _WIKI_API.format(page)
-    html = http.get_json(url, delay=delay, cache=True)["parse"]["text"]
+    html = http.get_object(url, delay=delay, cache=True).get("parse")
+    html = html.get("text") if isinstance(html, dict) else None
+    if not html:
+        raise http.ArchiveError(f"Wikipedia did not return the page {page}.")
     source = f"https://en.wikipedia.org/wiki/{page}"
     when = utc_now()
     name = CONTESTS[contest]
@@ -611,7 +617,7 @@ def contest_summary(awards: pd.DataFrame, *, by: str | None = None, top: int = 5
                 else np.nan,
                 "top_outlets": "; ".join(f"{k} ({v})" for k, v in counts.head(top).items()),
                 "agency_share": round(float((g["outlet_type"] == "agency").sum() / max(outlets.size, 1)), 3),
-                "staff_share": round(float(g["staff"].fillna(False).mean()), 3),
+                "staff_share": round(float(g["staff"].eq(True).fillna(False).mean()), 3),
                 "photographers": int(per.size),
                 "repeat_share": round(float(per[per > 1].sum() / max(people.size, 1)), 3),
             }

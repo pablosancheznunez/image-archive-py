@@ -19,6 +19,8 @@ with what only the authors know (why these archives, what was left out).
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import textwrap
 from collections.abc import Sequence
@@ -32,6 +34,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from ._util import is_missing
 from ._version import __version__
+from .columns import excel_ready
 from .images import REUSABLE, image_inputs
 
 __all__ = [
@@ -211,6 +214,8 @@ def _years(table: pd.DataFrame) -> pd.Series:
 
 def _slug(text: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
+    if not s:  # a name in another script
+        s = hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
     return s[:40] or "collection"
 
 
@@ -236,7 +241,12 @@ def _collections(table: pd.DataFrame) -> pd.DataFrame:
                 "last": dates.max() if len(dates) else None,
             }
         )
-    return pd.DataFrame(out).sort_values("n", ascending=False, kind="stable").reset_index(drop=True)
+    cols = ["name", "key", "n", "sources", "host", "first", "last"]
+    return (
+        pd.DataFrame(out, columns=cols)
+        .sort_values("n", ascending=False, kind="stable")
+        .reset_index(drop=True)
+    )
 
 
 def _list(items: Sequence[str], conj: str) -> str:
@@ -333,6 +343,8 @@ def methods_text(
     """
     if language not in _TEXT:
         raise ValueError("language must be 'en' or 'es'")
+    if table.empty:
+        raise ValueError("The table has no photographs to describe.")
     t = _TEXT[language]
     sep = "." if language == "en" else ","
     paras = []
@@ -361,7 +373,7 @@ def methods_text(
     else:
         dates = t["nodates"]
     reuse = (
-        table["reuse"].fillna("unknown").astype(str)
+        table["reuse"].astype(object).fillna("unknown").astype(str)
         if "reuse" in table
         else pd.Series("unknown", index=table.index)
     )
@@ -390,20 +402,26 @@ def methods_text(
     if reliability is not None and len(reliability):
         parts = []
         for _, r in reliability.iterrows():
+            if pd.isna(r["alpha"]):  # not computable: the coders share no photographs
+                continue
             ci = ""
-            if pd.notna(r.get("alpha_low")):
+            if pd.notna(r.get("alpha_low")) and pd.notna(r.get("alpha_high")):
                 ci = f" [{r['alpha_low']:.2f}, {r['alpha_high']:.2f}]"
-            parts.append(f"{r['variable']} α = {r['alpha']:.2f}{ci}, κ = {r['kappa']:.2f}")
+            kappa = f", κ = {r['kappa']:.2f}" if pd.notna(r.get("kappa")) else ""
+            parts.append(f"{r['variable']} α = {r['alpha']:.2f}{ci}" + kappa)
         text = t["rel"].format(
             c=int(reliability["coders"].max()), u=int(reliability["units"].max()), detail="; ".join(parts)
         )
-        if (reliability["alpha"] < 0.667).any():
+        if (pd.to_numeric(reliability["alpha"], errors="coerce") < 0.667).any():
             text += t["rel_note"]
-        paras.append(text)
+        if parts:
+            paras.append(text)
     out = "\n\n".join(paras)
     if language == "es":
-        out = re.sub(r"(?<=\d),(?=\d{3})", ".", out)  # 1,234 -> 1.234
-        out = re.sub(r"(?<=\d)\.(?=\d{2}\b)", sep, out) if sep == "," else out  # 0.81 -> 0,81
+        out = re.sub(r"(?<=\d)(?<!\b0),(?=\d{3})", ".", out)  # 1,234 -> 1.234
+        out = (
+            re.sub(r"(?<=\d)(?<!\.\d)(?<!\.\d\d)\.(?=\d{2}\b)(?!\d+\.\d)", sep, out) if sep == "," else out
+        )  # 0.81 -> 0,81
         out = out.replace("<1%", "<1 %")
     if cite == "none":
         out = re.sub(r"\s*\[@[^\]]+\]", "", out)
@@ -526,7 +544,9 @@ def save_figure(
     base.parent.mkdir(parents=True, exist_ok=True)
     out = []
     for fmt in formats:
-        p = base.with_suffix("." + fmt.lstrip("."))
+        # "figure_2.1" has no extension: ".1" is part of its name
+        stem = base.stem if re.fullmatch(r"\.[A-Za-z]\w*", base.suffix) else base.name
+        p = base.with_name(f"{stem}.{fmt.lstrip('.')}")
         fig.savefig(p, dpi=dpi)
         out.append(p)
     return out
@@ -675,7 +695,7 @@ def permissions(table: pd.DataFrame, file: str | Path | None = None) -> pd.DataF
         path = Path(file)
         path.parent.mkdir(parents=True, exist_ok=True)
         if path.suffix.lower() in (".xlsx", ".xls"):
-            out.to_excel(path, index=False)
+            excel_ready(out).to_excel(path, index=False)
         else:
             out.to_csv(path, index=False, lineterminator="\n")
     return out
@@ -704,8 +724,8 @@ execute:
 """
 
 _PAPER = """---
-title: "{title}"
-author: "{author}"
+title: {title}
+author: {author}
 date: today
 abstract: |
   Write the abstract here.
@@ -768,7 +788,12 @@ def quarto_project(
     (root / "figures").mkdir(exist_ok=True)
     files = {
         "_quarto.yml": _QUARTO_YML.format(lang=language),
-        "paper.qmd": _PAPER.format(title=title, author=author, contact=contact, lang=language),
+        "paper.qmd": _PAPER.format(
+            title=json.dumps(title, ensure_ascii=False),  # quoted as YAML asks
+            author=json.dumps(author, ensure_ascii=False),
+            contact=contact,
+            lang=language,
+        ),
         "references.bib": bibliography(uses=uses),
         ".gitignore": "_output/\n.quarto/\ncache/\n*_cache/\n",
     }

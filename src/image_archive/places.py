@@ -138,7 +138,7 @@ def _search_wikidata(text: str, language: str, delay: float) -> tuple[str, float
 def _search_nominatim(text: str, server: str, delay: float) -> tuple[float, float, str | None] | None:
     url = f"{server.rstrip('/')}/search?q={quote(text)}&format=jsonv2&limit=1"
     res = http.get_json(url, delay=delay)
-    if res:
+    if isinstance(res, list) and res and isinstance(res[0], dict) and res[0].get("lat"):
         return float(res[0]["lat"]), float(res[0]["lon"]), res[0].get("display_name")
     return None
 

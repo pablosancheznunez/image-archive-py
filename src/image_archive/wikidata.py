@@ -59,8 +59,8 @@ _ANONYMOUS = re.compile(
 
 
 def _fold(text: str) -> str:
-    s = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
-    return re.sub(r"[^a-z0-9]+", " ", s).strip()
+    s = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+    return re.sub(r"[\W_]+", " ", s.lower()).strip()
 
 
 def clean_name(name: str | None) -> tuple[str | None, int | None, int | None]:
@@ -106,8 +106,9 @@ def _life_years(*texts: Any) -> tuple[int | None, int | None]:
 
 def _year(claims: Mapping[str, Any], prop: str) -> int | None:
     for c in claims.get(prop, []):
-        t = (((c.get("mainsnak") or {}).get("datavalue") or {}).get("value") or {}).get("time")
-        if t:
+        value = ((c.get("mainsnak") or {}).get("datavalue") or {}).get("value") or {}
+        t = value.get("time")
+        if t and value.get("precision", 11) >= 9:  # 9 is a year; below it, only a decade or a century
             m = re.match(r"^([+-]\d+)-", t)
             if m:
                 return int(m.group(1))
@@ -159,10 +160,10 @@ def _score(
     names |= {_fold(a["value"]) for vs in (entity.get("aliases") or {}).values() for a in vs}
     want = _fold(name)
     reasons = []
-    if want in names:
+    if want and want in names:
         score = 0.5
         reasons.append("same name")
-    elif any(want in n or n in want for n in names if n):
+    elif want and any(want in n or n in want for n in names if n):
         score = 0.25
         reasons.append("similar name")
     else:
@@ -388,7 +389,8 @@ def fill_makers(
     archive are never replaced.
     """
     out = conform(table)
-    use = links[links["status"].isin(list(statuses))].set_index("photographer")
+    use = links[links["status"].isin(list(statuses))]
+    use = use.dropna(subset=["photographer"]).drop_duplicates("photographer").set_index("photographer")
     mapping = {
         "photographer_wikidata": "wikidata",
         "photographer_gender": "gender",
@@ -401,7 +403,7 @@ def fill_makers(
         value = out["photographer"].map(use[src]) if len(use) else pd.Series(None, index=out.index)
         empty = out[col].isna() | (out[col].astype(str).str.strip() == "")
         if col in ("photographer_birth", "photographer_death"):
-            out.loc[empty, col] = pd.to_numeric(value[empty], errors="coerce")
+            out.loc[empty, col] = pd.to_numeric(value[empty], errors="coerce").astype("float64")
         else:
             out[col] = out[col].astype(object)
             out.loc[empty, col] = value[empty].astype(object).where(value[empty].notna(), None)

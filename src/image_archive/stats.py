@@ -108,6 +108,8 @@ def stratified_sample(
         estimate population shares from an ``equal`` or ``sqrt`` sample.
 
     """
+    if table.empty:
+        raise ValueError("The table has no records to sample.")
     cols = [by] if isinstance(by, str) else list(by)
     keys = table[cols].astype("object").where(table[cols].notna(), "(missing)").astype(str).to_numpy()
     strata = pd.Series([" | ".join(r) for r in keys], index=table.index)
@@ -515,6 +517,26 @@ def _tidy(res: Any) -> pd.DataFrame:
     return out
 
 
+def _model_data(data: pd.DataFrame, needed: Sequence[str]) -> pd.DataFrame:
+    """Return the rows for a model, with numbers as numbers and labels of rows that do not repeat.
+
+    A column of numbers with blanks may come as objects, and the formula would take each for a category.
+    """
+    d = data.dropna(subset=list(needed)).reset_index(drop=True)
+    for c in d.columns:
+        s = d[c].dropna()
+        if d[c].dtype == object or pd.api.types.is_extension_array_dtype(d[c].dtype):
+            if isinstance(d[c].dtype, pd.CategoricalDtype):
+                continue
+            if len(s) and s.map(lambda v: isinstance(v, (int, float, np.number, np.bool_))).all():
+                d[c] = d[c].astype(object).where(d[c].notna(), np.nan).astype("float64")
+            else:
+                d[c] = d[c].astype(object).where(d[c].notna(), None)
+    if d.empty:
+        raise ValueError("The table has no complete rows for this model.")
+    return d
+
+
 def regress(
     formula: str,
     data: pd.DataFrame,
@@ -551,15 +573,24 @@ def regress(
     """
     smf = _statsmodels()
     cols = [c for c in (cluster, weights) if c]
-    d = data.dropna(subset=cols) if cols else data
+    if family not in ("ols", "logit", "poisson"):
+        raise ValueError("family must be 'ols', 'logit' or 'poisson'")
+    d = _model_data(data, cols)
+    try:
+        return _tidy(_fit(smf, formula, d, family, cluster, weights))
+    except Exception as e:  # patsy, numpy and statsmodels each fail in their own way
+        raise ValueError(f"The model {formula!r} cannot be fitted to this table: {e}") from e
+
+
+def _fit(
+    smf: Any, formula: str, d: pd.DataFrame, family: str, cluster: str | None, weights: str | None
+) -> Any:
     if family == "ols":
         model = smf.wls(formula, d, weights=d[weights]) if weights else smf.ols(formula, d)
     elif family == "logit":
         model = smf.logit(formula, d)
-    elif family == "poisson":
-        model = smf.poisson(formula, d)
     else:
-        raise ValueError("family must be 'ols', 'logit' or 'poisson'")
+        model = smf.poisson(formula, d)
     # patsy drops rows with missing values; the clusters must follow
     if cluster:
         groups = pd.factorize(d.loc[model.data.row_labels, cluster])[0]
@@ -568,7 +599,7 @@ def regress(
         kw = {"cov_type": "HC1"}
     if family != "ols":
         kw["disp"] = 0
-    return _tidy(model.fit(**kw))
+    return model.fit(**kw)
 
 
 def mixed_model(formula: str, data: pd.DataFrame, *, groups: str, slopes: str | None = None) -> pd.DataFrame:
@@ -581,9 +612,11 @@ def mixed_model(formula: str, data: pd.DataFrame, *, groups: str, slopes: str | 
     the random effects in ``attrs["random_variance"]``.
     """
     smf = _statsmodels()
-    d = data.dropna(subset=[groups])
-    model = smf.mixedlm(formula, d, groups=d[groups], re_formula=slopes)
-    res = model.fit()
+    d = _model_data(data, [groups])
+    try:
+        res = smf.mixedlm(formula, d, groups=d[groups], re_formula=slopes, missing="drop").fit()
+    except Exception as e:  # patsy, numpy and statsmodels each fail in their own way
+        raise ValueError(f"The model {formula!r} cannot be fitted to this table: {e}") from e
     out = _tidy(res)
     out = out[~out["term"].str.endswith(" Var") & ~out["term"].str.contains(" Cov")].reset_index(drop=True)
     out.attrs["model"] = res

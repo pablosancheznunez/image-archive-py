@@ -157,6 +157,8 @@ def report(
         The path of the report.
 
     """
+    if table.empty:
+        raise ValueError("The table has no photographs to report.")
     t = fill_places(table)
     comp = composition(t)
     opened = openness(t)

@@ -4,6 +4,40 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.7.2] - 2026-12-29
+
+### Fixed
+
+- Smithsonian: images with usage conditions were marked as open because their record is CC0.
+  Check the ones you downloaded.
+- Transparent areas count as white and photographs are turned upright before measuring them;
+  measures of such images change.
+- Countries: South Sudan, Papua New Guinea, Equatorial Guinea and Guinea-Bissau are no longer
+  read as Sudan or Guinea. In World Press Photo, the caption goes before the story.
+- Met open access file: gender, nationality and death are those of the first maker.
+- Wikidata: names in other scripts are compared, and a century is not taken as a year.
+- Art Institute of Chicago: searches stop at its limit of 1,000 results, with a warning,
+  instead of failing.
+- Pages in Latin-1 are read with their accents, and `robots.txt` is asked for once per site.
+- IIIF: "Creator" is no longer read as a date.
+- Files with the same name in different folders keep different ids.
+- `methods_text()` in Spanish keeps "0,667"; it and `report()` explain that a table is empty.
+- `save_figure("figure_2.1")` keeps the name; "figure_2.2" overwrote it.
+- Titles with quotes in `quarto_project()`, tabs in TSV files, repeated records in
+  `date_model()`, and text in any script on the Windows command line.
+- `download()` gave one file to several images when their ids were in non-Latin scripts, or
+  differed only in a symbol ("a/1" and "a_1"). Download those collections again; their files
+  have new names.
+- `regress()` and `mixed_model()` took a column of numbers with blanks as categories, and say
+  clearly when a model cannot be fitted. Check earlier results with such columns.
+- `analysis_table()` and `compare_features()` match numeric ids read from a CSV file.
+- Bibliography keys of archives named in other scripts are no longer repeated.
+- Empty tables, missing data and repeated records work in `decade()`, `bibliography()`,
+  `stratified_sample()`, `fill_makers()`, `methods_text()` and `tag()`.
+- Excel files are written whatever characters or time zones the table has.
+- The studio no longer stops with one image or none.
+- An answer of an archive that is not the one expected is reported as such, not as a Python error.
+
 ## [0.7.1] - 2026-12-28
 
 ### Fixed

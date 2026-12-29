@@ -877,7 +877,9 @@ def tab_sample_code(t: pd.DataFrame) -> None:
                   if c in t and t[c].notna().any()]  # fmt: skip
     c1, c2, c3, c4 = st.columns([2, 1, 2, 1])
     by = c1.multiselect(T("Estratos", "Strata"), candidates, default=candidates[:1], key="sample_by")
-    n = int(c2.number_input(T("Tamaño", "Size"), 2, max(2, len(t)), min(30, len(t)), key="sample_n"))
+    n = int(
+        c2.number_input(T("Tamaño", "Size"), min(2, len(t)), max(2, len(t)), min(30, len(t)), key="sample_n")
+    )
     labels = {T(*v): k for k, v in ALLOCATIONS.items()}
     allocation = labels[
         c3.selectbox(T("Reparto", "Allocation"), list(labels), key="sample_alloc") or next(iter(labels))
@@ -1274,5 +1276,8 @@ if step == 0 or S.table is None:
     if step != 0:
         st.info(T("Primero reúne imágenes.", "Gather images first."))
     page_gather()
+elif S.table.empty:
+    st.info(T("No hay ninguna imagen: cambia la búsqueda o elige otros datos en el paso 1.",
+              "There are no images: change the search or choose other data in step 1."))  # fmt: skip
 else:
     [page_gather, page_look, page_analyse, page_export][step]()

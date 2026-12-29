@@ -74,7 +74,7 @@ def _pct(n: int | float, total: int) -> str:
 
 
 def _counts(s: pd.Series, top: int = 12) -> str:
-    v = s.fillna("(unknown)").astype(str).value_counts()
+    v = s.astype(object).fillna("(unknown)").astype(str).value_counts()
     lines = [f"| {k} | {n} | {_pct(n, len(s))} |" for k, n in v.head(top).items()]
     if len(v) > top:
         lines.append(
@@ -108,7 +108,7 @@ def _datasheet(
         "photographer_nationality",
     ]
     missing = "\n".join(f"| `{f}` | {_pct(int(t[f].isna().sum()), n)} |" for f in fields if f in t.columns)
-    by_source = t.groupby("source")["metadata_rights"].first().fillna("unknown")
+    by_source = t.groupby("source")["metadata_rights"].first().astype(object).fillna("unknown")
     metadata_rights = "; ".join(f"{k}: {v}" for k, v in by_source.items())
     access = t.groupby(["source", "access_mode"], dropna=False).size().reset_index(name="n")
     access_rows = "\n".join(

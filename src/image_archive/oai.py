@@ -264,7 +264,7 @@ def harvest(
         recs = page.records
         scanned += len(recs)
         if rx is not None and len(recs):
-            text = recs["type"].fillna("") + " " + recs["format"].fillna("")
+            text = recs["type"].astype(object).fillna("") + " " + recs["format"].astype(object).fillna("")
             recs = recs[text.str.contains(rx)]
         rows.extend(_row(r, url) for _, r in recs.iterrows())
         token = page.token

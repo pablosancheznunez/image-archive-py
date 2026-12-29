@@ -152,7 +152,7 @@ def text(
             keyness = pd.DataFrame(parts)
 
     dic = themes() if dictionary is None else dictionary
-    dic = dic[dic["lang"].isin(lang)]
+    dic = dic[dic["lang"].isin(lang)].dropna(subset=["theme", "term"]).astype({"term": str})
     names = sorted(dic["theme"].unique())
     by_photo = pd.DataFrame({"photo_id": t["photo_id"].to_numpy()})
     for name in names:

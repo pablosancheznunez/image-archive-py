@@ -23,7 +23,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from PIL import Image
+from PIL import Image, ImageOps
 
 from . import http
 from ._util import is_missing, progress
@@ -47,14 +47,21 @@ _CACHE_SIZE = 40
 IMAGE_DELAY = 0.5
 
 
+def _flat(im: Image.Image) -> Image.Image:
+    """Return an image with transparency as it looks on white paper."""
+    rgba = im.convert("RGBA")
+    return Image.alpha_composite(Image.new("RGBA", rgba.size, (255, 255, 255, 255)), rgba).convert("RGB")
+
+
 def _decode(data: bytes) -> np.ndarray:
-    with Image.open(io.BytesIO(data)) as im:
-        im.load()
+    with Image.open(io.BytesIO(data)) as opened:
+        opened.load()
+        im: Image.Image = ImageOps.exif_transpose(opened)  # as the camera was held
         if im.mode in ("RGBA", "LA", "PA") or (im.mode == "P" and "transparency" in im.info):
-            im = im.convert("RGBA").convert("RGB") if im.mode != "LA" else im.convert("L").convert("RGB")
+            im = _flat(im)
         elif im.mode in ("I;16", "I;16B", "I;16L", "I"):
             arr16 = np.asarray(im, dtype=np.float64)
-            top = 65535.0 if arr16.max() > 255 else 255.0
+            top = 65535.0 if np.max(arr16) > 255 else 255.0
             g = np.clip(arr16 / top, 0, 1)
             return np.repeat(g[:, :, None], 3, axis=2)
         elif im.mode != "RGB":
@@ -131,6 +138,15 @@ def _remote_candidates(r: pd.Series, size: int) -> list[str]:
     return [u for u in dict.fromkeys(out) if u is not None]
 
 
+def _names(paths: Sequence[str]) -> list[str]:
+    """Return the file name of each path, or the whole path when two different ones share a name."""
+    names = [Path(p.split("?", 1)[0]).name or p for p in paths]
+    paths_of: dict[str, set[str]] = {}
+    for n, p in zip(names, paths, strict=True):
+        paths_of.setdefault(n, set()).add(p)
+    return [n if len(paths_of[n]) == 1 else p for n, p in zip(names, paths, strict=True)]
+
+
 def image_inputs(x: ImagesLike, *, legal_basis: str | None = None, size: int = 512) -> list[tuple[str, str]]:
     """List the images to analyse as ``(photo_id, source)`` pairs.
 
@@ -146,11 +162,8 @@ def image_inputs(x: ImagesLike, *, legal_basis: str | None = None, size: int = 5
     """
     if not isinstance(x, pd.DataFrame):
         items = [x] if isinstance(x, (str, os.PathLike)) else list(x)
-        out = []
-        for s in items:
-            p = os.fspath(s)
-            out.append((Path(p.split("?", 1)[0]).name or p, p))
-        return out
+        paths = [os.fspath(s) for s in items]
+        return list(zip(_names(paths), paths, strict=True))
     blocked = none = 0
     out = []
     for _, r in x.iterrows():

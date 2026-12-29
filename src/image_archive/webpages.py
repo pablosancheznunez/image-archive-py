@@ -429,12 +429,14 @@ def country_in_text(text: str | None) -> str | None:
     """Return the ISO code of the last country named in a text, such as a caption."""
     if not text:
         return None
-    best, where = None, -1
-    for iso2, name in zip(_countries()["iso2"], _countries()["name"], strict=True):
-        for m in re.finditer(rf"\b{re.escape(str(name))}\b", text):
-            if m.start() > where:
-                best, where = iso2, m.start()
-    return best
+    found = [
+        (m.start(), m.end(), iso2)
+        for iso2, name in zip(_countries()["iso2"], _countries()["name"], strict=True)
+        for m in re.finditer(rf"\b{re.escape(str(name))}\b", text)
+    ]
+    # "Guinea" inside "Papua New Guinea" is not a country named
+    whole = [f for f in found if not any(g[0] <= f[0] and f[1] <= g[1] and g[:2] != f[:2] for g in found)]
+    return max(whole)[2] if whole else None
 
 
 def _wpp_row(rec: Mapping[str, Any], prov: Mapping[str, Any]) -> dict[str, Any]:
@@ -455,7 +457,7 @@ def _wpp_row(rec: Mapping[str, Any], prov: Mapping[str, Any]) -> dict[str, Any]:
         "story": str1(rec.get("story")),
         "jury_comment": str1(rec.get("jury")),
         "photographer_bio": str1(rec.get("bio")),
-        "country": country_in_text(f"{rec.get('caption') or ''} {rec.get('story') or ''}"),
+        "country": country_in_text(rec.get("caption")) or country_in_text(rec.get("story")),
         "place_text": str1(rec.get("caption")),
         "camera": str1(tech.get("Camera")),
         "lens": str1(tech.get("Lens")),
@@ -563,7 +565,9 @@ def _generic(
             f"{parts.scheme}://{parts.netloc}",
             (parts.path or "/") + (f"?{parts.query}" if parts.query else ""),
         )
-        site = sites.setdefault(base, _Site(base))
+        if base not in sites:
+            sites[base] = _Site(base)
+        site = sites[base]
         if not robots_allowed(path, site.rules):
             skipped["robots"] += 1
             continue
@@ -577,7 +581,7 @@ def _generic(
             skipped["tdm"] += 1
             continue
         try:
-            fields = page_metadata(res.body.decode("utf-8", "replace"), u)
+            fields = page_metadata(http.decode(res), u)
         except Exception:  # a malformed page must not stop the harvest
             skipped["error"] += 1
             continue

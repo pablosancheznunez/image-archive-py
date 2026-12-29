@@ -37,7 +37,9 @@ def sparql(query: str, endpoint: str = WIKIDATA, *, delay: float = 1.0, cache: b
 
     """
     url = f"{endpoint}?format=json&query={quote(query, safe='')}"
-    res = http.get_json(url, delay=delay, cache=cache, headers={"Accept": "application/sparql-results+json"})
+    res = http.get_object(
+        url, delay=delay, cache=cache, headers={"Accept": "application/sparql-results+json"}
+    )
     names = (res.get("head") or {}).get("vars") or []
     rows: list[dict[str, Any]] = [
         {v: (b.get(v) or {}).get("value") for v in names}

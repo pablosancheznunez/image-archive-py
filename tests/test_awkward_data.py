@@ -1,0 +1,120 @@
+"""Data and answers as they come: blanks, repeated rows and servers that fail."""
+
+import io
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+import image_archive as ia
+from image_archive import http, manuscript
+from image_archive.studio.exports import to_excel
+
+
+def _data(n=60):
+    rng = np.random.default_rng(1)
+    x = rng.normal(size=n)
+    g = np.tile(["a", "b", "c"], n // 3)
+    return pd.DataFrame({"x": x, "y": 2 * x + rng.normal(size=n) / 10, "g": g, "w": 1.0})
+
+
+def test_numbers_with_blanks_are_numbers_in_a_model():
+    d = _data()
+    want = ia.regress("y ~ x", d.iloc[1:])
+    blank = d.astype({"x": object})
+    blank.loc[0, "x"] = None
+    for table in (blank, blank.convert_dtypes()):
+        got = ia.regress("y ~ x", table)
+        assert got["term"].tolist() == want["term"].tolist()
+        assert np.allclose(got["estimate"], want["estimate"])
+
+
+def test_model_with_clusters_and_repeated_row_labels():
+    d = _data()
+    want = ia.regress("y ~ x", d, cluster="g")
+    got = ia.regress("y ~ x", d.set_axis([0] * len(d)), cluster="g")
+    assert np.allclose(got["std_error"], want["std_error"])
+
+
+@pytest.mark.parametrize("table", [_data().head(0), _data().assign(x=None), _data().head(1)])
+def test_models_that_cannot_be_fitted_say_so(table):
+    with pytest.raises(ValueError, match=r"model"):
+        ia.mixed_model("y ~ x", table, groups="g")
+    if len(table) != 1:
+        with pytest.raises(ValueError, match=r"model"):
+            ia.regress("y ~ x", table)
+
+
+def test_decade_with_blank_dates():
+    t = pd.DataFrame({"date_start": pd.Series([1931, None], dtype=object), "date_end": [np.nan, np.nan]})
+    assert ia.decade(t).tolist() == ["1930s", None]
+
+
+def test_measures_read_from_a_file_with_numbers_as_ids(example):
+    t = example.assign(photo_id=[str(i) for i in range(len(example))])
+    m = pd.DataFrame({"photo_id": range(len(t)), "brightness": 0.5})
+    assert ia.analysis_table(t, m)["brightness"].notna().all()
+
+
+def test_reliability_that_could_not_be_computed(example):
+    rel = pd.DataFrame(
+        {"variable": ["v", "w"], "coders": 2, "units": 9, "alpha": [np.nan, 0.8], "kappa": [np.nan, None]}
+    )
+    text = ia.methods_text(example, reliability=rel)
+    assert "nan" not in text and "w α = 0.80" in text
+
+
+def test_links_with_the_same_photographer_twice(example):
+    who = example["photographer"].dropna().iloc[0]
+    links = pd.DataFrame(
+        {"photographer": [who, who], "status": "linked", "wikidata": "Q1", "gender": "female",
+         "nationality": "x", "birth": pd.array([1837, 1837], dtype="Int64"),
+         "death": pd.array([None, None], dtype="Int64"), "ulan": None}
+    )  # fmt: skip
+    out = ia.fill_makers(example.assign(photographer_birth=None), links)
+    assert (out.loc[out["photographer"] == who, "photographer_birth"] == 1837).all()
+
+
+def test_empty_tables(example):
+    assert ia.bibliography(example.head(0)) is not None
+    with pytest.raises(ValueError, match="no records"):
+        ia.stratified_sample(example.head(0), "source", 5)
+
+
+@pytest.mark.parametrize("body", [b"null", b"[]"])
+@pytest.mark.parametrize("source", ["met", "aic", "cma", "commons", "internet_archive"])
+def test_archives_that_answer_something_else(source, body):
+    def answer(url, headers, timeout):
+        return http.Response(url, 200, body)
+
+    with http.use_transport(answer), pytest.raises(http.ArchiveError, match="expected"):
+        ia.search(source, "x", max_results=5, delay=0)
+
+
+def test_downloads_never_share_a_file(example, tmp_path):
+    def answer(url, headers, timeout):
+        return http.Response(url, 200, url.encode())
+
+    ids = ["\u5199\u771f", "\u6728\u6751", "a/1", "a_1", "a_1"]
+    urls = [f"https://a.org/{n}.png" for n in (1, 2, 3, 4, 4)]
+    t = pd.concat([example.head(1)] * 5, ignore_index=True).assign(
+        photo_id=ids, image_thumbnail=urls, image_url=urls, image_local=None, reuse="open"
+    )
+    with http.use_transport(answer):
+        out = ia.download(t, tmp_path, delay=0)
+    assert [Path(f).read_text() for f in out["image_local"]] == urls
+
+
+def test_archives_with_names_in_other_scripts_have_their_own_reference(example):
+    t = example.head(2).assign(institution=["\u6771\u4eac", "\u5927\u962a"])
+    keys = manuscript._collections(t)["key"]
+    assert keys.is_unique and (keys != "src_").all()
+
+
+def test_excel_takes_any_text_and_date(example, tmp_path):
+    t = example.head(2).assign(title="a\x0bb", when=pd.Timestamp("2026-01-01", tz="UTC"))
+    assert len(pd.read_excel(io.BytesIO(to_excel({"Table": t, "table": t})), sheet_name=None)) == 2
+    book = ia.codebook({"v": {"question": "?", "categories": ["a", "b"]}})
+    ia.coding_sheet(t, book, tmp_path / "s.xlsx")
+    ia.permissions(t, tmp_path / "p.xlsx")

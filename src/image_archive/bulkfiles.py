@@ -300,8 +300,9 @@ def normalise_met_row(d: Mapping[str, Any], prov: Mapping[str, Any] | None = Non
     """Turn a row of The Met's MetObjects.csv into a row of the schema."""
     open_ = (_c(d, "Is Public Domain") or "").lower() == "true"
     h, w = parse_cm(_c(d, "Dimensions"))
-    death = num1(_c(d, "Artist End Date"))
-    first = lambda col: str1(_parts(_c(d, col)))  # noqa: E731
+    # "A|B" lists the makers in order, with blanks: "|Female" says nothing about the first one.
+    first = lambda col: str1((_c(d, col) or "").split("|", 1)[0].strip())  # noqa: E731
+    death = num1(first("Artist End Date"))
     return {
         "source": "met",
         "source_id": _c(d, "Object ID"),

@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pandas as pd
 
-__all__ = ["Role", "apply_columns", "guess_columns", "read_spreadsheet", "template"]
+__all__ = ["Role", "apply_columns", "excel_ready", "guess_columns", "read_spreadsheet", "said", "template"]
 
 
 @dataclass(frozen=True)
@@ -32,6 +32,10 @@ class Role:
     kind: str = "text"  # text, date, number, url, list
     required: bool = False
     description: tuple[str, str] = ("", "")  # Spanish, English
+
+
+# Characters that some texts carry and Excel does not accept
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 
 def _plain(text: object) -> str:
@@ -114,6 +118,21 @@ def template(roles: Sequence[Role], lang: str = "en") -> bytes:
         data.to_excel(xl, sheet_name="datos" if i == 0 else "data", index=False)
         guide.to_excel(xl, sheet_name="guía" if i == 0 else "guide", index=False)
     return out.getvalue()
+
+
+def said(value: object) -> str:
+    """Return a value as text, empty when it is missing: ``str(NaN)`` would be the word "nan"."""
+    return (
+        "" if value is None or (isinstance(value, float) and value != value) or value is pd.NA else str(value)
+    )
+
+
+def excel_ready(table: pd.DataFrame) -> pd.DataFrame:
+    """Return a copy that Excel accepts: no control characters in texts nor time zones in dates."""
+    out = table.map(lambda v: _CONTROL.sub(" ", v) if isinstance(v, str) else v)
+    for col in out.select_dtypes("datetimetz").columns:
+        out[col] = out[col].dt.tz_localize(None)
+    return out
 
 
 def read_spreadsheet(source: str | Path | bytes, name: str | None = None) -> pd.DataFrame:

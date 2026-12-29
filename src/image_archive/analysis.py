@@ -81,9 +81,17 @@ class Analysis:
         return [*written, notes]
 
 
+def _text_id(measures: pd.DataFrame) -> pd.DataFrame:
+    """Return measures with ``photo_id`` as text, as records have it (a CSV file gives numbers)."""
+    ids = [str(v) for v in measures["photo_id"]]
+    return measures.assign(photo_id=pd.Series(ids, index=measures.index, dtype=object))
+
+
 def decade(table: pd.DataFrame) -> pd.Series:
     """Return the decade of each record (``"1930s"``), from the middle of its date range."""
-    start, end = table["date_start"], table["date_end"]
+    start, end = (
+        pd.to_numeric(table[c], errors="coerce").astype("float64") for c in ("date_start", "date_end")
+    )
     mid = np.where(end.isna(), start, (start + end) / 2)
     return pd.Series(
         [None if not np.isfinite(m) else f"{int(math.floor(m / 10) * 10)}s" for m in mid],
@@ -359,7 +367,7 @@ def compare_features(
     if ci not in ("t", "bootstrap"):
         raise ValueError("ci must be 't' or 'bootstrap'")
     rng = np.random.default_rng(seed)
-    d = conform(table).merge(measures, on="photo_id", how="inner", suffixes=("", "_m"))
+    d = conform(table).merge(_text_id(measures), on="photo_id", how="inner", suffixes=("", "_m"))
     group = d[by] if by in measures.columns and by != "photo_id" else _group(d, by)
     rows = []
     for g in sorted(group.dropna().unique(), key=str):
@@ -468,5 +476,5 @@ def analysis_table(
         if "photo_id" not in m.columns:
             raise ValueError("Every table of measures must have a photo_id column.")
         keep = ["photo_id", *[c for c in m.columns if c not in out.columns and c != "file"]]
-        out = out.merge(m[keep], on="photo_id", how="left", sort=False)
+        out = out.merge(_text_id(m[keep]), on="photo_id", how="left", sort=False)
     return out

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -50,7 +51,7 @@ def _write(df: pd.DataFrame, path: Path, fmt: str, excel: bool) -> None:
     if fmt == "csv":
         df.to_csv(path, index=False, encoding="utf-8-sig" if excel else "utf-8")
     elif fmt == "tsv":
-        clean = df.apply(lambda s: s.str.replace(r"[\t\r\n]+", " ", regex=True) if s.dtype == object else s)
+        clean = df.map(lambda v: re.sub(r"[\t\r\n]+", " ", v) if isinstance(v, str) else v)
         clean.to_csv(path, index=False, sep="\t", encoding="utf-8")
     elif fmt == "json":
         path.write_text(df.to_json(orient="records", force_ascii=False, indent=2), encoding="utf-8")
