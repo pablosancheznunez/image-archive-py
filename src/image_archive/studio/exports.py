@@ -83,14 +83,13 @@ def to_excel(sheets: Mapping[str, pd.DataFrame | pd.Series]) -> bytes:
 
 def thumbnail(path: str | Path, side: int = 320) -> str | None:
     """Return a local image as a JPEG data URI no larger than ``side`` pixels, or None if unreadable."""
-    from PIL import Image, ImageOps
+    from ..images import open_rgb
 
     try:
-        with Image.open(path) as im:
-            im = ImageOps.exif_transpose(im).convert("RGB")
-            im.thumbnail((side, side))
-            buffer = io.BytesIO()
-            im.save(buffer, format="JPEG", quality=82)
+        im = open_rgb(path)
+        im.thumbnail((side, side))
+        buffer = io.BytesIO()
+        im.save(buffer, format="JPEG", quality=82)
     except (OSError, ValueError):
         return None
     return "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")

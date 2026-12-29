@@ -48,14 +48,13 @@ def _layout(values: np.ndarray) -> np.ndarray:
 
 
 def _thumb(path: str, side: int) -> str | None:
-    from PIL import Image, ImageOps
+    from .images import open_rgb
 
     try:
-        with Image.open(path) as im:
-            im = ImageOps.exif_transpose(im).convert("RGB")
-            im.thumbnail((side, side))
-            buf = io.BytesIO()
-            im.save(buf, "JPEG", quality=80)
+        im = open_rgb(path)
+        im.thumbnail((side, side))
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=80)
     except Exception:  # unreadable files are shown as dots
         return None
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()

@@ -10,6 +10,9 @@ All notable changes are listed here. The format follows
 
 - A source that asks to wait more than a minute, as when a daily quota is spent, is reported at
   once instead of waiting up to five minutes.
+- Images of 10, 12 or 14 bits saved in files of 16, as some scanners do, were read as almost
+  black. Measure those images again; other files do not change.
+- The thumbnails of images of 16 bits were white in reports, maps and the studio.
 
 ### Changed
 

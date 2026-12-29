@@ -1,6 +1,7 @@
 """Data and answers as they come: blanks, repeated rows and servers that fail."""
 
 import io
+import struct
 from pathlib import Path
 
 import numpy as np
@@ -9,7 +10,7 @@ import pytest
 import requests
 
 import image_archive as ia
-from image_archive import http, manuscript
+from image_archive import http, images, manuscript
 from image_archive.studio.exports import to_excel
 
 
@@ -166,3 +167,32 @@ def test_a_source_that_does_not_answer_on_the_command_line(monkeypatch, capsys, 
     monkeypatch.setattr(ia, "read_iiif", down)
     assert cli.main(["iiif", "https://a.org/m.json"]) == 1
     assert "error: down" in capsys.readouterr().err
+
+
+def _tiff(values, bits, *extra):
+    """Write a TIFF by hand: Pillow does not write colour with more than 8 bits."""
+    data = values.astype("<u2").tobytes()
+    height, width = values.shape[:2]
+    channels = values.shape[2] if values.ndim == 3 else 1
+    tags = {256: width, 257: height, 259: 1, 262: 2 if channels == 3 else 1, 277: channels, 278: height}
+    tags |= {279: len(data), **dict(extra)}
+    offset = 8 + 2 + 12 * (len(tags) + 2) + 4
+    tags |= {258: offset if channels == 3 else bits, 273: offset + 6}
+    out = b"II*\0" + struct.pack("<IH", 8, len(tags))
+    for tag, value in sorted(tags.items()):
+        kind, count = (3, 3) if tag == 258 and channels == 3 else (4, 1)
+        out += struct.pack("<HHII", tag, kind, count, value)
+    return out + bytes(4) + struct.pack("<3H", bits, bits, bits) + data
+
+
+def test_images_of_12_bits_in_files_of_16(tmp_path):
+    grey = np.linspace(0, 4095, 4096).reshape(64, 64).astype("uint16")
+    colour = np.stack([grey] * 3, axis=2)
+    ten = (grey // 4, 16, (281, 1023))
+    for i, args in enumerate([(grey, 16), (grey * 16, 16), ten, (colour * 16, 16)]):
+        (tmp_path / f"{i}.tif").write_bytes(_tiff(*args))
+        assert images.read_image(tmp_path / f"{i}.tif").mean() == pytest.approx(0.5, abs=0.01)
+        assert np.mean(images.open_rgb(tmp_path / f"{i}.tif")) == pytest.approx(127, abs=3)
+    (tmp_path / "c.tif").write_bytes(_tiff(colour, 16))
+    with pytest.warns(UserWarning, match="12 bits"):
+        assert images.read_image(tmp_path / "c.tif").mean() == pytest.approx(0.5, abs=0.01)

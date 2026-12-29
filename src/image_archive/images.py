@@ -53,23 +53,62 @@ def _flat(im: Image.Image) -> Image.Image:
     return Image.alpha_composite(Image.new("RGBA", rgba.size, (255, 255, 255, 255)), rgba).convert("RGB")
 
 
+def _bits(im: Image.Image) -> int:
+    """Return the bits per channel that a TIFF file declares (8 for the other formats)."""
+    return int(np.max(np.asarray(getattr(im, "tag_v2", {}).get(258, 8))))
+
+
+def _white(im: Image.Image, highest: float) -> float:
+    """Return the value that means white in a grey image of more than 8 bits.
+
+    Scanners and cameras of 10, 12 or 14 bits often write files of 16. The
+    file may say so (``BitsPerSample``, ``MaxSampleValue``); if not, an image
+    that never goes above the 12-bit maximum is taken as one of 12 bits, as
+    with 16 it would be all but black.
+    """
+    tags = getattr(im, "tag_v2", {})
+    bits, declared = (np.max(tags[t]) if t in tags else 0 for t in (258, 281))
+    if 8 < bits < 16:
+        return float(2 ** int(bits) - 1)
+    for white in (255, 1023, 4095, 16383):
+        if highest <= white and (white in (255, 4095) or declared == white):
+            return float(white)
+    return 65535.0
+
+
 def _decode(data: bytes) -> np.ndarray:
     with Image.open(io.BytesIO(data)) as opened:
         opened.load()
         im: Image.Image = ImageOps.exif_transpose(opened)  # as the camera was held
+        deep = _bits(opened) > 8
         if im.mode in ("RGBA", "LA", "PA") or (im.mode == "P" and "transparency" in im.info):
             im = _flat(im)
         elif im.mode in ("I;16", "I;16B", "I;16L", "I"):
             arr16 = np.asarray(im, dtype=np.float64)
-            top = 65535.0 if np.max(arr16) > 255 else 255.0
-            g = np.clip(arr16 / top, 0, 1)
+            g = np.clip(arr16 / _white(opened, float(np.max(arr16))), 0, 1)
             return np.repeat(g[:, :, None], 3, axis=2)
         elif im.mode != "RGB":
             im = im.convert("RGB")
         arr = np.asarray(im, dtype=np.float64) / 255.0
+        if deep and 0 < float(np.max(arr)) <= 15 / 255:  # colour of 12 bits in a file of 16, read as 8
+            warnings.warn(
+                "A colour image of 12 bits is read with 16 levels per channel; for exact measures, "
+                "save it with 8 bits first.",
+                stacklevel=3,
+            )
+            arr = arr * 17.0
     if arr.ndim == 2:
         arr = np.repeat(arr[:, :, None], 3, axis=2)
     return arr
+
+
+def open_rgb(file: str | os.PathLike[str]) -> Image.Image:
+    """Open an image file as :func:`read_image` sees it, for thumbnails and contact sheets."""
+    data = Path(file).read_bytes()
+    with Image.open(io.BytesIO(data)) as im:
+        if im.mode in ("RGB", "L", "CMYK", "YCbCr") and _bits(im) <= 8:
+            return ImageOps.exif_transpose(im).convert("RGB")  # the usual case, without the detour
+    return Image.fromarray(np.rint(_decode(data) * 255).astype(np.uint8))
 
 
 def read_image(src: ImageSource) -> np.ndarray:
