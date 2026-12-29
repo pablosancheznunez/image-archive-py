@@ -21,6 +21,7 @@ def _data(n=60):
 
 
 def test_numbers_with_blanks_are_numbers_in_a_model():
+    pytest.importorskip("statsmodels")
     d = _data()
     want = ia.regress("y ~ x", d.iloc[1:])
     blank = d.astype({"x": object})
@@ -32,6 +33,7 @@ def test_numbers_with_blanks_are_numbers_in_a_model():
 
 
 def test_model_with_clusters_and_repeated_row_labels():
+    pytest.importorskip("statsmodels")
     d = _data()
     want = ia.regress("y ~ x", d, cluster="g")
     got = ia.regress("y ~ x", d.set_axis([0] * len(d)), cluster="g")
@@ -40,6 +42,7 @@ def test_model_with_clusters_and_repeated_row_labels():
 
 @pytest.mark.parametrize("table", [_data().head(0), _data().assign(x=None), _data().head(1)])
 def test_models_that_cannot_be_fitted_say_so(table):
+    pytest.importorskip("statsmodels")
     with pytest.raises(ValueError, match=r"model"):
         ia.mixed_model("y ~ x", table, groups="g")
     if len(table) != 1:
