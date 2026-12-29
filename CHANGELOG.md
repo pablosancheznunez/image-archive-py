@@ -4,6 +4,17 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- A source that asks to wait more than a minute, as when a daily quota is spent, is reported at
+  once instead of waiting up to five minutes.
+
+### Changed
+
+- The website has its own front page.
+
 ## [0.7.2] - 2026-12-29
 
 ### Fixed

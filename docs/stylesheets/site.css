@@ -1,0 +1,49 @@
+/* Website of image-archive: the study room of its studio, with prints in white mounts. */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap');
+
+[data-md-color-scheme="default"] {
+  --paper: #E9E7E3; --sheet: #FFFFFF; --rule: #B9B5AE; --ink: #3B2A20; --act: #A8231A; --on-act: #FFFFFF; --mark: #A8231A; --quiet: #655A52; --board: #DCD8D1;
+}
+[data-md-color-scheme="slate"] {
+  --paper: #241B16; --sheet: #F4F1EC; --rule: #57483D; --ink: #EFE8E0; --act: #F28B7D; --on-act: #241B16; --mark: #F28B7D; --quiet: #C2B5A9; --board: #32261F;
+}
+[data-md-color-scheme] {
+  --md-default-bg-color: var(--paper); --md-default-fg-color: var(--ink); --md-typeset-color: var(--ink);
+  --md-default-fg-color--light: var(--quiet); --md-typeset-a-color: var(--act); --md-accent-fg-color: var(--act);
+  --md-primary-fg-color: #3B2A20; --md-primary-bg-color: #FFFFFF; --md-primary-bg-color--light: #DCD8D1;
+  --md-code-bg-color: var(--board); --md-footer-bg-color: #3B2A20; --md-footer-bg-color--dark: #241B16;
+  --md-text-font: "Source Serif 4";
+}
+.md-typeset { line-height: 1.65; }
+.md-typeset h1, .md-typeset h2, .md-typeset h3, .md-header__title, .md-nav, .md-typeset .home .ways, .md-typeset .home .asks { font-family: Archivo, "Arial Narrow", sans-serif; }
+.md-typeset h1, .md-typeset h2, .md-typeset h3 { color: var(--ink); font-stretch: 70%; font-weight: 800; letter-spacing: 0; }
+.md-typeset h2 { font-size: 1.7rem; }
+.md-typeset td:first-child code { white-space: nowrap; }
+
+/* Links and focus */
+.md-typeset a { text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.md-header, .md-tabs { box-shadow: none !important; }
+.md-typeset .home h1 { margin: 0 0 1rem; color: var(--ink); }
+.md-typeset .home h2 { margin-top: 3.2rem; color: var(--ink); }
+.md-typeset .home .lead { font-size: 1rem; line-height: 1.6; max-width: 34rem; }
+.md-typeset .home .ways a { display: inline-block; margin: 0 1rem .5rem 0; padding: .55rem 0; font-weight: 700; }
+.md-typeset .home .ways a.main { padding: .55rem 1.1rem; background: var(--act); color: var(--on-act); text-decoration: none; }
+.md-typeset .home .ways a.main:hover { background: var(--ink); color: var(--paper); }
+.md-typeset .home figure { margin: 0; width: auto; max-width: none; }
+
+.md-typeset .home h1 { font-size: 3.4rem; line-height: 1; max-width: 13em; padding-top: 1rem; }
+/* The one memorable thing: a wall of prints in their mounts, hung from one line. */
+.md-typeset .home .wall { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.4rem; margin: 2rem 0; padding: 0; list-style: none; }
+.md-typeset .home .wall li { min-width: 0; display: flex; flex-direction: column; margin: 0; }
+.md-typeset .home .wall img { box-sizing: border-box; width: 100%; height: 13rem; object-fit: contain; padding: 12% 10%; background: #FFFFFF; border: 1px solid #B9B5AE; }
+.md-typeset .home .wall p { margin: .7rem 0 0; font-size: .68rem; line-height: 1.45; }
+.md-typeset .home .wall a { font-weight: 600; }
+.md-typeset .home .right::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .35em; border-radius: 50%; background: #3E7A4C; }
+[data-md-color-scheme="slate"] .md-typeset .home .right::before { background: #8CCB9B; }
+.md-typeset .home .opening { display: grid; grid-template-columns: 3fr 2fr; gap: 3rem; align-items: start; border-top: 3px solid var(--ink); padding-top: 1.2rem; }
+.md-typeset .home .opening p { margin: 0; }
+.md-typeset .home .asks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3rem; margin: 0; padding: 0; list-style: none; }
+.md-typeset .home .asks li { margin: 0; border-bottom: 1px solid var(--rule); } .md-typeset .home .asks a { display: block; padding: .65rem 0; font-weight: 600; font-size: .85rem; }
+@media (max-width: 60em) { .md-typeset .home .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } .md-typeset .home h1 { font-size: 2.5rem; } .md-typeset .home .opening { grid-template-columns: 1fr; gap: 1.2rem; } }
+@media (max-width: 40em) { .md-typeset .home .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; } .md-typeset .home .wall img { height: 11rem; } .md-typeset .home .asks { grid-template-columns: 1fr; } }

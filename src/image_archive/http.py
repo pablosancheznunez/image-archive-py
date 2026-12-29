@@ -245,18 +245,27 @@ def _wait_for_host(host: str, delay: float) -> None:
         time.sleep(wait)
 
 
+#: Longest wait, in seconds, that a source can ask for before the request is given up.
+LONGEST_WAIT = 60.0
+
+
+def _duration(seconds: float) -> str:
+    minutes = max(round(seconds / 60), 1)
+    return f"{minutes} min" if minutes < 60 else f"{minutes // 60} h {minutes % 60} min"
+
+
 def _retry_after(r: Response, default: float) -> float:
     value = r.header("Retry-After")
     if not value:
         return default
     try:
-        return min(float(value), 300.0)
+        return float(value)
     except ValueError:
         try:
             from datetime import datetime, timezone
 
             when = parsedate_to_datetime(value)
-            return min(max((when - datetime.now(timezone.utc)).total_seconds(), 0.0), 300.0)
+            return max((when - datetime.now(timezone.utc)).total_seconds(), 0.0)
         except (TypeError, ValueError):
             return default
 
@@ -312,8 +321,12 @@ def get(
         _wait_for_host(host_of(url), delay)
         res = _requests_transport(url, h, _settings.timeout)
         if res.status in (429, 503):
-            time.sleep(_retry_after(res, max(delay * 4, 10.0)))
-            res = _requests_transport(url, h, _settings.timeout)
+            wait = _retry_after(res, max(delay * 4, 10.0))
+            if wait > LONGEST_WAIT:  # a daily quota is spent: waiting here would look like a hang
+                res.error = f"HTTP {res.status} (the source asks to wait {_duration(wait)})"
+            else:
+                time.sleep(wait)
+                res = _requests_transport(url, h, _settings.timeout)
     else:
         res = transport(url, h, _settings.timeout)
     if cache and res.ok:

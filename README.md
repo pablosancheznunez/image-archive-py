@@ -8,15 +8,30 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25274619.svg)](https://doi.org/10.5281/zenodo.25274619)
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0001--7845--9506-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0001-7845-9506)
 
-**Images across digital archives: access, harmonisation, rights and analysis.**
+**Study photographs from many archives as one collection.**
+
+Each museum describes its photographs in its own way. image-archive puts them in
+one table, with the same dates, processes and rights for all, and measures what
+the images look like. It is for historians, curators and anyone who studies
+images in quantity.
+
+```python
+import image_archive as ia
+
+photos = ia.example()     # twenty photographs from three museums, in the package
+photos[["title", "photographer", "date_text", "date_start", "process", "reuse"]]   # three of the rows:
+```
+
+| title | photographer | date_text | date_start | process | reuse |
+| --- | --- | --- | --- | --- | --- |
+| Two Plant Specimens | William Henry Fox Talbot | 1839 | 1839 | salted_paper | open |
+| Georgia O'Keeffe | Alfred Stieglitz | 1919/20 | 1919 | platinum | open |
+| Krishna's Butter Ball, Mahabalipuram | | c. 1900s | 1900 | printing_out_paper | open |
+
+**Without programming**: `uvx --from "image-archive[app]" image-archive app` opens
+the same analyses in the browser, in English or Spanish.
 
 > Formerly `image-archives`: `pip install image-archive` and `import image_archive`.
-
-`image-archive` brings images from museums, libraries and archives into one
-table, makes their rights explicit and measures what they look like, so that
-collections can be studied at scale: how photographic processes changed over
-time, who is represented and who is missing, how open each archive is, or how
-the visual style of an archive evolved.
 
 ## What it does
 

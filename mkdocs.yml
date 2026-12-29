@@ -8,15 +8,24 @@ copyright: Pablo Sánchez-Núñez, MIT License
 
 theme:
   name: material
+  font: false
+  icon:
+    logo: material/image-frame
   features:
     - navigation.sections
     - content.code.copy
     - search.suggest
   palette:
     - scheme: default
+      primary: custom
+      accent: custom
       toggle: {icon: material/brightness-7, name: Dark mode}
     - scheme: slate
+      primary: custom
+      accent: custom
       toggle: {icon: material/brightness-4, name: Light mode}
+
+extra_css: [stylesheets/site.css]
 
 nav:
   - Home: index.md

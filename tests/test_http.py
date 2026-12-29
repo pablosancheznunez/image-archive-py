@@ -80,6 +80,20 @@ def test_response_header_is_case_insensitive():
     assert r.header("retry-after") == "5" and r.header("x") is None and r.ok
 
 
+def test_long_waits_are_reported_at_once(monkeypatch):
+    calls, waits = [], []
+
+    def busy(url, headers, timeout):
+        calls.append(url)
+        return Response(url, 429, b"", {"Retry-After": "7200"})
+
+    monkeypatch.setattr(http, "_requests_transport", busy)
+    monkeypatch.setattr(http.time, "sleep", waits.append)
+    r = http.get("https://quota.example.org/a", delay=0)
+    assert len(calls) == 1 and not any(w > 1 for w in waits)
+    assert "2 h 0 min" in r.error
+
+
 def test_retry_after_parsing():
     assert http._retry_after(Response("u", 429, b"", {"Retry-After": "7"}), 10) == 7
     assert http._retry_after(Response("u", 429, b"", {}), 10) == 10
