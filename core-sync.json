@@ -1,8 +1,8 @@
 {
   "source": "contentcoding",
-  "commit": "b61fb8da8e2dfd3cdb758ffcb6dc1d73bd7edd13",
+  "commit": "934fa38134cc447bee1fe911c1ed5d6b8eea69f3",
   "files": {
-    "src/image_archive/columns.py": "9f45e065701d47f35a3a104ffaea67000da6081e8805b207c2f8caf92f323060",
+    "src/image_archive/columns.py": "b6b61819d9a568bf0a6bb4cc11ac793c45c035f6b3c5b540b76645896bb8d8f7",
     "src/image_archive/dedup.py": "cd2e1c37e7cababdae6c9a90c92cf5065dc011611809d290d035b417e94c0395",
     "src/image_archive/embeddings.py": "109cdd20e04b7a08d49f74ac5decfd645d0bd8d65bb90bfcd365fdd4c57db0a8",
     "src/image_archive/paper.py": "16acdcde2154d4b6fcd7aa5cdb8f3d49c8e1f231541d9c4d9982c9768f5b53da"

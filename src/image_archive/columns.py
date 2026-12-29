@@ -129,7 +129,11 @@ def said(value: object) -> str:
 
 def excel_ready(table: pd.DataFrame) -> pd.DataFrame:
     """Return a copy that Excel accepts: no control characters in texts nor time zones in dates."""
-    out = table.map(lambda v: _CONTROL.sub(" ", v) if isinstance(v, str) else v)
+    out = table.copy()
+    for i, dtype in enumerate(table.dtypes):
+        if not (pd.api.types.is_numeric_dtype(dtype) or pd.api.types.is_datetime64_any_dtype(dtype)):
+            clean = [_CONTROL.sub(" ", v) if isinstance(v, str) else v for v in table.iloc[:, i]]
+            out.isetitem(i, pd.Series(clean, index=table.index, dtype=object))
     for col in out.select_dtypes("datetimetz").columns:
         out[col] = out[col].dt.tz_localize(None)
     return out
