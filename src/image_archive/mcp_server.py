@@ -10,9 +10,7 @@ The server keeps one table of images in memory. The assistant gathers it (the
 example, a museum or aggregator, a IIIF manifest, an OAI-PMH repository, a
 folder or a saved table), asks one of the ready questions of the studio, and
 saves the answer as a results pack. Every step is recorded as Python code,
-so what the assistant did can be checked and run again without it. API keys
-are read from the environment (``EUROPEANA_API_KEY``, ``SMITHSONIAN_API_KEY``,
-``DPLA_API_KEY``), never passed through the conversation.
+so what the assistant did can be checked and run again without it.
 
 The tools are plain methods of :class:`Assistant`, usable and testable
 without the MCP library.
@@ -79,9 +77,9 @@ class Assistant:
         return self._load(ia.example(), "Example: three museums", ["table = ia.example()"])
 
     def archives(self) -> str:
-        """List the archives image-archive can read, how, and whether they need a key."""
+        """List the archives image-archive can read, and how."""
         s = ia.sources()
-        return "\n".join(f"- {r.id}: {r.name} ({r.modes}; key: {r.key})" for r in s.itertuples())
+        return "\n".join(f"- {r.id}: {r.name} ({r.modes})" for r in s.itertuples())
 
     def search_archive(
         self,

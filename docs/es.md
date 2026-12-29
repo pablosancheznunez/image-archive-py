@@ -34,13 +34,13 @@ Getty AAT, lugar, derechos (`reuse`: `open`, `attribution`,
 
 | Fuente | Cómo |
 | --- | --- |
-| The Met, Art Institute of Chicago, Cleveland, Getty, Europeana, Smithsonian, Wikimedia Commons | `ia.search("met", "daguerrotipo")` |
+| The Met, Art Institute of Chicago, Cleveland, Getty, Smithsonian, Wikimedia Commons | `ia.search("met", "daguerrotipo")` |
 | Colecciones completas de The Met, MoMA, Cleveland y la National Gallery of Art | `ia.bulk("nga")` |
 | Cualquier manifiesto o colección IIIF | `ia.read_iiif(url)` |
 | Cualquier repositorio OAI-PMH (bibliotecas digitales) | `ia.harvest(url, set="fotografia")` |
 | World Press Photo y webs con schema.org u Open Graph | `ia.web("world_press_photo", years=[2025], contact=..., legal_basis=...)` |
 | Premiados (World Press Photo, IPA, Pulitzer, Premio Nacional de Fotografía...) y agencias (Magnum, AP, AFP...) | `ia.awards("premio_nacional_fotografia")`, `ia.members("magnum")` |
-| Rijksmuseum, Internet Archive, DPLA | `ia.search("rijksmuseum", "Ed van der Elsken")` |
+| Rijksmuseum, Internet Archive | `ia.search("rijksmuseum", "Ed van der Elsken")` |
 | Biblioteca Virtual del Patrimonio Bibliográfico | `ia.harvest("bvpb", set=...)` |
 | Ganadores de World Press Photo, los Pulitzer de fotografía y Pictures of the Year | `ia.winners("pulitzer_feature_photography")` |
 | Una carpeta propia, con EXIF y un CSV de metadatos | `ia.read_folder("carpeta")` |
@@ -48,8 +48,7 @@ Getty AAT, lugar, derechos (`reuse`: `open`, `attribution`,
 Las fotografías de Magnum, Getty Images o IPA no se pueden descargar: no
 tienen API pública abierta y sus condiciones lo prohíben. Sí se obtienen sus
 fotógrafos y premiados desde Wikidata, para buscarlos después en los museos.
-Quien tenga clave de cliente de Getty Images puede buscar metadatos con su
-API: `ia.search("getty_images", ..., key=...)`.
+Ninguna fuente pide cuenta ni clave.
 
 ## Derechos y uso responsable
 

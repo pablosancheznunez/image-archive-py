@@ -24,8 +24,7 @@ share won by news and photo agencies (Associated Press, Reuters, AFP, Getty Imag
 staff awards and repeat winners, by contest and period.
 
 The Pulitzer site and Getty Images block automated reading, so they are not
-read; Wikipedia's lists (CC BY-SA) cite the Pulitzer board, and Getty Images
-is searched through its own API (``search("getty_images", ..., key=...)``).
+read; Wikipedia's lists (CC BY-SA) cite the Pulitzer board.
 """
 
 from __future__ import annotations

@@ -66,9 +66,7 @@ The images of contest winners are in copyright. The World Press Photo
 winners can be analysed with a legal basis, in memory (`features()`,
 `describe()`, `code_model()`); for the other contests, the photographs are
 usually in the outlets' archives or in museum collections, which `search()`
-can query by photographer. Agency photographs can be searched in Getty Images
-editorial through its official API, with a customer key:
-`ia.search("getty_images", "Pulitzer", key=...)` (metadata only).
+can query by photographer.
 
 The notebook [A study of photojournalism contests](notebooks.md) goes from
 the lists of winners to a coded sample, its reliability and the methods
@@ -79,4 +77,4 @@ section of an article.
 Wikipedia's lists are a secondary source: check doubtful rows against the
 Pulitzer board's site and report the date of retrieval (`retrieved_at`). The
 Pulitzer site, the Getty Images site and Magnum Photos do not allow automated
-reading and are not read; Getty Images is reached only through its API.
+reading and are not read.

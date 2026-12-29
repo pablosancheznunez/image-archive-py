@@ -49,7 +49,7 @@ def test_embeddings_without_text_encoder(example_files):
 
 def test_cli_schema_sources_and_folder(capsys, tmp_path, example):
     assert main(["schema"]) == 0 and "photo_id" in capsys.readouterr().out
-    assert main(["sources"]) == 0 and "europeana" in capsys.readouterr().out
+    assert main(["sources"]) == 0 and "rijksmuseum" in capsys.readouterr().out
     folder = tmp_path / "imgs"
     folder.mkdir()
     for f in example["image_local"].head(3):
@@ -81,7 +81,6 @@ def test_cli_network_commands_and_errors(capsys, monkeypatch):
         assert "Harbour" in capsys.readouterr().out
         assert main(["policy", "https://x.org/page"]) == 0
         assert "allowed: False" in capsys.readouterr().out
-        monkeypatch.delenv("EUROPEANA_API_KEY", raising=False)
-        assert main(["search", "europeana", "x"]) == 1
-        assert "API key" in capsys.readouterr().err
+        assert main(["search", "nowhere", "x"]) == 1
+        assert "Unknown source" in capsys.readouterr().err
     ia.http.configure(contact="")

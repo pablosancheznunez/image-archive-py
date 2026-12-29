@@ -34,9 +34,7 @@ where it is held and whether it can be reused.
   images, that work offline ([`example()`](reference.md)).
 * **Search a museum**: The Met, the Art Institute of Chicago, the Cleveland
   Museum of Art, the Getty, the Rijksmuseum, Wikimedia Commons, the Internet
-  Archive, Europeana, the Smithsonian and the Digital Public Library of
-  America (the last three need a free API key, which is not written into the
-  code).
+  Archive and the Smithsonian. None needs an account or a key.
 * **IIIF**: a manifest or a collection.
 * **OAI-PMH**: the records of a repository, optionally of one set.
 * **My images**: image files from this computer, with their embedded

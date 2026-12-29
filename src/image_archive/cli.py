@@ -49,7 +49,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("search", help="search a museum or aggregator API")
     s.add_argument(
-        "source", help="met, aic, cma, getty, europeana, smithsonian, commons, or an installed connector"
+        "source",
+        help="met, aic, cma, getty, rijksmuseum, smithsonian, commons, internet_archive or a connector",
     )
     s.add_argument("query", nargs="?")
     s.add_argument("--max", type=int, default=100, dest="max_results")

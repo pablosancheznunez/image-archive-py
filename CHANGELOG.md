@@ -4,6 +4,20 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Removed
+
+- `search()` no longer includes Europeana, the Digital Public Library of America and Getty Images,
+  nor `normalise_europeana()`, `normalise_dpla()` and `normalise_getty_images()`: they only work
+  with a key, and now no source asks for an account or a key. To keep them, stay on 0.8.0 or add
+  them with a connector.
+
+### Changed
+
+- The Smithsonian is read without a key of yours. It takes about 10 requests an hour, of 100
+  records each; if the limit comes halfway, `search()` returns what it had read, with a warning.
+
 ## [0.8.0] - 2026-12-29
 
 ### Changed

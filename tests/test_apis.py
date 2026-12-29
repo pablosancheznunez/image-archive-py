@@ -130,26 +130,10 @@ def test_cma_search_and_open_only():
     assert t.loc[0, "photographer"] == "John Thomson" and t.loc[0, "photographer_nationality"] == "Scottish"
 
 
-def test_europeana_needs_a_key_and_reads_items(monkeypatch):
-    monkeypatch.delenv("EUROPEANA_API_KEY", raising=False)
-    with pytest.raises(ValueError, match="API key"):
-        ia.search("europeana", "x")
-    with ia.http.use_transport(
-        {"https://api.europeana.eu/record/v2/search.json": load_json("europeana_search.json")}
-    ):
-        t = ia.search("europeana", "film", key="SECRET", delay=0)
-    assert t.loc[0, "rights_uri"] == "http://rightsstatements.org/vocab/InC/1.0/"
-    assert t.loc[0, "reuse"] == "restricted"
-    assert "SECRET" not in t.loc[0, "request_url"]
-
-
-def test_smithsonian_uses_demo_key_with_warning(monkeypatch):
-    monkeypatch.delenv("SMITHSONIAN_API_KEY", raising=False)
-    with (
-        ia.http.use_transport({"https://api.si.edu/openaccess/api/v1.0/": SMITHSONIAN}),
-        pytest.warns(UserWarning, match="DEMO_KEY"),
-    ):
+def test_smithsonian_needs_no_key(recwarn):
+    with ia.http.use_transport({"https://api.si.edu/openaccess/api/v1.0/": SMITHSONIAN}):
         t = ia.search("smithsonian", "street", delay=0)
+    assert not recwarn.list
     r = t.iloc[0]
     assert r["title"] == "Street scene (synthetic)" and r["reuse"] == "open"
     assert r["process"] == "gelatin_silver" and r["date_start"] == 1930
@@ -192,12 +176,31 @@ def test_smithsonian_skips_records_without_images_and_reports_errors():
         return ia.http.Response(url, 200, json.dumps(no_image).encode())
 
     with ia.http.use_transport(transport):
-        assert len(ia.search("smithsonian", "street", key="k", delay=0)) == 0
-        ia.search("smithsonian", "street", key="k", delay=0, object_type=None)
+        assert len(ia.search("smithsonian", "street", delay=0)) == 0
+        ia.search("smithsonian", "street", delay=0, object_type=None)
     assert "/category/art_design/search?" in seen[0] and "/v1.0/search?" in seen[-1]
     limit = {"error": {"code": "OVER_RATE_LIMIT", "message": "Too many requests"}}
     with (
         ia.http.use_transport({"https://api.si.edu/": limit}),
         pytest.raises(ia.ArchiveError, match="OVER_RATE_LIMIT"),
     ):
-        ia.search("smithsonian", "street", key="k", delay=0)
+        ia.search("smithsonian", "street", delay=0)
+
+
+def test_smithsonian_keeps_what_it_read_before_the_limit():
+    limit = {"error": {"code": "OVER_RATE_LIMIT", "message": "Too many requests"}}
+    first = json.loads(json.dumps(SMITHSONIAN))
+    first["response"]["rowCount"] = 500
+    answers = [first, limit]
+
+    def transport(url, headers, timeout):
+        return ia.http.Response(url, 200, json.dumps(answers.pop(0)).encode())
+
+    with ia.http.use_transport(transport), pytest.warns(UserWarning, match="10 requests an hour"):
+        assert len(ia.search("smithsonian", "street", delay=0)) == 1
+
+
+def test_no_source_asks_for_a_key():
+    s = ia.sources()
+    assert not (s["key"] == "yes").any() and s["key_variable"].isna().all()
+    assert not {"europeana", "dpla", "getty_images"} & set(ia.SOURCES)

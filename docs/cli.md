@@ -4,7 +4,7 @@
 image-archive [--contact EMAIL] [--workers N] <command> ...
 
 Getting photographs
-  search SOURCE [QUERY]    met, aic, cma, getty, europeana, smithsonian, commons
+  search SOURCE [QUERY]    met, aic, cma, getty, rijksmuseum, smithsonian, commons
   iiif URL                 a IIIF manifest or collection (--follow, --annotations)
   oai ENDPOINT             an OAI-PMH repository (--set, --from, --until)
   bulk SOURCE              a whole collection file: met, moma, cma, nga

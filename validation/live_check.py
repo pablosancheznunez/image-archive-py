@@ -8,9 +8,6 @@ breaks; run it by hand with
 
     python validation/live_check.py [REPORT.md [STATE.json]]
 
-Europeana and the Smithsonian are checked only when EUROPEANA_API_KEY and
-SMITHSONIAN_API_KEY (or DATA_GOV_API_KEY) are set.
-
 A source that fails is asked again a minute later. STATE.json keeps the names
 that failed, and the script exits with 1 only when a source fails in two
 checks in a row, so a site that is down for a day opens no issue.
@@ -19,7 +16,6 @@ checks in a row, so a site that is down for a day opens no issue.
 from __future__ import annotations
 
 import json
-import os
 import sys
 import time
 import traceback
@@ -47,7 +43,6 @@ CHECKS: dict[str, tuple[Callable[[], pd.DataFrame], tuple[str, ...]]] = {
     "cma": (_search("cma"), ("title", "url", "reuse", "image_url")),
     "getty": (_search("getty", "carleton watkins"), ("title", "url", "reuse", "iiif_manifest")),
     "commons": (_search("commons"), ("title", "url", "reuse", "image_url")),
-    "europeana": (_search("europeana"), ("title", "url", "reuse")),
     "smithsonian": (_search("smithsonian"), ("title", "url", "reuse")),
     "iiif (Getty manifest)": (lambda: ia.read_iiif(GETTY_MANIFEST), ("title", "reuse", "iiif_service")),
     "oai (Illinois)": (lambda: ia.harvest(OAI, max_records=10, max_pages=1), ("title", "url")),
@@ -64,14 +59,11 @@ CHECKS: dict[str, tuple[Callable[[], pd.DataFrame], tuple[str, ...]]] = {
 }
 
 BAD = ("broken", "changed")
-KEYS = {"europeana": ("EUROPEANA_API_KEY",), "smithsonian": ("SMITHSONIAN_API_KEY", "DATA_GOV_API_KEY")}
 
 
 def ask(name: str) -> dict[str, object]:
     """Ask one source and return its row of the report."""
     fn, fields = CHECKS[name]
-    if name in KEYS and not any(os.environ.get(k) for k in KEYS[name]):
-        return {"source": name, "status": "skipped", "rows": 0, "seconds": 0, "problem": "no API key"}
     start = time.monotonic()
     try:
         with warnings.catch_warnings():

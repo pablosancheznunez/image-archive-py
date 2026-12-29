@@ -19,9 +19,7 @@ In Claude Desktop, add it to `claude_desktop_config.json`:
 
 In Claude Code: `claude mcp add image-archive -- image-archive mcp`.
 
-API keys never pass through the conversation: the server reads
-`EUROPEANA_API_KEY`, `SMITHSONIAN_API_KEY` and `DPLA_API_KEY` from the
-environment, as the package does.
+No source needs an account or a key.
 
 ## Tools
 

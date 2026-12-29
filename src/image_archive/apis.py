@@ -5,29 +5,19 @@
 | ``met``         | The Metropolitan Museum of Art                          | No  |
 | ``aic``         | Art Institute of Chicago                                | No  |
 | ``cma``         | Cleveland Museum of Art                                 | No  |
-| ``europeana``   | Europeana (thousands of European institutions)          | Free, ``EUROPEANA_API_KEY`` |
-| ``smithsonian`` | Smithsonian Open Access                                 | Free, ``SMITHSONIAN_API_KEY`` |
+| ``smithsonian`` | Smithsonian Open Access                                 | No; about 10 requests an hour |
 | ``commons``     | Wikimedia Commons                                       | No  |
 | ``getty``       | J. Paul Getty Museum (Linked Art and IIIF); titles, then makers | No |
-| ``getty_images``| Getty Images editorial: metadata | Customer key, ``GETTY_IMAGES_API_KEY`` |
 | ``rijksmuseum`` | Rijksmuseum, Amsterdam (Linked Art data services)        | No  |
 | ``internet_archive`` | Internet Archive images                            | No  |
-| ``dpla``        | Digital Public Library of America (includes NYPL)       | Free, ``DPLA_API_KEY`` |
-
-``getty_images`` uses Getty Images' own API, under its terms; the site forbids
-automated reading. It returns metadata and watermarked thumbnails only, marked
-``restricted``: analysing the images needs a legal basis and, depending on your
-agreement with Getty Images, its permission.
 
 Some archives are left out on purpose. The Library of Congress and the
 Biblioteca Nacional de España answer automated requests with a challenge or a
 block page, and the API hosts of Trove and Flickr disallow automated agents in
-their robots.txt; their data can reach you through Europeana or DPLA, or
-through their own tools under their terms. Spanish collections aggregated by
-Hispana are in ``europeana``; the BVPB has an OAI-PMH interface
+their robots.txt; their data can reach you through their own tools under their
+terms. Europeana, the Digital Public Library of America and Getty Images need
+an API key, and no source of this package does. The BVPB has an OAI-PMH interface
 (``harvest("bvpb")``), mostly of books and manuscripts.
-
-The package never requests API keys on your behalf.
 """
 
 from __future__ import annotations
@@ -52,10 +42,7 @@ __all__ = [
     "normalise_aic",
     "normalise_cma",
     "normalise_commons",
-    "normalise_dpla",
-    "normalise_europeana",
     "normalise_getty",
-    "normalise_getty_images",
     "normalise_internet_archive",
     "normalise_met",
     "normalise_rijksmuseum",
@@ -67,14 +54,11 @@ SOURCES = (
     "met",
     "aic",
     "cma",
-    "europeana",
     "smithsonian",
     "commons",
     "getty",
-    "getty_images",
     "rijksmuseum",
     "internet_archive",
-    "dpla",
 )
 _CC0 = "https://creativecommons.org/publicdomain/zero/1.0/"
 RETRY_SECONDS = 5.0
@@ -125,8 +109,9 @@ def search(
     date_from, date_to
         Years to restrict the search to.
     key
-        API key for sources that need one; otherwise the environment variable
-        ``<SOURCE>_API_KEY`` is used.
+        Only for connectors of yours that need an API key; otherwise the
+        environment variable ``<SOURCE>_API_KEY`` is used. The sources of the
+        package need none.
     delay
         Seconds between requests to the same host.
 
@@ -155,22 +140,18 @@ def search(
             delay=delay,
         )
         return _filter(new_table(rows.head(max_results).to_dict("records")), open_only, date_from, date_to)
-    key = key if key is not None else os.environ.get(f"{source.upper()}_API_KEY", "")
     photo = object_type is not None and object_type.lower().startswith("photo")
     fns: dict[str, Callable[[], list[dict[str, Any]]]] = {
         "met": lambda: _search_met(query, max_results, photo, date_from, date_to, delay),
         "aic": lambda: _search_aic(query, max_results, object_type, delay),
         "cma": lambda: _search_cma(query, max_results, object_type, open_only, date_from, date_to, delay),
-        "europeana": lambda: _search_europeana(query, max_results, photo, open_only, key, delay),
-        "smithsonian": lambda: _search_smithsonian(query, max_results, photo, key, delay),
+        "smithsonian": lambda: _search_smithsonian(query, max_results, photo, delay),
         "commons": lambda: _search_commons(query, max_results, photo, delay),
         "getty": lambda: _search_getty(query, max_results, photo, delay),
-        "getty_images": lambda: _search_getty_images(query, max_results, key, date_from, date_to, delay),
         "rijksmuseum": lambda: _search_rijksmuseum(query, max_results, photo, delay),
         "internet_archive": lambda: _search_internet_archive(
             query, max_results, photo, date_from, date_to, delay
         ),
-        "dpla": lambda: _search_dpla(query, max_results, photo, key, date_from, date_to, delay),
     }
     return _filter(new_table(fns[source]()[:max_results]), open_only, date_from, date_to)
 
@@ -471,94 +452,10 @@ def normalise_cma(obj: Mapping[str, Any], prov: Mapping[str, Any] | None = None)
     }
 
 
-# Europeana --------------------------------------------------------------------------
-
-
-def _search_europeana(
-    query: str | None, n: int, photo: bool, open_only: bool, key: str, delay: float
-) -> list[dict[str, Any]]:
-    if not key:
-        raise ValueError(
-            "Europeana needs a free API key: request one from Europeana and set the "
-            "environment variable EUROPEANA_API_KEY (or pass key=...)."
-        )
-    rows: list[dict[str, Any]] = []
-    start = 1
-    while True:
-        url = (
-            f"https://api.europeana.eu/record/v2/search.json?wskey={_enc(key)}&query={_enc(query or '*')}"
-            "&qf=TYPE:IMAGE"
-        )
-        if photo:
-            url += f"&qf={_enc('what:photograph')}"
-        if open_only:
-            url += "&reusability=open"
-        url += f"&profile=rich&rows=100&start={start}"
-        res = http.get_object(url, delay=delay)
-        items = res.get("items") or []
-        rows.extend(normalise_europeana(o, _prov("api", url)) for o in items)
-        start += 100
-        if not items or len(rows) >= n or start > (res.get("totalResults") or 0) or start > 1000:
-            break
-    return rows
-
-
-def normalise_europeana(obj: Mapping[str, Any], prov: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """Turn a record of Europeana's Search API into a row of the schema."""
-    rights = str1(obj.get("rights"))
-
-    def lang_aware(x: Any) -> str | None:
-        if isinstance(x, Mapping):
-            return str1(x.get("en") or x.get("def") or next(iter(x.values()), None))
-        return str1(x)
-
-    concepts = obj.get("edmConceptPrefLabelLangAware") or {}
-    return {
-        "source": "europeana",
-        "source_id": str1(obj.get("id")),
-        "url": str1(re.sub(r"\?.*$", "", str1(obj.get("guid")) or "")),
-        "title": str1(obj.get("title")),
-        "photographer": str1(obj.get("dcCreator")),
-        "date_text": str1(obj.get("year") or obj.get("edmTimespanLabel")),
-        "description": plain_text(strs(obj.get("dcDescription"), sep="\n\n")),
-        "notes": plain_text(strs((obj.get("dcDescriptionLangAware") or {}).get("en"), sep="\n\n")),
-        "place_text": lang_aware(obj.get("edmPlaceLabelLangAware")),
-        "country": str1(obj.get("country")),
-        "lat": num1(obj.get("edmPlaceLatitude")),
-        "lon": num1(obj.get("edmPlaceLongitude")),
-        "subjects": strs(
-            concepts.get("en")
-            if isinstance(concepts, Mapping) and concepts.get("en")
-            else obj.get("edmConceptLabel")
-        ),
-        "language": str1(obj.get("language")),
-        "institution": str1(obj.get("dataProvider")),
-        "collection": str1(obj.get("provider")),
-        "image_url": str1(obj.get("edmIsShownBy")),
-        "image_thumbnail": str1(obj.get("edmPreview")),
-        "metadata_rights": "CC0",
-        "rights_text": rights,
-        "rights_uri": rights,
-        "source_record": to_json(obj),
-        **(prov or {}),
-    }
-
-
 # Smithsonian ------------------------------------------------------------------------
 
 
-def _search_smithsonian(
-    query: str | None, n: int, photo: bool, key: str, delay: float
-) -> list[dict[str, Any]]:
-    if not key:
-        import warnings
-
-        warnings.warn(
-            "No SMITHSONIAN_API_KEY found; using api.data.gov's DEMO_KEY, which has a low hourly "
-            "limit. Get a free key at api.data.gov.",
-            stacklevel=3,
-        )
-        key = "DEMO_KEY"
+def _search_smithsonian(query: str | None, n: int, photo: bool, delay: float) -> list[dict[str, Any]]:
     # Photographs with images are catalogued in the art and design category (SAAM, NPG, Freer|Sackler,
     # Hirshhorn...); the general search returns mostly records of objects without images.
     endpoint = "category/art_design/search" if photo else "search"
@@ -567,13 +464,30 @@ def _search_smithsonian(
     for _ in range(_SMITHSONIAN_MAX_PAGES):
         q = f"{query or ('photograph' if photo else '*')} AND online_media_type:Images"
         url = (
-            f"https://api.si.edu/openaccess/api/v1.0/{endpoint}?api_key={_enc(key)}&q={_enc(q)}"
+            f"https://api.si.edu/openaccess/api/v1.0/{endpoint}?api_key=DEMO_KEY&q={_enc(q)}"
             f"&rows=100&start={start}"
         )
-        res = http.get_object(url, delay=max(delay, 1.0))
-        if isinstance(res, Mapping) and res.get("error"):
-            err = res["error"]
-            raise http.ArchiveError(f"Smithsonian answered {err.get('code', '')}: {err.get('message', '')}")
+        try:
+            res = http.get_object(url, delay=max(delay, 1.0))
+            if res.get("error"):
+                err = res["error"]
+                raise http.ArchiveError(
+                    f"Smithsonian answered {err.get('code', '')}: {err.get('message', '')}"
+                )
+        except http.ArchiveError as e:
+            limited = "429" in str(e) or "RATE_LIMIT" in str(e)
+            if limited and rows:  # keep what was read before the limit
+                warnings.warn(
+                    f"The Smithsonian takes about 10 requests an hour: these are the first {len(rows)} "
+                    "records. Try again in an hour for more.",
+                    stacklevel=4,
+                )
+                break
+            if limited:
+                raise http.ArchiveError(
+                    f"The Smithsonian takes about 10 requests an hour: try again in an hour. ({e})"
+                ) from e
+            raise
         got = (res.get("response") or {}).get("rows") or []
         rows.extend(normalise_smithsonian(o, _prov("api", url)) for o in got if _smithsonian_has_image(o))
         start += 100
@@ -632,83 +546,6 @@ def normalise_smithsonian(obj: Mapping[str, Any], prov: Mapping[str, Any] | None
         "rights_text": lab("objectRights") or ("CC0" if open_ else "See the record"),
         "rights_uri": _CC0 if open_ else None,
         "reuse": "open" if open_ else "unknown",
-        "source_record": to_json(obj),
-        **(prov or {}),
-    }
-
-
-# Getty Images (official API) ---------------------------------------------------------------
-
-GETTY_IMAGES_API = "https://api.gettyimages.com/v3/search/images/editorial"
-_GETTY_FIELDS = (
-    "id,title,caption,artist,collection_name,collection_code,date_created,editorial_segments,"
-    "keywords,display_sizes,referral_destinations,max_dimensions,credit_line,event_ids"
-)
-
-
-def _search_getty_images(
-    query: str | None, n: int, key: str, date_from: int | None, date_to: int | None, delay: float
-) -> list[dict[str, Any]]:
-    if not key:
-        raise http.ArchiveError(
-            "getty_images needs a Getty Images API key (GETTY_IMAGES_API_KEY or key=), which Getty Images "
-            "gives to its customers and partners. The site itself may not be read automatically."
-        )
-    rows: list[dict[str, Any]] = []
-    page = 1
-    while len(rows) < n:
-        url = (
-            f"{GETTY_IMAGES_API}?phrase={_enc(query or '')}&page_size=100&page={page}"
-            f"&fields={_GETTY_FIELDS}&sort_order=best_match"
-        )
-        if date_from:
-            url += f"&date_from={int(date_from)}-01-01"
-        if date_to:
-            url += f"&date_to={int(date_to)}-12-31"
-        res = http.get_object(
-            url, delay=max(delay, 1.0), headers={"Api-Key": key, "Accept": "application/json"}
-        )
-        got = res.get("images") or []
-        rows.extend(normalise_getty_images(o, _prov("api", url)) for o in got)
-        if not got or page * 100 >= int(res.get("result_count") or 0):
-            break
-        page += 1
-    return rows
-
-
-def normalise_getty_images(obj: Mapping[str, Any], prov: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """Turn an image of the Getty Images API into a row of the schema."""
-    sizes = {str(d.get("name")): str1(d.get("uri")) for d in obj.get("display_sizes") or []}
-    dims = obj.get("max_dimensions") or {}
-    page = next(
-        (
-            str1(r.get("uri"))
-            for r in obj.get("referral_destinations") or []
-            if "gettyimages" in str(r.get("uri"))
-        ),
-        None,
-    )
-    keywords = [str1(k.get("text")) for k in obj.get("keywords") or [] if isinstance(k, Mapping)]
-    return {
-        "source": "getty_images",
-        "source_id": str1(obj.get("id")),
-        "url": page or f"https://www.gettyimages.com/detail/{obj.get('id')}",
-        "title": str1(obj.get("title")),
-        "photographer": str1(obj.get("artist")),
-        "agency": "Getty Images",
-        "date_text": str1(obj.get("date_created")),
-        "caption": str1(obj.get("caption")),
-        "description": str1(obj.get("caption")),
-        "keywords": strs(keywords),
-        "collection": str1(obj.get("collection_name")),
-        "department": strs(obj.get("editorial_segments")),
-        "institution": "Getty Images",
-        "credit_line": str1(obj.get("credit_line")),
-        "image_thumbnail": sizes.get("thumb") or sizes.get("comp"),
-        "notes": f"Largest size {dims.get('width')} x {dims.get('height')} px" if dims else None,
-        "metadata_rights": "Getty Images API terms",
-        "rights_text": "© Getty Images; licensed use only",
-        "reuse": "restricted",
         "source_record": to_json(obj),
         **(prov or {}),
     }
@@ -1123,79 +960,6 @@ def normalise_rijksmuseum(obj: Mapping[str, Any], prov: Mapping[str, Any] | None
         "metadata_rights": "CC0",
         "rights_text": reuse["label"] or rights,
         "rights_uri": rights,
-        "reuse": reuse["reuse"],
-        "source_record": to_json(obj),
-        **(prov or {}),
-    }
-
-
-# DPLA --------------------------------------------------------------------------------------
-
-DPLA_API = "https://api.dp.la/v2/items"
-
-
-def _search_dpla(
-    query: str | None, n: int, photo: bool, key: str, date_from: int | None, date_to: int | None, delay: float
-) -> list[dict[str, Any]]:
-    if not key:
-        raise http.ArchiveError(
-            "dpla needs a free API key (DPLA_API_KEY or key=); request one as described at https://pro.dp.la/developers."
-        )
-    rows: list[dict[str, Any]] = []
-    page = 1
-    while len(rows) < n:
-        url = f"{DPLA_API}?api_key={key}&page_size={min(100, n)}&page={page}&sourceResource.type=image"
-        if query:
-            url += f"&q={_enc(query)}"
-        if photo:
-            url += "&sourceResource.format=photograph*"
-        if date_from:
-            url += f"&sourceResource.date.after={int(date_from)}"
-        if date_to:
-            url += f"&sourceResource.date.before={int(date_to)}"
-        res = http.get_object(url, delay=delay)
-        docs = res.get("docs") or []
-        rows.extend(normalise_dpla(d, _prov("api", url)) for d in docs)
-        if not docs or page * min(100, n) >= int(res.get("count") or 0):
-            break
-        page += 1
-    return rows
-
-
-def _names(x: Any) -> list[str]:
-    items = x if isinstance(x, list) else [x]
-    return [str(i.get("name")) if isinstance(i, Mapping) else str(i) for i in items if i]
-
-
-def normalise_dpla(obj: Mapping[str, Any], prov: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """Turn an item of the Digital Public Library of America's API into a row of the schema."""
-    sr = obj.get("sourceResource") or {}
-    dates = sr.get("date") or []
-    date = (dates[0] if isinstance(dates, list) and dates else dates) or {}
-    rights = str1(obj.get("rights")) or strs(sr.get("rights"))
-    reuse = classify_rights([rights]).iloc[0]
-    provider = _names(obj.get("dataProvider"))
-    return {
-        "source": "dpla",
-        "source_id": str1(obj.get("id")),
-        "url": str1(obj.get("isShownAt")),
-        "title": strs(sr.get("title")),
-        "photographer": strs(sr.get("creator")),
-        "date_text": str1(date.get("displayDate")) if isinstance(date, Mapping) else str1(date),
-        "date_start": num1(str(date.get("begin") or "")[:4]) if isinstance(date, Mapping) else None,
-        "date_end": num1(str(date.get("end") or "")[:4]) if isinstance(date, Mapping) else None,
-        "format": strs(sr.get("format")),
-        "description": strs(sr.get("description"), sep="\n"),
-        "subjects": strs(_names(sr.get("subject"))),
-        "place_text": strs(_names(sr.get("spatial"))),
-        "language": strs(_names(sr.get("language"))),
-        "institution": strs(provider) or strs(_names(obj.get("provider"))),
-        "collection": strs(_names(sr.get("collection")) if sr.get("collection") else None),
-        "accession": strs(sr.get("identifier")),
-        "image_thumbnail": str1(obj.get("object")),
-        "metadata_rights": "CC0",
-        "rights_text": reuse["label"] or rights,
-        "rights_uri": rights if rights and rights.startswith("http") else None,
         "reuse": reuse["reuse"],
         "source_record": to_json(obj),
         **(prov or {}),

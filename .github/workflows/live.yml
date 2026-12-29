@@ -29,9 +29,6 @@ jobs:
           if [ -n "$last" ]; then gh run download "$last" --name live-state || true; fi
       - name: Ask every source
         id: check
-        env:
-          EUROPEANA_API_KEY: ${{ secrets.EUROPEANA_API_KEY }}
-          SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
         run: python validation/live_check.py report.md live-state.json
         continue-on-error: true
       - run: cat report.md >> "$GITHUB_STEP_SUMMARY"

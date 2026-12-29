@@ -206,45 +206,6 @@ def test_outlets_and_summary():
         ia.winners("world_press_photo")
 
 
-def test_getty_images_api(monkeypatch):
-    asked = []
-
-    def transport(url, headers, timeout):
-        asked.append((url, dict(headers)))
-        body = {
-            "result_count": 1,
-            "images": [
-                {
-                    "id": "123",
-                    "title": "Flood",
-                    "caption": "Residents wade through water.",
-                    "artist": "Spencer Platt",
-                    "collection_name": "Getty Images News",
-                    "date_created": "2022-03-01T10:00:00",
-                    "editorial_segments": ["news"],
-                    "keywords": [{"text": "flood"}, {"text": "climate"}],
-                    "display_sizes": [{"name": "thumb", "uri": "https://media.gettyimages.com/t.jpg"}],
-                    "max_dimensions": {"width": 5000, "height": 3000},
-                }
-            ],
-        }
-        return ia.http.Response(url, 200, json.dumps(body).encode())
-
-    monkeypatch.delenv("GETTY_IMAGES_API_KEY", raising=False)
-    with pytest.raises(ia.ArchiveError, match="API key"):
-        ia.search("getty_images", "flood")
-    with ia.http.use_transport(transport):
-        t = ia.search("getty_images", "flood", key="secret", date_from=2022, delay=0)
-    assert asked[0][1]["Api-Key"] == "secret" and "secret" not in asked[0][0]
-    assert "date_from=2022-01-01" in asked[0][0]
-    r = t.iloc[0]
-    assert (
-        r["photographer"] == "Spencer Platt" and r["agency"] == "Getty Images" and r["reuse"] == "restricted"
-    )
-    assert r["keywords"] == "flood; climate" and r["date_start"] == 2022 and "5000 x 3000" in r["notes"]
-    assert pd.isna(r["image_url"]) and r["image_thumbnail"].endswith("t.jpg")
-
-
 def test_freelancers_staff_and_more_newspapers():
     from image_archive.contests import _split_spot, outlet_type
 

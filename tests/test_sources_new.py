@@ -76,39 +76,5 @@ def test_internet_archive_search():
     assert r["reuse"] == "open" and r["institution"] == "Internet Archive"
 
 
-def test_dpla_needs_key_and_reads_items(monkeypatch):
-    monkeypatch.delenv("DPLA_API_KEY", raising=False)
-    with pytest.raises(ia.ArchiveError, match="DPLA_API_KEY"):
-        ia.search("dpla", "strike")
-    item = {
-        "id": "abc",
-        "isShownAt": "https://digitalcollections.nypl.org/items/x",
-        "object": "https://thumb/x.jpg",
-        "rights": "http://rightsstatements.org/vocab/NoC-US/1.0/",
-        "dataProvider": {"name": "The New York Public Library"},
-        "provider": {"name": "NYPL"},
-        "sourceResource": {
-            "title": ["Strikers on Broadway"],
-            "creator": ["Hine, Lewis"],
-            "date": [{"displayDate": "1910", "begin": "1910", "end": "1910"}],
-            "subject": [{"name": "Strikes"}],
-            "spatial": [{"name": "New York"}],
-            "format": ["Photographs"],
-        },
-    }
-
-    def dpla(url, headers, timeout):
-        q = parse_qs(urlsplit(url).query)
-        assert q["api_key"] == ["k"] and q["sourceResource.type"] == ["image"]
-        return ia.http.Response(url, 200, json.dumps({"count": 1, "docs": [item]}).encode())
-
-    with ia.http.use_transport(dpla):
-        t = ia.search("dpla", "strike", key="k")
-    r = t.iloc[0]
-    assert (r["title"], r["photographer"], r["date_start"]) == ("Strikers on Broadway", "Hine, Lewis", 1910)
-    assert r["institution"] == "The New York Public Library" and r["subjects"] == "Strikes"
-    assert r["reuse"] == "open" and "***" in r["request_url"]
-
-
 def test_named_oai_endpoint():
     assert ia.oai.ENDPOINTS["bvpb"].startswith("https://bvpb.mcu.es/")

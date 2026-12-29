@@ -54,9 +54,7 @@ SEARCHABLE = [
     "rijksmuseum",
     "commons",
     "internet_archive",
-    "europeana",
     "smithsonian",
-    "dpla",
 ]
 
 
@@ -412,11 +410,6 @@ def page_gather() -> None:
             end = c2.number_input(T("Hasta el año", "To year"), 1820, 2100, 2025)
             limit = c3.number_input(T("Máximo", "Maximum"), 10, 5000, 100, step=50)
             open_only = st.checkbox(T("Solo imágenes reutilizables", "Reusable images only"))
-            key = st.text_input(
-                T("Clave de API (Europeana, Smithsonian, DPLA)", "API key (Europeana, Smithsonian, DPLA)"),
-                type="password",
-                help=T("No se escribe en el código.", "It is not written into the code."),
-            )
             go = st.form_submit_button(T("Buscar", "Search"), type="primary")
         if go:
             where = where or SEARCHABLE[0]
@@ -435,7 +428,6 @@ def page_gather() -> None:
                         open_only=open_only,
                         date_from=int(start),
                         date_to=int(end),
-                        key=key or None,
                     )
                 except Exception as e:
                     fail(names.get(where, where), e, source=True)
