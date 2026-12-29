@@ -177,15 +177,23 @@ def codebook(
     if isinstance(variables, str | Path):
         path = Path(variables)
         if path.suffix.lower() == ".json":
-            data = json.loads(path.read_text("utf-8"))
+            try:
+                data = json.loads(path.read_text("utf-8-sig"))
+                found = [Variable(**v) for v in data["variables"]]
+            except (ValueError, TypeError, KeyError) as e:
+                raise ValueError(f"{path.name} is not a codebook written by Codebook.save()") from e
             return Codebook(
-                [Variable(**v) for v in data["variables"]],
+                found,
                 title=data.get("title", title),
                 version=str(data.get("version", version)),
             )
-        variables = pd.read_csv(path, dtype=str, keep_default_na=False)
+        rows: pd.DataFrame = read_spreadsheet(path).fillna("")  # also CSV files that Excel saved
+        variables = rows
     if isinstance(variables, pd.DataFrame):
         d = variables.copy()
+        lacking = [c for c in ("variable", "question", "category") if c not in d]
+        if lacking:
+            raise ValueError(f"A codebook needs variable, question and category; missing: {lacking}")
         if "order" in d:
             d = d.assign(_o=pd.to_numeric(d["order"], errors="coerce")).sort_values(["_o"], kind="stable")
         out = []
@@ -364,9 +372,14 @@ def read_codes(
             path = Path(src)
             name = name or path.stem
             if path.suffix.lower() == ".json":
-                frames.append(_label_studio_codes(json.loads(path.read_text("utf-8"))))
+                try:
+                    frames.append(_label_studio_codes(json.loads(path.read_text("utf-8-sig"))))
+                except (ValueError, TypeError, AttributeError) as e:
+                    raise ValueError(f"{path.name} is not an export of Label Studio") from e
                 continue
             d = read_spreadsheet(path)  # also CSV files that Excel saved with semicolons
+        if "photo_id" not in d:
+            raise ValueError(f"{name or 'The table'}: codes need the column photo_id")
         if {"variable", "value"} <= set(d.columns):
             long = d[[c for c in CODE_COLUMNS if c in d.columns]].copy()
         else:

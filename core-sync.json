@@ -1,10 +1,10 @@
 {
   "source": "contentcoding",
-  "commit": "934fa38134cc447bee1fe911c1ed5d6b8eea69f3",
+  "commit": "6c2fe2d7f98ad3cf0a7a9ad7c9848dd5d24b9380",
   "files": {
-    "src/image_archive/columns.py": "b6b61819d9a568bf0a6bb4cc11ac793c45c035f6b3c5b540b76645896bb8d8f7",
+    "src/image_archive/columns.py": "956a6f65718f7a4a633377b082c2c09a67139694cf87227b47041725a5a703bd",
     "src/image_archive/dedup.py": "cd2e1c37e7cababdae6c9a90c92cf5065dc011611809d290d035b417e94c0395",
     "src/image_archive/embeddings.py": "109cdd20e04b7a08d49f74ac5decfd645d0bd8d65bb90bfcd365fdd4c57db0a8",
-    "src/image_archive/paper.py": "16acdcde2154d4b6fcd7aa5cdb8f3d49c8e1f231541d9c4d9982c9768f5b53da"
+    "src/image_archive/paper.py": "15a543ac14f6ef3d8cb473011909df6d1f7ea47b7c15e0d6a5d39c5d1d606e2f"
   }
 }

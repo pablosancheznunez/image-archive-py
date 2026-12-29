@@ -325,7 +325,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(ia.sources()[["id", "name", "modes", "key", "status"]].to_string(index=False))
         elif args.command == "schema":
             print(ia.schema().to_string(index=False))
-    except (http.ArchiveError, ValueError, FileNotFoundError) as e:
+    except (http.ArchiveError, ValueError, OSError) as e:
         print(f"image-archive: error: {e}", file=sys.stderr)
         return 1
     return 0

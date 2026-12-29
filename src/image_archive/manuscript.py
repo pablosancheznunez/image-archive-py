@@ -470,11 +470,11 @@ def bibliography(
     entries = [METHOD_REFERENCES[k] for k in dict.fromkeys(wanted)]
     if table is not None:
         for _, c in _collections(table).iterrows():
-            accessed = c["last"] or ""
+            accessed = "" if is_missing(c["last"]) else c["last"]
             note = f"{c['n']:,} records retrieved with image-archive"
             if c["sources"]:
                 note += f" (source: {', '.join(c['sources'])})"
-            if c["first"] and c["first"] != c["last"]:
+            if accessed and c["first"] != c["last"]:
                 note += f" between {c['first']} and {c['last']}"
             fields = [
                 f"  title = {{{_bib_escape(str(c['name']))}: collection data}}",

@@ -35,7 +35,11 @@ All notable changes are listed here. The format follows
 - Empty tables, missing data and repeated records work in `decade()`, `bibliography()`,
   `stratified_sample()`, `fill_makers()`, `methods_text()` and `tag()`.
 - Excel files are written whatever characters or time zones the table has.
-- The studio no longer stops with one image or none.
+- Codebooks and tables saved by Excel, as a workbook or with semicolons, and tables in UTF-16
+  are read; a file that is not one is said to be so.
+- The studio no longer stops with one image or none, records without date of access, codes
+  that it cannot read or a plate whose image does not answer.
+- It needs pandas 2.0 or later.
 - An answer of an archive that is not the one expected is reported as such, not as a Python error.
 
 ## [0.7.1] - 2026-12-28

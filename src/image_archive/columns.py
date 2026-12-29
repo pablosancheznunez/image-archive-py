@@ -17,6 +17,7 @@ import unicodedata
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from zipfile import BadZipFile
 
 import pandas as pd
 
@@ -122,20 +123,22 @@ def template(roles: Sequence[Role], lang: str = "en") -> bytes:
 
 def said(value: object) -> str:
     """Return a value as text, empty when it is missing: ``str(NaN)`` would be the word "nan"."""
-    return (
-        "" if value is None or (isinstance(value, float) and value != value) or value is pd.NA else str(value)
-    )
+    missing = value is None or value is pd.NA or value is pd.NaT
+    return "" if missing or (isinstance(value, float) and value != value) else str(value)
 
 
 def excel_ready(table: pd.DataFrame) -> pd.DataFrame:
     """Return a copy that Excel accepts: no control characters in texts nor time zones in dates."""
-    out = table.copy()
-    for i, dtype in enumerate(table.dtypes):
+    columns = {}
+    for i, dtype in enumerate(table.dtypes):  # by position: two columns may share a name
+        columns[i] = table.iloc[:, i]
         if not (pd.api.types.is_numeric_dtype(dtype) or pd.api.types.is_datetime64_any_dtype(dtype)):
-            clean = [_CONTROL.sub(" ", v) if isinstance(v, str) else v for v in table.iloc[:, i]]
-            out.isetitem(i, pd.Series(clean, index=table.index, dtype=object))
+            clean = [_CONTROL.sub(" ", v) if isinstance(v, str) else v for v in columns[i]]
+            columns[i] = pd.Series(clean, index=table.index, dtype=object)
+    out = pd.DataFrame(columns, index=table.index)
     for col in out.select_dtypes("datetimetz").columns:
         out[col] = out[col].dt.tz_localize(None)
+    out.columns = table.columns
     return out
 
 
@@ -148,10 +151,19 @@ def read_spreadsheet(source: str | Path | bytes, name: str | None = None) -> pd.
     Spanish saves them with semicolons.
     """
     if isinstance(source, bytes):
-        data, suffix = source, Path(name or "").suffix.lower()
+        data, path = source, Path(name or "table")
     else:
         path = Path(source)
-        data, suffix = path.read_bytes(), path.suffix.lower()
+        data = path.read_bytes()
+    try:
+        out = _read_table(data, path.suffix.lower())
+    except (ValueError, TypeError, BadZipFile) as e:
+        raise ValueError(f"{path.name} cannot be read as a table: {str(e).strip()}") from e
+    out.columns = out.columns.map(str)
+    return out
+
+
+def _read_table(data: bytes, suffix: str) -> pd.DataFrame:
     buffer = io.BytesIO(data)
     if suffix in (".xlsx", ".xlsm", ".xls"):
         # Only empty cells are missing: "NA" or "None" may be a category or a name.
@@ -161,7 +173,13 @@ def read_spreadsheet(source: str | Path | bytes, name: str | None = None) -> pd.
     if suffix in (".json", ".jsonl", ".ndjson"):
         return pd.read_json(buffer, lines=suffix != ".json", dtype=False).astype(object)
     text = ""
-    for encoding in ("utf-8-sig", "cp1252", "latin-1"):  # latin-1 reads any byte
+    marked = data[:2] in (b"\xff\xfe", b"\xfe\xff")
+    for encoding in (
+        *(["utf-16"] if marked else []),
+        "utf-8-sig",
+        "cp1252",
+        "latin-1",
+    ):  # the last reads any byte
         try:
             text = data.decode(encoding)
             break

@@ -51,9 +51,7 @@ def _write(df: pd.DataFrame, path: Path, fmt: str, excel: bool) -> None:
     if fmt == "csv":
         df.to_csv(path, index=False, encoding="utf-8-sig" if excel else "utf-8")
     elif fmt == "tsv":
-        clean = df.apply(
-            lambda c: c.map(lambda v: re.sub(r"[\t\r\n]+", " ", v) if isinstance(v, str) else v)
-        )
+        clean = df.apply(lambda c: c.map(lambda v: re.sub(r"[\t\r\n]+", " ", v) if isinstance(v, str) else v))
         clean.to_csv(path, index=False, sep="\t", encoding="utf-8")
     elif fmt == "json":
         path.write_text(df.to_json(orient="records", force_ascii=False, indent=2), encoding="utf-8")
@@ -144,6 +142,7 @@ def export(
 
 def read_table(path: str | os.PathLike[str]) -> pd.DataFrame:
     """Read an image table written by :func:`export`."""
+    from .columns import read_spreadsheet as read_any
     from .table import conform
 
     p = Path(path)
@@ -153,14 +152,7 @@ def read_table(path: str | os.PathLike[str]) -> pd.DataFrame:
     elif suffix == ".json":
         df = pd.read_json(p, orient="records", dtype=False)
     else:
-        df = pd.read_csv(
-            p,
-            sep="\t" if suffix == ".tsv" else ",",
-            dtype=str,
-            keep_default_na=False,
-            na_values=[""],
-            encoding="utf-8-sig",
-        )
+        df = read_any(p)  # also files that Excel saved, with semicolons or as a workbook
     return conform(df)
 
 

@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from typing import Any, TypeVar, cast
 
+import pandas as pd
+
 T = TypeVar("T")
 
 
@@ -20,8 +22,8 @@ def utc_now() -> str:
 
 
 def is_missing(v: Any) -> bool:
-    """Whether a value is missing: None, NaN or blank text."""
-    if v is None:
+    """Whether a value is missing: None, NaN, NA or blank text."""
+    if v is None or v is pd.NA or v is pd.NaT:
         return True
     if isinstance(v, float) and math.isnan(v):
         return True

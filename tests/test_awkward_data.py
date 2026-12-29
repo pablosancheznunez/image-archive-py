@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+import requests
 
 import image_archive as ia
 from image_archive import http, manuscript
@@ -118,3 +119,47 @@ def test_excel_takes_any_text_and_date(example, tmp_path):
     book = ia.codebook({"v": {"question": "?", "categories": ["a", "b"]}})
     ia.coding_sheet(t, book, tmp_path / "s.xlsx")
     ia.permissions(t, tmp_path / "p.xlsx")
+
+
+def test_codebooks_and_codes_saved_by_excel(tmp_path):
+    rows = pd.DataFrame({"variable": "v", "question": "?", "category": ["sí", "NA"], "definition": None})
+    rows.to_csv(tmp_path / "b.csv", sep=";", index=False, encoding="cp1252")
+    rows.to_excel(tmp_path / "b.xlsx", index=False)
+    for name in ("b.csv", "b.xlsx"):
+        assert ia.codebook(tmp_path / name)["v"].categories == ["sí", "NA"]
+    (tmp_path / "c.csv").write_text("photo_id;v\n1;NA\n", "utf-16")
+    codes = ia.read_codes(tmp_path / "c.csv")
+    assert codes[["photo_id", "value"]].values.tolist() == [["1", "NA"]]
+
+
+@pytest.mark.parametrize(
+    "name, text", [("a.csv", ""), ("a.xlsx", "x"), ("a.json", "[1]"), ("a.csv", "x\n1\n")]
+)
+def test_files_of_another_kind_are_said_to_be_so(tmp_path, name, text):
+    (tmp_path / name).write_text(text)
+    for read in (ia.codebook, ia.read_codes):
+        with pytest.raises(ValueError, match=r"cannot be read|is not|need"):
+            read(tmp_path / name)
+
+
+def test_tables_saved_by_excel(example, tmp_path):
+    example.head(2).to_csv(tmp_path / "t.csv", sep=";", index=False)
+    assert ia.read_table(tmp_path / "t.csv")["photo_id"].tolist() == example["photo_id"].head(2).tolist()
+
+
+def test_bibliography_when_some_dates_of_access_are_missing(example):
+    dates = [None] * 10 + ["2026-01-01"] * 10
+    by = ["aic"] * 10 + ["met"] * 10
+    text = ia.bibliography(example.assign(retrieved_at=dates, source=by, institution=by))
+    assert text.count("urldate = {2026-01-01}") == 1 and "nan" not in text
+
+
+def test_a_source_that_does_not_answer_on_the_command_line(monkeypatch, capsys, tmp_path):
+    from image_archive import cli
+
+    def down(*args, **kwargs):
+        raise requests.ConnectionError("down")
+
+    monkeypatch.setattr(ia, "read_iiif", down)
+    assert cli.main(["iiif", "https://a.org/m.json"]) == 1
+    assert "error: down" in capsys.readouterr().err

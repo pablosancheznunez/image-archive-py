@@ -20,6 +20,7 @@ import pandas as pd
 import streamlit as st
 
 import image_archive as ia
+from image_archive.columns import read_spreadsheet
 from image_archive.studio import charts
 from image_archive.studio.exports import (
     flat,
@@ -310,7 +311,7 @@ with st.sidebar:
 
 def own_spreadsheet(add: bool) -> None:
     """Read someone's own catalogue of images, with the columns they name."""
-    from image_archive.columns import read_spreadsheet, template
+    from image_archive.columns import template
     from image_archive.studio.roles import ROLES
 
     st.caption(
@@ -916,7 +917,14 @@ def tab_sample_code(t: pd.DataFrame) -> None:
     st.subheader(T("3. Acuerdo entre codificadores", "3. Agreement between coders"))
     uploaded = st.file_uploader(T("Códigos de otras personas (CSV descargados aquí)", "Other people's codes (CSV downloaded here)"),
                                 type=["csv"], accept_multiple_files=True, key="image_codes_files")  # fmt: skip
-    every = pd.concat([codes, *[pd.read_csv(f, dtype=str) for f in uploaded or []]], ignore_index=True)
+    try:
+        others = [
+            ia.read_codes(read_spreadsheet(f.getvalue(), f.name), coder=Path(f.name).stem)
+            for f in uploaded or []
+        ]
+    except ValueError as e:
+        fail(T("Códigos", "Codes"), e)
+    every = pd.concat([codes, *others], ignore_index=True)
     if every["coder"].nunique() < 2:
         st.caption(T("Hacen falta al menos dos personas que hayan codificado la misma muestra.",
                      "At least two people who coded the same sample are needed."))  # fmt: skip
@@ -1079,7 +1087,7 @@ def plate_section(t: pd.DataFrame) -> None:
         with st.spinner(T("Componiendo…", "Laying out…")):
             made = ia.plate(rows, columns=columns, figure=figure or None,
                             legal_basis="research" if research else None)  # fmt: skip
-    except ValueError as e:
+    except (ValueError, OSError, RuntimeError) as e:  # an image may no longer be there
         st.error(str(e))
         return
     record(

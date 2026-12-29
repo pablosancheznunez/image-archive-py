@@ -27,6 +27,8 @@ from typing import Any
 
 import pandas as pd
 
+from .columns import said
+
 __all__ = [
     "Draft",
     "Figure",
@@ -734,9 +736,9 @@ class Draft:
                 if isinstance(value, (list, tuple, set)):
                     text = "; ".join(map(str, value))
                 elif c in numeric:
-                    text = _show(value, _is_share(df[c]), self.lang) if value == value else "–"
+                    text = _show(value, _is_share(df[c]), self.lang) if said(value) else "–"
                 else:
-                    text = "" if value is None or value != value else str(value)
+                    text = said(value)
                 cell.text = text if len(text) <= 80 else text[:79] + "…"
                 _border(cell, bottom="single" if i == len(df) else "nil")
                 if c in numeric:
